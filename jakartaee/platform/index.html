@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform and Migration Interview Questions | My Interview Playbook</title>
+<meta name="description" content="J2EE to Java EE to Jakarta EE, application servers versus embedded runtimes, and moving legacy enterprise apps forward.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; Java EE / Jakarta EE track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">1</span></a>
+<a href="#experienced">Experienced <span class="cnt">1</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">Java EE / Jakarta EE topics</p>
+  <nav class="topics">
+<a href="../platform/" class="here">Platform and Migration</a>
+<a href="../web/">Servlets and Web Tier</a>
+<a href="../enterprise/">Transactions, CDI and Messaging</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">Java EE / Jakarta EE interview playbook</p><h1 class="doc-title">Platform and Migration</h1><p class="subtitle">J2EE to Java EE to Jakarta EE, application servers versus embedded runtimes, and moving legacy enterprise apps forward.</p><p class="intro">2 questions: Beginner 1 &middot; Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="EP1"><strong><span class="qid">EP1</span> What is the difference between J2EE, Java EE and Jakarta EE, and why did the javax to jakarta rename matter? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>They are the same family of enterprise Java specifications under three names:</p>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Years</th><th>Owner</th><th>Notes</th></tr></thead><tbody><tr><td>J2EE</td><td>1999 to 2006</td><td>Sun</td><td>EJB 2, heavy XML deployment descriptors</td></tr><tr><td>Java EE 5 to 8</td><td>2006 to 2017</td><td>Sun, then Oracle</td><td>annotations, EJB 3, JPA, CDI, JAX-RS</td></tr><tr><td>Jakarta EE 8 onward</td><td>2019 onward</td><td>Eclipse Foundation</td><td>Jakarta EE 8 kept <code>javax.*</code>; Jakarta EE 9 renamed every package to <code>jakarta.*</code></td></tr></tbody></table></div>
+<p>The rename matters because Oracle kept the <code>javax</code> trademark, so all new versions live under <code>jakarta.*</code>. Code and libraries compiled against <code>javax.servlet</code>, <code>javax.persistence</code> or <code>javax.validation</code> do not work on a Jakarta EE 9+ runtime (Tomcat 10, Hibernate 6, Spring Framework 6, Spring Boot 3). Migrating means changing imports, upgrading every library to a Jakarta-compatible version, and checking transitive dependencies; tools such as OpenRewrite automate most of it.</p>
+<p>A specification is only an API plus rules. Implementations include WildFly, Payara, Open Liberty and TomEE (full servers), and individual pieces such as Hibernate (Persistence), Tomcat (Servlet) and Weld (CDI), which Spring uses too.</p>
+</blockquote>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="EP2"><strong><span class="qid">EP2</span> A large EAR application runs on WebLogic and must move to containers on the cloud. How do you plan the migration? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Treat it as a staged modernization with the app working at every step.</p>
+<ol><li><strong>Inventory what the server provides:</strong> JNDI data sources, JMS queues, JTA/XA transactions, EJB remoting, server-specific APIs (WebLogic startup classes, work managers), clustering and HTTP session replication, security realms, and scheduled timers.</li><li><strong>Pick the target runtime:</strong> a lighter Jakarta EE runtime in a container (Open Liberty or WildFly) needs fewer code changes; Spring Boot needs more rewriting but fits the rest of a Spring estate. Many teams lift to a container-friendly EE runtime first and refactor later.</li><li><strong>Remove what containers fight:</strong> replace session replication with stateless services or an external session store (Redis), XA with the outbox pattern or idempotent consumers, server timers with a scheduler that runs on one instance, and file-system state with object storage.</li><li><strong>Externalize configuration and secrets</strong> (environment variables, a secrets manager) and make the build produce one image for every environment.</li><li><strong>Split the EAR gradually</strong> using the strangler pattern: route one module's URLs to a new service behind the gateway while the rest still runs in the old app.</li><li><strong>Prove it:</strong> run both side by side, compare responses and performance under production-like load, and keep a rollback path until the new path is stable.</li></ol>
+<p>Call out the risks interviewers want to hear: hidden XA dependencies, EJB remote clients in other systems, and licensing or support dates driving the timeline.</p>
+</blockquote>
+<footer class="foot">Answers target Jakarta EE 10 and compare with Spring where useful. Verify details against the Jakarta EE specifications before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

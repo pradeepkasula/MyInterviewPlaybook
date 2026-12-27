@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servlets and Web Tier Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Servlet lifecycle and threading, filters, sessions, JAX-RS and the web tier that Spring MVC builds on.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; Java EE / Jakarta EE track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#intermediate">Intermediate <span class="cnt">1</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">Java EE / Jakarta EE topics</p>
+  <nav class="topics">
+<a href="../platform/">Platform and Migration</a>
+<a href="../web/" class="here">Servlets and Web Tier</a>
+<a href="../enterprise/">Transactions, CDI and Messaging</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">Java EE / Jakarta EE interview playbook</p><h1 class="doc-title">Servlets and Web Tier</h1><p class="subtitle">Servlet lifecycle and threading, filters, sessions, JAX-RS and the web tier that Spring MVC builds on.</p><p class="intro">1 questions: Intermediate 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="EW1"><strong><span class="qid">EW1</span> Explain the Servlet lifecycle, and why must a servlet be thread-safe? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The container manages a servlet in three phases:</p>
+<ol><li><strong><code>init(ServletConfig)</code>:</strong> called once, when the servlet is first loaded (at startup if <code>load-on-startup</code> is set, otherwise on the first request).</li><li><strong><code>service(request, response)</code>:</strong> called for every request; <code>HttpServlet</code> dispatches it to <code>doGet</code>, <code>doPost</code> and the others.</li><li><strong><code>destroy()</code>:</strong> called once when the application is stopped or undeployed, to release resources.</li></ol>
+<p>The container normally creates <strong>one instance per servlet declaration</strong> and calls <code>service()</code> from many request threads at the same time. So instance fields are shared by all concurrent requests:</p>
+<pre><code class="language-java">public class QuoteServlet extends HttpServlet {
+    private String customerId;          // BUG: shared across requests
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
+        String id = req.getParameter("customerId");   // safe: local variable
+        res.getWriter().write(quotes.forCustomer(id));
+    }
+}</code></pre>
+<p>Keep request data in local variables or request attributes, make shared fields immutable or thread-safe, and never synchronize <code>service()</code> (that serializes all traffic). The same rule applies to Spring MVC controllers, which are singletons: <code>DispatcherServlet</code> is itself a servlet.</p>
+</blockquote>
+<footer class="foot">Answers target Jakarta EE 10 and compare with Spring where useful. Verify details against the Jakarta EE specifications before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

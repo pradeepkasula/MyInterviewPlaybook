@@ -19,7 +19,7 @@
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">3</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">3</span></a>
-<a href="#experienced">Experienced <span class="cnt">3</span></a>
+<a href="#experienced">Experienced <span class="cnt">4</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Spring Boot topics</p>
   <nav class="topics">
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Testing Spring Boot Applications</h1><p class="subtitle">Test slices, MockMvc, mocking beans, Testcontainers, security testing, contract testing and keeping the suite fast.</p><p class="intro">9 questions: Beginner 3 &middot; Intermediate 3 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Testing Spring Boot Applications</h1><p class="subtitle">Test slices, MockMvc, mocking beans, Testcontainers, security testing, contract testing and keeping the suite fast.</p><p class="intro">10 questions: Beginner 3 &middot; Intermediate 3 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="T1"><strong><span class="qid">T1</span> What is the difference between @SpringBootTest and the test slice annotations? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -189,6 +189,24 @@ void publishesEventAfterOrderPlaced() {
 <blockquote>
 <div class="table-wrap"><table><thead><tr><th>Level</th><th>Tool</th><th>What it proves</th><th>Share</th></tr></thead><tbody><tr><td>Unit</td><td>JUnit 5, Mockito, AssertJ</td><td>Business rules in isolation</td><td>Most</td></tr><tr><td>Slice</td><td><code>@WebMvcTest</code>, <code>@DataJpaTest</code>, <code>@JsonTest</code></td><td>Layer wiring, queries, JSON, validation</td><td>Many</td></tr><tr><td>Integration</td><td><code>@SpringBootTest</code> + Testcontainers</td><td>Real DB, messaging, migrations, security together</td><td>Some</td></tr><tr><td>Contract</td><td>Spring Cloud Contract / Pact</td><td>API compatibility with consumers</td><td>Per integration</td></tr><tr><td>End to end</td><td>A few smoke tests in staging</td><td>Critical user journeys</td><td>Few</td></tr><tr><td>Non-functional</td><td>Gatling/k6, ArchUnit, mutation testing</td><td>Performance, architecture rules, test quality</td><td>As needed</td></tr></tbody></table></div>
 <p>Make the pipeline <strong>fast feedback first</strong>: unit and slice tests on every commit, integration and contract tests on every PR, performance and smoke tests before release. Treat flaky tests as bugs (quarantine, then fix), measure coverage on <strong>behavior</strong> (mutation score) rather than chasing a percentage, and keep test data builders and fixtures shared and small.</p>
+</blockquote>
+<p class="q" id="T10"><strong><span class="qid">T10</span> How do you test @Async and @Scheduled code reliably without Thread.sleep? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><code>Thread.sleep</code> makes tests slow and flaky. Separate the logic from the trigger, then test each part on its own.</p>
+<ul><li><strong>Unit test the logic directly:</strong> call the method that <code>@Scheduled</code> invokes as a plain method. No scheduler is needed to test what it does.</li><li><strong>For async results, wait on a condition with Awaitility:</strong></li></ul>
+<pre><code class="language-java">@SpringBootTest
+class NotificationServiceIT {
+    @Autowired NotificationService service;
+    @MockitoSpyBean MailGateway mail;   // @SpyBean before Boot 3.4
+
+    @Test
+    void sendsMailAsynchronously() {
+        service.notifyClaimApproved("C-42");
+        await().atMost(Duration.ofSeconds(5))
+               .untilAsserted(() -&gt; verify(mail).send(argThat(m -&gt; m.claimId().equals("C-42"))));
+    }
+}</code></pre>
+<ul><li><strong>Make async synchronous in tests:</strong> provide a <code>TaskExecutor</code> bean backed by <code>SyncTaskExecutor</code> in a test configuration, so <code>@Async</code> runs on the calling thread.</li><li><strong>Keep schedules out of most tests:</strong> put <code>@EnableScheduling</code> on its own configuration guarded by a property (<code>app.scheduling.enabled</code>), off in tests, so jobs do not fire in the middle of other tests.</li><li><strong>Test the cron expression itself:</strong> <code>CronExpression.parse("0 0 2 * * MON-FRI").next(someInstant)</code> checks the next run time without waiting.</li><li><strong>Inject a <code>Clock</code></strong> instead of calling <code>Instant.now()</code>, so time-based logic is deterministic.</li></ul>
 </blockquote>
 <footer class="foot">Answers target Spring Framework 6 and Spring Boot 3 (Java 17+). Verify version-specific details against the official reference documentation before an interview.</footer>
 </main>

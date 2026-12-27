@@ -19,7 +19,7 @@
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">3</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">3</span></a>
-<a href="#experienced">Experienced <span class="cnt">3</span></a>
+<a href="#experienced">Experienced <span class="cnt">4</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Spring Boot topics</p>
   <nav class="topics">
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Actuator and Observability</h1><p class="subtitle">Actuator endpoints, health probes, Micrometer metrics, distributed tracing, logging and diagnosing production issues.</p><p class="intro">9 questions: Beginner 3 &middot; Intermediate 3 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Actuator and Observability</h1><p class="subtitle">Actuator endpoints, health probes, Micrometer metrics, distributed tracing, logging and diagnosing production issues.</p><p class="intro">10 questions: Beginner 3 &middot; Intermediate 3 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="M1"><strong><span class="qid">M1</span> What is Spring Boot Actuator and which endpoints matter most? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -172,6 +172,13 @@ curl -X POST -H "Content-Type: application/json" \
 curl -X POST -H "Content-Type: application/json" -d '{"configuredLevel": null}' \
      http://app:9090/actuator/loggers/com.shop.payment</code></pre>
 <p>For deeper diagnostics: <code>/actuator/threaddump</code> to see blocked threads, <strong>Java Flight Recorder</strong> (<code>jcmd &lt;pid&gt; JFR.start duration=60s filename=rec.jfr</code>) for low-overhead profiling, and <code>/actuator/heapdump</code> only when necessary (it pauses the JVM and the file may contain secrets, so store and delete it carefully). Do all of this on the management port with authentication, record who changed what, and avoid enabling DEBUG on high-volume code paths for long.</p>
+</blockquote>
+<p class="q" id="M10"><strong><span class="qid">M10</span> Every time the database has a 30-second blip, Kubernetes restarts all pods of the service. What is wrong and how do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>The liveness probe is checking a dependency. Liveness should answer only "is this process broken beyond repair?". When it includes the database health indicator, a shared outage fails liveness on every pod at once, Kubernetes kills them all, and the restart storm (cold JVMs, cache warm-up, connection floods) turns a 30-second blip into a long outage.</p>
+<p>Fix:</p>
+<ul><li>Use the dedicated probe groups: <code>management.endpoint.health.probes.enabled=true</code> exposes <code>/actuator/health/liveness</code> and <code>/actuator/health/readiness</code>. By default liveness reflects only the application's own <code>LivenessState</code>.</li><li>Point the Kubernetes <code>livenessProbe</code> at <code>/liveness</code> and the <code>readinessProbe</code> at <code>/readiness</code>.</li><li>Decide carefully whether the database belongs in readiness at all. If every pod depends on it, failing readiness everywhere just turns errors into "no endpoints"; often it is better to stay ready and let circuit breakers and fast failures handle it. Add only dependencies whose loss makes this pod uniquely unable to serve.</li><li>Give probes sensible <code>failureThreshold</code>, <code>periodSeconds</code> and a <code>startupProbe</code>, so slow starts and short pauses do not trigger restarts.</li></ul>
+<pre><code class="language-yaml">management.endpoint.health.group.readiness.include: readinessState,redis</code></pre>
 </blockquote>
 <footer class="foot">Answers target Spring Framework 6 and Spring Boot 3 (Java 17+). Verify version-specific details against the official reference documentation before an interview.</footer>
 </main>

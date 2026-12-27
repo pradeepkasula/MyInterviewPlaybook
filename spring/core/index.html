@@ -17,7 +17,7 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#beginner">Beginner <span class="cnt">4</span></a>
+<a href="#beginner">Beginner <span class="cnt">5</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">4</span></a>
 <a href="#experienced">Experienced <span class="cnt">4</span></a>
   </nav>
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring Core</h1><p class="subtitle">IoC container, dependency injection, bean scopes and lifecycle, circular dependencies and configuration.</p><p class="intro">12 questions: Beginner 4 &middot; Intermediate 4 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring Core</h1><p class="subtitle">IoC container, dependency injection, bean scopes and lifecycle, circular dependencies and configuration.</p><p class="intro">13 questions: Beginner 5 &middot; Intermediate 4 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="C1"><strong><span class="qid">C1</span> What is Inversion of Control (IoC) and Dependency Injection (DI) in Spring? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -83,13 +83,25 @@ public class AppConfig {
     public Clock clock() { return Clock.systemUTC(); }
 }</code></pre>
 </blockquote>
+<p class="q" id="C5"><strong><span class="qid">C5</span> When are singleton beans created, and what does @Lazy change? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>By default the ApplicationContext creates every singleton bean eagerly during startup, right after it reads the bean definitions. That is a feature: a missing dependency, a bad property or a failing <code>@PostConstruct</code> stops the app at boot instead of on the first request.</p>
+<p><code>@Lazy</code> delays creation until the bean is first requested.</p>
+<ul><li><strong>On a bean class or <code>@Bean</code> method:</strong> that bean is created on first use.</li><li><strong>On an injection point:</strong> Spring injects a proxy and creates the real bean when a method is first called. This is also a way to break a circular dependency.</li><li><strong>Globally:</strong> <code>spring.main.lazy-initialization=true</code> makes every bean lazy.</li></ul>
+<pre><code class="language-java">@Service
+@Lazy
+class ReportExporter {           // heavy: loads templates and fonts
+    ReportExporter() { /* expensive setup */ }
+}</code></pre>
+<p>Trade-offs: faster startup, but errors and the first-request latency move to runtime, and warm-up work hits a real user. Use lazy beans for rarely used, expensive components, and keep the rest eager in production.</p>
+</blockquote>
 <h2 id="intermediate">Intermediate</h2>
-<p class="q" id="C5"><strong><span class="qid">C5</span> What is the difference between BeanFactory and ApplicationContext? <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="C6"><strong><span class="qid">C6</span> What is the difference between BeanFactory and ApplicationContext? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <p><code>BeanFactory</code> is the basic container: it creates beans lazily and supports DI. <code>ApplicationContext</code> extends it and is what you use in practice. It adds:</p>
 <ul><li>eager creation of singletons at startup, so configuration errors surface immediately</li><li>event publication (<code>ApplicationEventPublisher</code>)</li><li>internationalization (<code>MessageSource</code>)</li><li>resource loading and environment/profile support</li><li>automatic registration of <code>BeanPostProcessor</code> and <code>BeanFactoryPostProcessor</code></li><li>integration with AOP and web contexts</li></ul>
 </blockquote>
-<p class="q" id="C6"><strong><span class="qid">C6</span> Explain the Spring bean lifecycle. <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="C7"><strong><span class="qid">C7</span> Explain the Spring bean lifecycle. <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <p>For a singleton bean the container does the following:</p>
 <pre class="mermaid">flowchart TD
@@ -104,7 +116,7 @@ public class AppConfig {
   I --&gt; J["Context closing:&lt;br/&gt;@PreDestroy, DisposableBean.destroy, destroy-method"]</pre>
 <p>Key interview points: injection happens <em>before</em> <code>@PostConstruct</code>, so the init method can safely use injected fields; AOP proxies are produced in <code>postProcessAfterInitialization</code>; prototype beans are not destroyed by the container.</p>
 </blockquote>
-<p class="q" id="C7"><strong><span class="qid">C7</span> How does Spring resolve which bean to inject? What if there are multiple candidates? <span class="tag t-coding">Coding</span></strong></p>
+<p class="q" id="C8"><strong><span class="qid">C8</span> How does Spring resolve which bean to inject? What if there are multiple candidates? <span class="tag t-coding">Coding</span></strong></p>
 <blockquote>
 <p>Spring autowires <strong>by type</strong> first. If more than one bean matches, it narrows by <code>@Primary</code>, then <code>@Qualifier</code>, then falls back to matching the parameter or field <strong>name</strong> to a bean name. If still ambiguous it throws <code>NoUniqueBeanDefinitionException</code>. If none match it throws <code>NoSuchBeanDefinitionException</code> (unless the dependency is optional).</p>
 <pre><code class="language-java">public interface PaymentGateway { void pay(Money m); }
@@ -122,7 +134,7 @@ class CheckoutService {
 }</code></pre>
 <p>To inject <em>all</em> implementations, ask for <code>List&lt;PaymentGateway&gt;</code> or <code>Map&lt;String, PaymentGateway&gt;</code> (bean name to bean). This is the usual way to build a strategy registry.</p>
 </blockquote>
-<p class="q" id="C8"><strong><span class="qid">C8</span> What are circular dependencies and how does Spring handle them? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="C9"><strong><span class="qid">C9</span> What are circular dependencies and how does Spring handle them? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p>A circular dependency is when A needs B and B needs A. With constructor injection neither can be created first, so Spring throws <code>BeanCurrentlyInCreationException</code>. Setter or field injection on singletons used to work because Spring exposes an early reference from its three-level singleton cache. <strong>Since Spring Boot 2.6 circular references are prohibited by default</strong> (<code>spring.main.allow-circular-references=false</code>).</p>
 <p>Treat a cycle as a design smell, not something to switch back on. Fixes, best first:</p>
@@ -134,7 +146,7 @@ class A {
 }</code></pre>
 </blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="C9"><strong><span class="qid">C9</span> A singleton bean needs a new instance of a prototype bean on every call. Why does plain injection not work and what are the options? <span class="tag t-coding">Coding</span></strong></p>
+<p class="q" id="C10"><strong><span class="qid">C10</span> A singleton bean needs a new instance of a prototype bean on every call. Why does plain injection not work and what are the options? <span class="tag t-coding">Coding</span></strong></p>
 <blockquote>
 <p>The singleton is created once, so its prototype dependency is injected once and then reused forever. The prototype scope is effectively lost.</p>
 <p>Options:</p>
@@ -154,7 +166,7 @@ class ReportService {
 }</code></pre>
 <p>The same issue appears with <code>request</code> and <code>session</code> scoped beans injected into singletons, which is why those need scoped proxies.</p>
 </blockquote>
-<p class="q" id="C10"><strong><span class="qid">C10</span> What is the difference between @Configuration "full" mode and "lite" mode, and what does proxyBeanMethods do? <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="C11"><strong><span class="qid">C11</span> What is the difference between @Configuration "full" mode and "lite" mode, and what does proxyBeanMethods do? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <p>Spring subclasses a <code>@Configuration</code> class with CGLIB so that calling one <code>@Bean</code> method from another returns the <strong>existing singleton</strong> rather than creating a new object. That is "full" mode.</p>
 <pre><code class="language-java">@Configuration   // proxyBeanMethods = true by default
@@ -165,7 +177,7 @@ class Config {
 <p>With <code>@Configuration(proxyBeanMethods = false)</code> (also called lite mode, and how <code>@Component</code> or plain classes with <code>@Bean</code> behave) no proxy is created, so <code>b()</code> would build a new <code>B</code>. Lite mode starts faster and uses less memory and is what Spring Boot's own auto-configurations use. Use it when your <code>@Bean</code> methods do not call each other, and take dependencies as method parameters instead:</p>
 <pre><code class="language-java">@Bean A a(B b) { return new A(b); }</code></pre>
 </blockquote>
-<p class="q" id="C11"><strong><span class="qid">C11</span> How do Spring application events work, and why use @TransactionalEventListener? <span class="tag t-coding">Coding</span></strong></p>
+<p class="q" id="C12"><strong><span class="qid">C12</span> How do Spring application events work, and why use @TransactionalEventListener? <span class="tag t-coding">Coding</span></strong></p>
 <blockquote>
 <p><code>ApplicationEventPublisher</code> lets beans publish events that other beans consume with <code>@EventListener</code>, decoupling producers from consumers inside one application. Listeners run <strong>synchronously on the publisher's thread</strong> by default, unless the listener is also <code>@Async</code>.</p>
 <pre><code class="language-java">record OrderPlaced(Long orderId) {}
@@ -191,7 +203,7 @@ class EmailListener {
 }</code></pre>
 <p>A plain <code>@EventListener</code> would send the email even if the transaction later rolls back. <code>@TransactionalEventListener(AFTER_COMMIT)</code> fires only after a successful commit. Caveat: the event is lost if the process crashes between commit and handling, so for guaranteed delivery to other systems use the transactional outbox pattern instead.</p>
 </blockquote>
-<p class="q" id="C12"><strong><span class="qid">C12</span> Design a payment module where the provider (Stripe, PayPal, Razorpay) is chosen per request and new providers can be added without changing existing code. <span class="tag t-design">Design</span></strong></p>
+<p class="q" id="C13"><strong><span class="qid">C13</span> Design a payment module where the provider (Stripe, PayPal, Razorpay) is chosen per request and new providers can be added without changing existing code. <span class="tag t-design">Design</span></strong></p>
 <blockquote>
 <p>Use the <strong>strategy pattern</strong> with Spring collecting all implementations.</p>
 <pre class="mermaid">flowchart LR

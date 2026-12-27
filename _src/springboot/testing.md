@@ -206,3 +206,29 @@ Pair it with backward-compatible API evolution (add fields, do not remove) and c
 | Non-functional | Gatling/k6, ArchUnit, mutation testing | Performance, architecture rules, test quality | As needed |
 
 Make the pipeline **fast feedback first**: unit and slice tests on every commit, integration and contract tests on every PR, performance and smoke tests before release. Treat flaky tests as bugs (quarantine, then fix), measure coverage on **behavior** (mutation score) rather than chasing a percentage, and keep test data builders and fixtures shared and small.
+
+### Q: How do you test @Async and @Scheduled code reliably without Thread.sleep? {coding}
+`Thread.sleep` makes tests slow and flaky. Separate the logic from the trigger, then test each part on its own.
+
+- **Unit test the logic directly:** call the method that `@Scheduled` invokes as a plain method. No scheduler is needed to test what it does.
+- **For async results, wait on a condition with Awaitility:**
+
+```java
+@SpringBootTest
+class NotificationServiceIT {
+    @Autowired NotificationService service;
+    @MockitoSpyBean MailGateway mail;   // @SpyBean before Boot 3.4
+
+    @Test
+    void sendsMailAsynchronously() {
+        service.notifyClaimApproved("C-42");
+        await().atMost(Duration.ofSeconds(5))
+               .untilAsserted(() -> verify(mail).send(argThat(m -> m.claimId().equals("C-42"))));
+    }
+}
+```
+
+- **Make async synchronous in tests:** provide a `TaskExecutor` bean backed by `SyncTaskExecutor` in a test configuration, so `@Async` runs on the calling thread.
+- **Keep schedules out of most tests:** put `@EnableScheduling` on its own configuration guarded by a property (`app.scheduling.enabled`), off in tests, so jobs do not fire in the middle of other tests.
+- **Test the cron expression itself:** `CronExpression.parse("0 0 2 * * MON-FRI").next(someInstant)` checks the next run time without waiting.
+- **Inject a `Clock`** instead of calling `Instant.now()`, so time-based logic is deterministic.

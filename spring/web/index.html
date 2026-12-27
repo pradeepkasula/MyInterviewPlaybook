@@ -19,7 +19,7 @@
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">3</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">4</span></a>
-<a href="#experienced">Experienced <span class="cnt">3</span></a>
+<a href="#experienced">Experienced <span class="cnt">4</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Spring topics</p>
   <nav class="topics">
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring Web MVC</h1><p class="subtitle">DispatcherServlet request flow, controllers, binding and validation, exception handling, filters vs interceptors and async processing.</p><p class="intro">10 questions: Beginner 3 &middot; Intermediate 4 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring Web MVC</h1><p class="subtitle">DispatcherServlet request flow, controllers, binding and validation, exception handling, filters vs interceptors and async processing.</p><p class="intro">11 questions: Beginner 3 &middot; Intermediate 4 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="W1"><strong><span class="qid">W1</span> Explain the Spring MVC request flow. What does DispatcherServlet do? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -181,6 +181,13 @@ ResponseEntity&lt;StreamingResponseBody&gt; download(@PathVariable String id) {
   C -- "3. PUT file directly" --&gt; S3[("Object storage")]
   S3 -- "4. event: object created" --&gt; W["Worker: virus scan, metadata"]
   W --&gt; DB[("Database")]</pre>
+</blockquote>
+<p class="q" id="W11"><strong><span class="qid">W11</span> A Spring MVC service runs out of heap every few days and has to be restarted. How do you find and fix the leak? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Treat it as an investigation, not a heap-size tweak.</p>
+<ol><li><strong>Confirm it is a leak:</strong> look at heap after GC (old gen) over days. A sawtooth that climbs and never returns to baseline is a leak; a flat line near the limit is undersizing.</li><li><strong>Capture evidence:</strong> start the JVM with <code>-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps</code>, or take a dump from a growing instance with <code>jcmd &lt;pid&gt; GC.heap_dump</code>.</li><li><strong>Analyse the dump</strong> in Eclipse MAT: run the Leak Suspects report, sort the dominator tree by retained size, and follow the path to GC roots.</li><li><strong>Fix the owner of the reference</strong>, then prove the fix: replay load in staging, check that old-gen usage now levels off, and add an alert on heap after GC.</li></ol>
+<p>Typical culprits in Spring apps:</p>
+<ul><li>an unbounded <code>static Map</code> or a <code>ConcurrentHashMap</code> used as a cache with no eviction (use Caffeine with a size or TTL limit);</li><li><code>ThreadLocal</code> values never removed in a filter (always clear in <code>finally</code>), which pool threads keep forever;</li><li>Hibernate sessions loading huge result sets, or a long <code>@Transactional</code> batch keeping every entity in the persistence context;</li><li>listeners or callbacks registered on each request and never unregistered;</li><li>high-cardinality Micrometer tags (a user ID or URL with IDs as a tag) creating a new meter per value.</li></ul>
 </blockquote>
 <footer class="foot">Answers target Spring Framework 6 and Spring Boot 3 (Java 17+). Verify version-specific details against the official reference documentation before an interview.</footer>
 </main>

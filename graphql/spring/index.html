@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring for GraphQL Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Building GraphQL APIs in Spring Boot with annotated controllers, batching, validation and testing.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; GraphQL track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#intermediate">Intermediate <span class="cnt">1</span></a>
+<a href="#experienced">Experienced <span class="cnt">1</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">GraphQL topics</p>
+  <nav class="topics">
+<a href="../basics/">GraphQL Fundamentals</a>
+<a href="../spring/" class="here">Spring for GraphQL</a>
+<a href="../production/">GraphQL in Production</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">GraphQL interview playbook</p><h1 class="doc-title">Spring for GraphQL</h1><p class="subtitle">Building GraphQL APIs in Spring Boot with annotated controllers, batching, validation and testing.</p><p class="intro">2 questions: Intermediate 1 &middot; Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="GS1"><strong><span class="qid">GS1</span> How do you build a GraphQL endpoint in Spring Boot with Spring for GraphQL? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p>Add <code>spring-boot-starter-graphql</code> and a web starter, and put the schema in <code>src/main/resources/graphql/*.graphqls</code>. Boot exposes <code>POST /graphql</code> and can enable the GraphiQL UI (<code>spring.graphql.graphiql.enabled=true</code>).</p>
+<p>Map schema fields to controller methods:</p>
+<pre><code class="language-java">@Controller
+class PolicyController {
+    private final PolicyService policies;
+    private final ClaimService claims;
+    PolicyController(PolicyService policies, ClaimService claims) { this.policies = policies; this.claims = claims; }
+
+    @QueryMapping                                  // Query.policy
+    Policy policy(@Argument String id) { return policies.find(id); }
+
+    @MutationMapping                               // Mutation.renewPolicy
+    Policy renewPolicy(@Argument String id, @Argument int term) { return policies.renew(id, term); }
+
+    @SchemaMapping(typeName = "Policy", field = "claims")   // Policy.claims, resolved only if requested
+    List&lt;Claim&gt; claims(Policy policy) { return claims.forPolicy(policy.id()); }
+}</code></pre>
+<ul><li>Boot checks at startup that schema fields map to handlers (schema inspection report), which catches typos.</li><li>Use <code>@Argument</code> with records or validated input types (<code>@Valid</code>) for input objects.</li><li>Handle errors with <code>@GraphQlExceptionHandler</code> in a <code>@ControllerAdvice</code>.</li><li>Test with <code>@GraphQlTest</code> and <code>GraphQlTester</code>.</li></ul>
+<p>The <code>claims</code> mapping as written runs once per policy; for lists, switch it to <code>@BatchMapping</code> (see the next questions).</p>
+</blockquote>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="GS2"><strong><span class="qid">GS2</span> How does @BatchMapping (DataLoader) remove per-item fetching of nested fields? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p>With a plain <code>@SchemaMapping</code>, a query for 50 policies with their claims calls the claims resolver 50 times, so 1 + 50 database or service calls. GraphQL makes this easy to hit because clients choose the nesting.</p>
+<p>A DataLoader collects all keys requested in one execution level and fetches them in one call. Spring for GraphQL wraps that in <code>@BatchMapping</code>:</p>
+<pre><code class="language-java">@BatchMapping(typeName = "Policy", field = "claims")
+Map&lt;Policy, List&lt;Claim&gt;&gt; claims(List&lt;Policy&gt; policies) {
+    List&lt;String&gt; ids = policies.stream().map(Policy::id).toList();
+    Map&lt;String, List&lt;Claim&gt;&gt; byPolicy = claimService.forPolicies(ids);   // one IN query or one batch call
+    return policies.stream().collect(Collectors.toMap(p -&gt; p, p -&gt; byPolicy.getOrDefault(p.id(), List.of())));
+}</code></pre>
+<p>Points to mention:</p>
+<ul><li>Return a value for every key, in a <code>Map</code> keyed by the parent or a <code>List</code> in the same order as the input.</li><li>DataLoaders are per request, so they also deduplicate repeated keys within one query but do not cache across users.</li><li>For remote services, make sure the downstream API has a batch endpoint; batching in GraphQL only helps if the call underneath is batched too.</li><li>For more control (shared loaders, custom batch size), register loaders with <code>BatchLoaderRegistry</code>.</li></ul>
+</blockquote>
+<footer class="foot">Answers target Spring for GraphQL 1.x on Spring Boot 3. Verify details against the official documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

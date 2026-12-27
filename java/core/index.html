@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core Java Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Object basics, equals and hashCode, immutability, exceptions, generics and the language rules interviewers probe.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; Java track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">1</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">Java topics</p>
+  <nav class="topics">
+<a href="../core/" class="here">Core Java</a>
+<a href="../collections/">Collections</a>
+<a href="../concurrency/">Concurrency</a>
+<a href="../jvm/">JVM, Memory and Performance</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">Java interview playbook</p><h1 class="doc-title">Core Java</h1><p class="subtitle">Object basics, equals and hashCode, immutability, exceptions, generics and the language rules interviewers probe.</p><p class="intro">1 questions: Beginner 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="JC1"><strong><span class="qid">JC1</span> What is the contract between equals() and hashCode(), and what breaks if you violate it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The contract: if <code>a.equals(b)</code> is true, then <code>a.hashCode() == b.hashCode()</code> must be true. The reverse is not required (different objects may share a hash code). Both must be consistent over time while the fields used do not change.</p>
+<p>What breaks when you override <code>equals</code> but not <code>hashCode</code>: hash-based collections look in the wrong bucket, so <code>set.contains(x)</code> returns false for an equal object, a <code>HashMap</code> gets duplicate keys, and lookups silently miss.</p>
+<pre><code class="language-java">public final class PolicyNumber {
+    private final String prefix;
+    private final long number;
+
+    @Override public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof PolicyNumber p)) return false;
+        return number == p.number &amp;&amp; prefix.equals(p.prefix);
+    }
+    @Override public int hashCode() { return Objects.hash(prefix, number); }
+}</code></pre>
+<p>Two more traps: never use mutable fields in <code>hashCode</code> for objects stored as keys (changing the field "loses" the entry), and for JPA entities base equality on a business key or the ID with care, since the ID is null before persist. A Java <code>record</code> generates a correct pair for you.</p>
+</blockquote>
+<footer class="foot">Answers target Java 17 and 21 LTS. Verify version-specific details against the JDK documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

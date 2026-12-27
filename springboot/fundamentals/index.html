@@ -17,7 +17,7 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#beginner">Beginner <span class="cnt">3</span></a>
+<a href="#beginner">Beginner <span class="cnt">4</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">4</span></a>
 <a href="#experienced">Experienced <span class="cnt">3</span></a>
   </nav>
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Boot Fundamentals and Auto-configuration</h1><p class="subtitle">What Spring Boot adds, starters, how auto-configuration and startup work, embedded servers, custom starters and Boot 3 migration.</p><p class="intro">10 questions: Beginner 3 &middot; Intermediate 4 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Boot Fundamentals and Auto-configuration</h1><p class="subtitle">What Spring Boot adds, starters, how auto-configuration and startup work, embedded servers, custom starters and Boot 3 migration.</p><p class="intro">11 questions: Beginner 4 &middot; Intermediate 4 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="F1"><strong><span class="qid">F1</span> What is Spring Boot and how is it different from the Spring Framework? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -60,8 +60,26 @@ public class ShopApplication {
 <ul><li><code>spring-boot-starter-web</code>: Spring MVC, Jackson, embedded Tomcat.</li><li><code>spring-boot-starter-webflux</code>: reactive web with Netty.</li><li><code>spring-boot-starter-data-jpa</code>: Spring Data JPA, Hibernate, HikariCP.</li><li><code>spring-boot-starter-security</code>, <code>-validation</code>, <code>-actuator</code>, <code>-test</code>, <code>-cache</code>, <code>-aop</code>, <code>-amqp</code>, <code>-data-redis</code>.</li></ul>
 <p>Naming convention: official starters are <code>spring-boot-starter-*</code>; third-party ones use <code>*-spring-boot-starter</code>. A custom starter typically bundles an auto-configuration module and the library.</p>
 </blockquote>
+<p class="q" id="F4"><strong><span class="qid">F4</span> What are CommandLineRunner and ApplicationRunner, and when should you use them? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p>Both are callbacks that Spring Boot calls once, after the context is fully started and before <code>SpringApplication.run()</code> returns. The only difference is the argument: <code>CommandLineRunner</code> gets the raw <code>String...</code> args, and <code>ApplicationRunner</code> gets parsed <code>ApplicationArguments</code> (options like <code>--mode=full</code>).</p>
+<pre><code class="language-java">@Component
+@Order(1)
+class WarmUpRunner implements ApplicationRunner {
+    private final RateTableCache cache;
+    WarmUpRunner(RateTableCache cache) { this.cache = cache; }
+
+    @Override
+    public void run(ApplicationArguments args) {
+        if (args.containsOption("skip-warmup")) return;
+        cache.loadAll();
+    }
+}</code></pre>
+<p>Good uses: warming a cache, a one-off CLI job, or seed data in a dev profile. Use <code>@Order</code> when several runners must run in sequence.</p>
+<p>Cautions: an exception in a runner stops the application, and readiness is only reported once runners finish, so long work here delays traffic. For work that should not block startup, listen for <code>ApplicationReadyEvent</code> and run it asynchronously.</p>
+</blockquote>
 <h2 id="intermediate">Intermediate</h2>
-<p class="q" id="F4"><strong><span class="qid">F4</span> How does auto-configuration work internally? <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="F5"><strong><span class="qid">F5</span> How does auto-configuration work internally? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <p>Auto-configuration classes are normal <code>@Configuration</code> classes guarded by <strong>conditions</strong>. Boot lists the candidate classes in a file inside each library jar and, at startup, imports only the ones whose conditions pass.</p>
 <pre class="mermaid">flowchart TD
@@ -75,7 +93,7 @@ public class ShopApplication {
 <ul><li><code>@ConditionalOnClass</code>: a library is on the classpath (for example <code>DataSource</code>).</li><li><code>@ConditionalOnMissingBean</code>: <strong>back off if the user already defined this bean</strong>, which is how you override defaults.</li><li><code>@ConditionalOnProperty</code>: a property enables or disables a feature.</li><li><code>@ConditionalOnWebApplication</code>, <code>@ConditionalOnBean</code>, <code>@ConditionalOnResource</code>.</li></ul>
 <p>Since Boot 2.7/3.0 the candidates are registered in <code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code> (the old <code>spring.factories</code> entry is no longer used for this). To see what matched and why, run with <code>--debug</code> or <code>debug=true</code> and read the <strong>conditions evaluation report</strong>, or use the Actuator <code>conditions</code> endpoint.</p>
 </blockquote>
-<p class="q" id="F5"><strong><span class="qid">F5</span> Walk through what happens when SpringApplication.run() executes. <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="F6"><strong><span class="qid">F6</span> Walk through what happens when SpringApplication.run() executes. <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <pre class="mermaid">flowchart TD
   A["SpringApplication.run()"] --&gt; B["Create SpringApplicationRunListeners&lt;br/&gt;and Bootstrap context"]
@@ -88,7 +106,7 @@ public class ShopApplication {
   H --&gt; I["Publish ApplicationReadyEvent&lt;br/&gt;app is ready"]</pre>
 <p>Useful hooks: <code>CommandLineRunner</code> / <code>ApplicationRunner</code> (run code after startup), <code>ApplicationReadyEvent</code> listeners, <code>EnvironmentPostProcessor</code> (modify properties before beans exist) and <code>SpringApplicationBuilder</code> for customizing the app. The web server starts <strong>during context refresh</strong>, and the app is marked ready only after the runners finish.</p>
 </blockquote>
-<p class="q" id="F6"><strong><span class="qid">F6</span> How do you switch the embedded server from Tomcat to Jetty or Undertow, and tune it? <span class="tag t-coding">Coding</span></strong></p>
+<p class="q" id="F7"><strong><span class="qid">F7</span> How do you switch the embedded server from Tomcat to Jetty or Undertow, and tune it? <span class="tag t-coding">Coding</span></strong></p>
 <blockquote>
 <p>Exclude Tomcat from the web starter and add the other server's starter.</p>
 <pre><code class="language-xml">&lt;dependency&gt;
@@ -114,7 +132,7 @@ server.shutdown=graceful                  # finish in-flight requests on SIGTERM
 server.compression.enabled=true</code></pre>
 <p>Pick the server for features and operational fit; the performance difference rarely matters compared to your own code and downstream calls.</p>
 </blockquote>
-<p class="q" id="F7"><strong><span class="qid">F7</span> How do you exclude or override an auto-configuration? <span class="tag t-coding">Coding</span></strong></p>
+<p class="q" id="F8"><strong><span class="qid">F8</span> How do you exclude or override an auto-configuration? <span class="tag t-coding">Coding</span></strong></p>
 <blockquote>
 <p>Three ways, from least to most invasive:</p>
 <ol><li><strong>Define your own bean</strong>: most auto-configs use <code>@ConditionalOnMissingBean</code>, so yours wins automatically.</li><li><strong>Exclude by class or property</strong> when you do not want it at all:</li></ol>
@@ -125,7 +143,7 @@ public class App { }</code></pre>
 <p>A typical case: an app with a JDBC driver on the classpath but no database fails to start because <code>DataSourceAutoConfiguration</code> cannot find a URL. Excluding it (or providing the URL) fixes that.</p>
 </blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="F8"><strong><span class="qid">F8</span> How do you create a custom Spring Boot starter for your organization? <span class="tag t-coding">Coding</span></strong></p>
+<p class="q" id="F9"><strong><span class="qid">F9</span> How do you create a custom Spring Boot starter for your organization? <span class="tag t-coding">Coding</span></strong></p>
 <blockquote>
 <p>Split into an <strong>auto-configuration module</strong> (the logic) and a <strong>starter module</strong> (an empty pom that depends on it), so consumers add one dependency.</p>
 <pre><code class="language-java">@ConfigurationProperties(prefix = "acme.audit")
@@ -146,12 +164,12 @@ public class AuditAutoConfiguration {
 <pre><code class="language-text">com.acme.audit.AuditAutoConfiguration</code></pre>
 <p>Guidelines: make everything conditional and overridable, expose settings through <code>@ConfigurationProperties</code> (add <code>spring-boot-configuration-processor</code> for IDE metadata), do not use component scanning inside a starter, and keep dependencies <code>optional</code> where users may not need them. Test with <code>ApplicationContextRunner</code>.</p>
 </blockquote>
-<p class="q" id="F9"><strong><span class="qid">F9</span> What changed in Spring Boot 3 / Spring Framework 6, and what do you need to migrate? <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="F10"><strong><span class="qid">F10</span> What changed in Spring Boot 3 / Spring Framework 6, and what do you need to migrate? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <ul><li><strong>Java 17 baseline</strong> (Java 21 recommended for virtual threads).</li><li><strong>Jakarta EE namespace:</strong> <code>javax.*</code> became <code>jakarta.*</code> (<code>jakarta.persistence</code>, <code>jakarta.servlet</code>, <code>jakarta.validation</code>). Update imports and third-party libraries; tools like OpenRewrite automate this.</li><li><strong>Spring Security 6:</strong> <code>WebSecurityConfigurerAdapter</code> removed (use <code>SecurityFilterChain</code>), <code>authorizeRequests</code> replaced by <code>authorizeHttpRequests</code>, <code>antMatchers</code> replaced by <code>requestMatchers</code>.</li><li><strong>Observability</strong> moved to Micrometer Observation and Micrometer Tracing (Sleuth is gone).</li><li><strong>GraalVM native images</strong> and AOT processing are officially supported.</li><li><code>ProblemDetail</code> (RFC 7807), HTTP interface clients, new auto-configuration registration file, and Hibernate 6.</li></ul>
 <p>Migration plan: upgrade to the latest 2.7.x first and fix deprecation warnings, move to Java 17, run the <strong>Spring Boot Migrator / OpenRewrite</strong> recipes, upgrade to 3.x, fix compile errors package by package, then run the full test suite and a performance check.</p>
 </blockquote>
-<p class="q" id="F10"><strong><span class="qid">F10</span> Startup is slow and memory use is high in containers. What can you do? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="F11"><strong><span class="qid">F11</span> Startup is slow and memory use is high in containers. What can you do? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p>Measure first (<code>--debug</code>, startup actuator endpoint, <code>-Xlog:class+load</code>), then pick levers by size of win.</p>
 <pre class="mermaid">flowchart LR

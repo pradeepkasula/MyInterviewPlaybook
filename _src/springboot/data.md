@@ -158,6 +158,18 @@ class OrdersDbConfig {
 
 Remember `@Transactional("ordersTm")` to pick the manager, and that a single `@Transactional` cannot span two databases atomically (use sagas or a distributed transaction manager only when truly needed).
 
+### Q: What is spring.jpa.open-in-view, and why do many teams turn it off? {theory}
+Open Session in View keeps the JPA `EntityManager` open for the whole web request, including view rendering and JSON serialization. Spring Boot enables it by default and logs a warning at startup.
+
+Why it exists: lazy associations touched during serialization load fine instead of throwing `LazyInitializationException`.
+
+Why teams set `spring.jpa.open-in-view=false`:
+- **Hidden queries:** Jackson walks lazy fields and fires extra SQL outside the service layer, often an N+1 nobody sees in the code.
+- **Connection held longer:** the session can hold a database connection until the response is written, which drains the pool under load.
+- **Blurry boundaries:** data access leaks into the web layer.
+
+With it off, load what the response needs inside the `@Transactional` service method (fetch joins, `@EntityGraph`, or DTO projections) and return DTOs rather than entities. Expect a few `LazyInitializationException`s on the first run; each one points to a query you should write explicitly.
+
 ## Experienced
 
 ### Q: Your @Scheduled job runs on every instance and sends duplicate emails. How do you fix it? {scenario}
@@ -220,3 +232,17 @@ flowchart LR
 4. **Contract:** after all instances run the new code, drop the old column in a later migration.
 
 Each step is independently deployable and reversible. Avoid long locks (use `CREATE INDEX CONCURRENTLY` on PostgreSQL, online DDL tools on MySQL), keep migrations small, and test them against production-sized data. Flyway runs the SQL; the discipline is in how you sequence releases.
+
+### Q: A Flyway migration failed halfway through a production deploy and the app now refuses to start. How do you recover? {scenario}
+Flyway marks the migration as failed in `flyway_schema_history`, and `validate` blocks every later start until someone fixes it.
+
+1. **Stop the rollout** so new pods do not keep retrying. Old pods on the previous version usually still work if the migration was backward compatible.
+2. **Find out what actually ran.** PostgreSQL runs DDL inside transactions, so a failed migration is normally rolled back completely. MySQL and Oracle commit DDL implicitly, so some statements may have run. Compare the schema with the script.
+3. **Clean up by hand** if anything partial was applied, so the schema matches the state before the migration.
+4. **Fix the script** (for example a `NOT NULL` column added without a default on a table with rows, or a lock timeout on a big table).
+5. **Run `flyway repair`** to remove the failed entry and realign checksums, then redeploy.
+
+Prevention:
+- Run migrations as a separate step (a Kubernetes Job or pipeline stage) before the app rolls out, not inside every pod at start.
+- Test migrations against a production-sized copy, and set `lock_timeout` and `statement_timeout` for DDL.
+- Keep migrations small and backward compatible (expand, migrate data, then contract), and never edit a migration that has already run.

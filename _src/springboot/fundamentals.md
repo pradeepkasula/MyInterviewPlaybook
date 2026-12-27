@@ -48,6 +48,28 @@ A starter is a **dependency descriptor** (no code) that pulls in a set of librar
 
 Naming convention: official starters are `spring-boot-starter-*`; third-party ones use `*-spring-boot-starter`. A custom starter typically bundles an auto-configuration module and the library.
 
+### Q: What are CommandLineRunner and ApplicationRunner, and when should you use them? {coding}
+Both are callbacks that Spring Boot calls once, after the context is fully started and before `SpringApplication.run()` returns. The only difference is the argument: `CommandLineRunner` gets the raw `String...` args, and `ApplicationRunner` gets parsed `ApplicationArguments` (options like `--mode=full`).
+
+```java
+@Component
+@Order(1)
+class WarmUpRunner implements ApplicationRunner {
+    private final RateTableCache cache;
+    WarmUpRunner(RateTableCache cache) { this.cache = cache; }
+
+    @Override
+    public void run(ApplicationArguments args) {
+        if (args.containsOption("skip-warmup")) return;
+        cache.loadAll();
+    }
+}
+```
+
+Good uses: warming a cache, a one-off CLI job, or seed data in a dev profile. Use `@Order` when several runners must run in sequence.
+
+Cautions: an exception in a runner stops the application, and readiness is only reported once runners finish, so long work here delays traffic. For work that should not block startup, listen for `ApplicationReadyEvent` and run it asynchronously.
+
 ## Intermediate
 
 ### Q: How does auto-configuration work internally? {theory}

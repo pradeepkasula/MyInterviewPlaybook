@@ -195,3 +195,16 @@ curl -X POST -H "Content-Type: application/json" -d '{"configuredLevel": null}' 
 ```
 
 For deeper diagnostics: `/actuator/threaddump` to see blocked threads, **Java Flight Recorder** (`jcmd <pid> JFR.start duration=60s filename=rec.jfr`) for low-overhead profiling, and `/actuator/heapdump` only when necessary (it pauses the JVM and the file may contain secrets, so store and delete it carefully). Do all of this on the management port with authentication, record who changed what, and avoid enabling DEBUG on high-volume code paths for long.
+
+### Q: Every time the database has a 30-second blip, Kubernetes restarts all pods of the service. What is wrong and how do you fix it? {scenario}
+The liveness probe is checking a dependency. Liveness should answer only "is this process broken beyond repair?". When it includes the database health indicator, a shared outage fails liveness on every pod at once, Kubernetes kills them all, and the restart storm (cold JVMs, cache warm-up, connection floods) turns a 30-second blip into a long outage.
+
+Fix:
+- Use the dedicated probe groups: `management.endpoint.health.probes.enabled=true` exposes `/actuator/health/liveness` and `/actuator/health/readiness`. By default liveness reflects only the application's own `LivenessState`.
+- Point the Kubernetes `livenessProbe` at `/liveness` and the `readinessProbe` at `/readiness`.
+- Decide carefully whether the database belongs in readiness at all. If every pod depends on it, failing readiness everywhere just turns errors into "no endpoints"; often it is better to stay ready and let circuit breakers and fast failures handle it. Add only dependencies whose loss makes this pod uniquely unable to serve.
+- Give probes sensible `failureThreshold`, `periodSeconds` and a `startupProbe`, so slow starts and short pauses do not trigger restarts.
+
+```yaml
+management.endpoint.health.group.readiness.include: readinessState,redis
+```

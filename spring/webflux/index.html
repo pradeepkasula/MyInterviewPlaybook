@@ -19,7 +19,7 @@
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">3</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">3</span></a>
-<a href="#experienced">Experienced <span class="cnt">4</span></a>
+<a href="#experienced">Experienced <span class="cnt">5</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Spring topics</p>
   <nav class="topics">
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring WebFlux</h1><p class="subtitle">Reactive streams, Mono and Flux, backpressure, schedulers, WebClient, error handling and when to choose WebFlux over MVC.</p><p class="intro">10 questions: Beginner 3 &middot; Intermediate 3 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring WebFlux</h1><p class="subtitle">Reactive streams, Mono and Flux, backpressure, schedulers, WebClient, error handling and when to choose WebFlux over MVC.</p><p class="intro">11 questions: Beginner 3 &middot; Intermediate 3 &middot; Experienced 5. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="X1"><strong><span class="qid">X1</span> What is reactive programming and what is Spring WebFlux? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -184,6 +184,20 @@ Flux&lt;Price&gt; stream(@PathVariable String symbol) {
                    .timeout(Duration.ofMinutes(5));
 }</code></pre>
 <p>Design points: <strong>Server-Sent Events</strong> for one-way updates (simple, auto-reconnect) or WebSocket for two-way; one shared upstream subscription per symbol multicast to all subscribers; <code>onBackpressureLatest</code> so slow clients never cause unbounded buffers; horizontal scaling with each instance consuming the topic; connection limits and heartbeats to detect dead clients.</p>
+</blockquote>
+<p class="q" id="X11"><strong><span class="qid">X11</span> ThreadLocal does not work in WebFlux. How do you carry a trace ID, tenant or user through a reactive pipeline? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A reactive request hops between threads, so anything stored in a <code>ThreadLocal</code> (MDC, <code>SecurityContextHolder</code>, a tenant holder) is lost or, worse, leaks into another request.</p>
+<p>Reactor's answer is the <strong>Context</strong>: an immutable map attached to the subscription that flows from the subscriber up through every operator.</p>
+<pre><code class="language-java">// write it once, at the edge (a WebFilter)
+return chain.filter(exchange)
+        .contextWrite(Context.of("tenant", tenantFrom(exchange)));
+
+// read it anywhere downstream
+Mono&lt;Policy&gt; load(String id) {
+    return Mono.deferContextual(ctx -&gt; repo.find(ctx.get("tenant"), id));
+}</code></pre>
+<ul><li><strong>Security:</strong> Spring Security already stores the <code>SecurityContext</code> in the Reactor Context; read it with <code>ReactiveSecurityContextHolder.getContext()</code>.</li><li><strong>Logging and tracing:</strong> with Boot 3, Micrometer Tracing plus <code>Hooks.enableAutomaticContextPropagation()</code> (or <code>spring.reactor.context-propagation=auto</code>) copies Context values into MDC and ThreadLocals around each operator, so log lines keep the trace ID.</li><li><strong>Pitfall:</strong> <code>contextWrite</code> only affects operators above it in the chain, so put it at the outer edge.</li></ul>
 </blockquote>
 <footer class="foot">Answers target Spring Framework 6 and Spring Boot 3 (Java 17+). Verify version-specific details against the official reference documentation before an interview.</footer>
 </main>

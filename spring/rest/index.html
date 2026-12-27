@@ -19,7 +19,7 @@
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">3</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">4</span></a>
-<a href="#experienced">Experienced <span class="cnt">3</span></a>
+<a href="#experienced">Experienced <span class="cnt">4</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Spring topics</p>
   <nav class="topics">
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring REST API Design</h1><p class="subtitle">REST principles, status codes, versioning, pagination, error format, idempotency, caching and designing a rate-limited public API.</p><p class="intro">10 questions: Beginner 3 &middot; Intermediate 4 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring REST API Design</h1><p class="subtitle">REST principles, status codes, versioning, pagination, error format, idempotency, caching and designing a rate-limited public API.</p><p class="intro">11 questions: Beginner 3 &middot; Intermediate 4 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="R1"><strong><span class="qid">R1</span> What are the REST principles and which HTTP methods are safe and idempotent? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -191,6 +191,14 @@ class ClientConfig {
     }
 }</code></pre>
 <p>Whatever you choose: set <strong>connect and read timeouts</strong>, reuse a pooled client, propagate trace headers, and wrap calls with a retry and circuit breaker.</p>
+</blockquote>
+<p class="q" id="R11"><strong><span class="qid">R11</span> You added a new enum value to an API response and an older mobile app started crashing. How do you fix it now and prevent it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>The old client deserializes into a fixed enum and fails on an unknown constant. Adding a value felt backward compatible to the server team, but for strict clients it is a breaking change.</p>
+<p><strong>Now:</strong></p>
+<ul><li>Stop sending the new value to old clients: map it to an existing value or omit it for requests from app versions below the fix (use the version header or user agent), or roll back the change.</li><li>Ship a client fix that tolerates unknown values.</li></ul>
+<p><strong>Prevent it:</strong></p>
+<ul><li><strong>Tolerant reader rule in the contract:</strong> clients must ignore unknown fields and map unknown enum values to a fallback. In Jackson: <code>@JsonEnumDefaultValue</code> on an <code>UNKNOWN</code> constant plus <code>READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE</code>, and <code>FAIL_ON_UNKNOWN_PROPERTIES=false</code>.</li><li><strong>Document enums as open</strong> in the OpenAPI spec and say that new values may appear.</li><li><strong>Contract tests</strong> (Spring Cloud Contract or Pact) that run old client expectations against the new server build.</li><li><strong>Versioning policy:</strong> additive changes in the same version, a new version or a new field for anything an old client cannot tolerate.</li></ul>
 </blockquote>
 <footer class="foot">Answers target Spring Framework 6 and Spring Boot 3 (Java 17+). Verify version-specific details against the official reference documentation before an interview.</footer>
 </main>

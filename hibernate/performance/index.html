@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caching and Performance Interview Questions | My Interview Playbook</title>
+<meta name="description" content="First- and second-level cache, query cache, batching, fetch plans and reading Hibernate&#x27;s SQL in production.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; Hibernate and JPA track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#experienced">Experienced <span class="cnt">1</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">Hibernate and JPA topics</p>
+  <nav class="topics">
+<a href="../mapping/">Entity Mapping and Lifecycle</a>
+<a href="../performance/" class="here">Caching and Performance</a>
+<a href="../concurrency/">Locking and Concurrency</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">Hibernate and JPA interview playbook</p><h1 class="doc-title">Caching and Performance</h1><p class="subtitle">First- and second-level cache, query cache, batching, fetch plans and reading Hibernate&#x27;s SQL in production.</p><p class="intro">1 questions: Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="HP1"><strong><span class="qid">HP1</span> How do Hibernate's first-level and second-level caches differ, and when is the query cache harmful? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<ul><li><strong>First-level cache:</strong> the persistence context itself. It is always on, scoped to one <code>EntityManager</code> (usually one transaction), and guarantees that one row maps to one object in that unit of work. It is not shared between requests.</li><li><strong>Second-level cache (L2):</strong> optional, shared across sessions in the same JVM or cluster (Ehcache, Infinispan, Hazelcast through JCache). It stores entity state by ID and must be enabled per entity with <code>@Cache(usage = READ_WRITE)</code> or similar. Best for read-mostly reference data: product types, rate tables, country lists.</li><li><strong>Query cache:</strong> stores the list of IDs a query returned for given parameters, and then loads the entities (from L2 if cached).</li></ul>
+<p>When the query cache hurts:</p>
+<ul><li>Any insert, update or delete to a table <strong>invalidates every cached query</strong> that touches that table, so on frequently written tables you pay the bookkeeping and almost never get a hit.</li><li>If the entities are not also in L2, each hit triggers one load per ID: an N+1 made by the cache.</li><li>High-cardinality parameters fill memory with entries that are used once.</li></ul>
+<p>Other cautions: L2 changes made outside Hibernate (another service, a batch SQL job) are invisible, so data goes stale; and in a cluster you need a distributed or invalidating cache. Many teams prefer an explicit application cache (Spring Cache with Redis) for DTOs, which is easier to reason about.</p>
+</blockquote>
+<footer class="foot">Answers target Jakarta Persistence 3 and Hibernate 6. Verify version-specific details against the Hibernate user guide before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

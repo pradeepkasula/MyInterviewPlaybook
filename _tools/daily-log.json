@@ -1,0 +1,371 @@
+{
+ "note": "One entry per daily run. Day N is the Nth run of the 30-day cycle; cycle 1 started 2026-12-27.",
+ "cycle": 1,
+ "cycle_start": "2026-12-27",
+ "cycle_days": 30,
+ "days": [
+  {
+   "day": 1,
+   "date": "2026-12-27",
+   "count": 50,
+   "new_tracks": [
+    "aws",
+    "graphql",
+    "hibernate",
+    "jakartaee"
+   ],
+   "added": [
+    {
+     "track": "ai",
+     "topic": "agents",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "What is the difference between an LLM workflow and an agent, and when should you not build an agent?"
+    },
+    {
+     "track": "ai",
+     "topic": "agents",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "An agent with tool access keeps calling the same tool in a loop and burns through its budget. How do you fix it?"
+    },
+    {
+     "track": "ai",
+     "topic": "llm",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What are tokens and the context window, and why do they matter for cost and quality?"
+    },
+    {
+     "track": "ai",
+     "topic": "rag",
+     "section": "Intermediate",
+     "type": "theory",
+     "text": "Walk through a RAG pipeline. Which chunking choices matter most?"
+    },
+    {
+     "track": "ai",
+     "topic": "rag",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "Your RAG assistant gives confident but wrong answers about insurance policy terms. How do you diagnose and fix it?"
+    },
+    {
+     "track": "aws",
+     "topic": "compute",
+     "section": "Intermediate",
+     "type": "design",
+     "text": "When would you run a Spring Boot service on ECS Fargate, EKS or Lambda?"
+    },
+    {
+     "track": "aws",
+     "topic": "data",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "During a traffic spike, a Lambda function that writes to RDS PostgreSQL exhausts the database's connections. How do you fix it?"
+    },
+    {
+     "track": "aws",
+     "topic": "networking",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What is the difference between a security group and a network ACL?"
+    },
+    {
+     "track": "aws",
+     "topic": "networking",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "Services in a new private subnet cannot call an external partner API, but the same code works elsewhere. How do you troubleshoot?"
+    },
+    {
+     "track": "aws",
+     "topic": "security",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "How does a container or pod get AWS credentials without storing access keys?"
+    },
+    {
+     "track": "graphql",
+     "topic": "basics",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What are a GraphQL schema, queries, mutations and subscriptions?"
+    },
+    {
+     "track": "graphql",
+     "topic": "production",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A client sends a deeply nested query that takes your GraphQL server down. How do you protect the API?"
+    },
+    {
+     "track": "graphql",
+     "topic": "production",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "Clients say GraphQL errors come back with HTTP 200 and their monitoring misses failures. How should errors work?"
+    },
+    {
+     "track": "graphql",
+     "topic": "spring",
+     "section": "Intermediate",
+     "type": "coding",
+     "text": "How do you build a GraphQL endpoint in Spring Boot with Spring for GraphQL?"
+    },
+    {
+     "track": "graphql",
+     "topic": "spring",
+     "section": "Experienced",
+     "type": "coding",
+     "text": "How does @BatchMapping (DataLoader) remove per-item fetching of nested fields?"
+    },
+    {
+     "track": "hibernate",
+     "topic": "concurrency",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "Two underwriters edit the same policy and one sometimes gets OptimisticLockException. How do you handle it so users do not lose work?"
+    },
+    {
+     "track": "hibernate",
+     "topic": "mapping",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What is the difference between persist(), merge() and Hibernate's save()?"
+    },
+    {
+     "track": "hibernate",
+     "topic": "mapping",
+     "section": "Intermediate",
+     "type": "theory",
+     "text": "Compare the JPA inheritance strategies SINGLE_TABLE, JOINED and TABLE_PER_CLASS. Which do you choose?"
+    },
+    {
+     "track": "hibernate",
+     "topic": "mapping",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "You JOIN FETCH two collections of an entity and get a MultipleBagFetchException or duplicated rows. Why, and how do you fix it?"
+    },
+    {
+     "track": "hibernate",
+     "topic": "performance",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "How do Hibernate's first-level and second-level caches differ, and when is the query cache harmful?"
+    },
+    {
+     "track": "jakartaee",
+     "topic": "enterprise",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "How do container-managed transactions work with EJB, CDI and JTA, and how do they compare with Spring's @Transactional?"
+    },
+    {
+     "track": "jakartaee",
+     "topic": "enterprise",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A JMS listener keeps receiving the same bad message, fails, and blocks everything behind it in the queue. How do you fix it?"
+    },
+    {
+     "track": "jakartaee",
+     "topic": "platform",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What is the difference between J2EE, Java EE and Jakarta EE, and why did the javax to jakarta rename matter?"
+    },
+    {
+     "track": "jakartaee",
+     "topic": "platform",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A large EAR application runs on WebLogic and must move to containers on the cloud. How do you plan the migration?"
+    },
+    {
+     "track": "jakartaee",
+     "topic": "web",
+     "section": "Intermediate",
+     "type": "theory",
+     "text": "Explain the Servlet lifecycle, and why must a servlet be thread-safe?"
+    },
+    {
+     "track": "java",
+     "topic": "collections",
+     "section": "Intermediate",
+     "type": "theory",
+     "text": "How does HashMap work internally in Java 8 and later?"
+    },
+    {
+     "track": "java",
+     "topic": "concurrency",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "What does happens-before mean in the Java Memory Model, and when is volatile enough?"
+    },
+    {
+     "track": "java",
+     "topic": "core",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What is the contract between equals() and hashCode(), and what breaks if you violate it?"
+    },
+    {
+     "track": "java",
+     "topic": "jvm",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A Java service suddenly uses 100% CPU and requests hang. How do you find the cause?"
+    },
+    {
+     "track": "java",
+     "topic": "jvm",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "After traffic grows, a service shows GC pauses of 1 to 2 seconds. How do you diagnose and tune it?"
+    },
+    {
+     "track": "react",
+     "topic": "hooks",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What is the difference between props and state in React?"
+    },
+    {
+     "track": "react",
+     "topic": "hooks",
+     "section": "Intermediate",
+     "type": "theory",
+     "text": "Why does useEffect run twice in development, and how should you write effects so that this is harmless?"
+    },
+    {
+     "track": "react",
+     "topic": "hooks",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "Switching quickly between two customer profiles sometimes shows the first customer's data on the second customer's page. What is the bug and how do you fix it?"
+    },
+    {
+     "track": "react",
+     "topic": "rendering",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "When do useMemo, useCallback and React.memo actually help, and when are they a waste?"
+    },
+    {
+     "track": "react",
+     "topic": "rendering",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "Typing in a search box above a 5,000-row table feels laggy. How do you fix it?"
+    },
+    {
+     "track": "spring",
+     "topic": "core",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "When are singleton beans created, and what does @Lazy change?"
+    },
+    {
+     "track": "spring",
+     "topic": "rest",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "You added a new enum value to an API response and an older mobile app started crashing. How do you fix it now and prevent it?"
+    },
+    {
+     "track": "spring",
+     "topic": "security",
+     "section": "Intermediate",
+     "type": "coding",
+     "text": "How do you return JSON errors for 401 and 403 instead of the default HTML or empty responses?"
+    },
+    {
+     "track": "spring",
+     "topic": "web",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A Spring MVC service runs out of heap every few days and has to be restarted. How do you find and fix the leak?"
+    },
+    {
+     "track": "spring",
+     "topic": "webflux",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "ThreadLocal does not work in WebFlux. How do you carry a trace ID, tenant or user through a reactive pipeline?"
+    },
+    {
+     "track": "springboot",
+     "topic": "actuator",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "Every time the database has a 30-second blip, Kubernetes restarts all pods of the service. What is wrong and how do you fix it?"
+    },
+    {
+     "track": "springboot",
+     "topic": "data",
+     "section": "Intermediate",
+     "type": "theory",
+     "text": "What is spring.jpa.open-in-view, and why do many teams turn it off?"
+    },
+    {
+     "track": "springboot",
+     "topic": "data",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A Flyway migration failed halfway through a production deploy and the app now refuses to start. How do you recover?"
+    },
+    {
+     "track": "springboot",
+     "topic": "fundamentals",
+     "section": "Beginner",
+     "type": "coding",
+     "text": "What are CommandLineRunner and ApplicationRunner, and when should you use them?"
+    },
+    {
+     "track": "springboot",
+     "topic": "testing",
+     "section": "Experienced",
+     "type": "coding",
+     "text": "How do you test @Async and @Scheduled code reliably without Thread.sleep?"
+    },
+    {
+     "track": "systemdesign",
+     "topic": "practice",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What is the difference between latency and throughput, and can improving one make the other worse?"
+    },
+    {
+     "track": "systemdesign",
+     "topic": "practice",
+     "section": "Intermediate",
+     "type": "design",
+     "text": "Design a URL shortener: how do you generate short codes and serve redirects fast?"
+    },
+    {
+     "track": "systemdesign",
+     "topic": "practice",
+     "section": "Experienced",
+     "type": "design",
+     "text": "Design a notification service that sends email, SMS and push to 10 million users, respecting preferences and retrying failures."
+    },
+    {
+     "track": "systemdesign",
+     "topic": "practice",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A nightly batch that used to finish in 2 hours now runs past 9 AM and slows the online system. How do you fix it?"
+    },
+    {
+     "track": "systemdesign",
+     "topic": "practice",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "After moving HTTP sessions to Redis, users are randomly logged out at peak hours. How do you investigate and fix it?"
+    }
+   ]
+  }
+ ]
+}

@@ -81,6 +81,25 @@ public class AppConfig {
 }
 ```
 
+### Q: When are singleton beans created, and what does @Lazy change? {theory}
+By default the ApplicationContext creates every singleton bean eagerly during startup, right after it reads the bean definitions. That is a feature: a missing dependency, a bad property or a failing `@PostConstruct` stops the app at boot instead of on the first request.
+
+`@Lazy` delays creation until the bean is first requested.
+
+- **On a bean class or `@Bean` method:** that bean is created on first use.
+- **On an injection point:** Spring injects a proxy and creates the real bean when a method is first called. This is also a way to break a circular dependency.
+- **Globally:** `spring.main.lazy-initialization=true` makes every bean lazy.
+
+```java
+@Service
+@Lazy
+class ReportExporter {           // heavy: loads templates and fonts
+    ReportExporter() { /* expensive setup */ }
+}
+```
+
+Trade-offs: faster startup, but errors and the first-request latency move to runtime, and warm-up work hits a real user. Use lazy beans for rarely used, expensive components, and keep the rest eager in production.
+
 ## Intermediate
 
 ### Q: What is the difference between BeanFactory and ApplicationContext? {theory}

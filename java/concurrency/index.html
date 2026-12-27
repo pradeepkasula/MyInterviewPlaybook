@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concurrency Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Java Memory Model, locks, atomics, executors, CompletableFuture, virtual threads and concurrency bugs in production.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; Java track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#experienced">Experienced <span class="cnt">1</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">Java topics</p>
+  <nav class="topics">
+<a href="../core/">Core Java</a>
+<a href="../collections/">Collections</a>
+<a href="../concurrency/" class="here">Concurrency</a>
+<a href="../jvm/">JVM, Memory and Performance</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">Java interview playbook</p><h1 class="doc-title">Concurrency</h1><p class="subtitle">Java Memory Model, locks, atomics, executors, CompletableFuture, virtual threads and concurrency bugs in production.</p><p class="intro">1 questions: Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="JT1"><strong><span class="qid">JT1</span> What does happens-before mean in the Java Memory Model, and when is volatile enough? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Without synchronization, one thread may never see another thread's write, or see writes in a different order, because of CPU caches and compiler or CPU reordering. The Java Memory Model defines <strong>happens-before</strong> rules: if action A happens-before B, then B sees A's effects and everything A saw.</p>
+<p>Main happens-before edges:</p>
+<ul><li>unlocking a monitor happens-before every later lock of the same monitor;</li><li>a write to a <code>volatile</code> field happens-before every later read of it;</li><li><code>Thread.start()</code> happens-before the started thread's actions, and a thread's actions happen-before another thread's <code>join()</code> returns;</li><li>completing a task in an executor or <code>CompletableFuture</code> happens-before code that observes its result.</li></ul>
+<p><strong>When <code>volatile</code> is enough:</strong> one writer and many readers of a value that does not depend on its previous value, such as a <code>stop</code> flag or publishing a fully built immutable object.</p>
+<pre><code class="language-java">private volatile boolean running = true;
+void stop() { running = false; }          // other thread sees it promptly
+void loop() { while (running) work(); }</code></pre>
+<p><strong>When it is not:</strong> read-modify-write operations. <code>count++</code> on a volatile is still a race. Use <code>AtomicLong</code> or <code>LongAdder</code> (high contention), or a lock when several fields must change together. Also mention safe publication: final fields of a properly constructed object are visible to all threads without extra synchronization.</p>
+</blockquote>
+<footer class="foot">Answers target Java 17 and 21 LTS. Verify version-specific details against the JDK documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

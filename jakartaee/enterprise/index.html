@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transactions, CDI and Messaging Interview Questions | My Interview Playbook</title>
+<meta name="description" content="CDI, EJB, JTA container-managed transactions, JMS messaging and how they compare with Spring.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; Java EE / Jakarta EE track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#experienced">Experienced <span class="cnt">2</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">Java EE / Jakarta EE topics</p>
+  <nav class="topics">
+<a href="../platform/">Platform and Migration</a>
+<a href="../web/">Servlets and Web Tier</a>
+<a href="../enterprise/" class="here">Transactions, CDI and Messaging</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">Java EE / Jakarta EE interview playbook</p><h1 class="doc-title">Transactions, CDI and Messaging</h1><p class="subtitle">CDI, EJB, JTA container-managed transactions, JMS messaging and how they compare with Spring.</p><p class="intro">2 questions: Experienced 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="EE1"><strong><span class="qid">EE1</span> How do container-managed transactions work with EJB, CDI and JTA, and how do they compare with Spring's @Transactional? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>In Jakarta EE, the container wraps each business method and starts, joins or suspends a JTA transaction based on an attribute:</p>
+<ul><li><strong>EJB:</strong> <code>@TransactionAttribute(REQUIRED)</code> is the default on every session bean method; others are <code>REQUIRES_NEW</code>, <code>MANDATORY</code>, <code>SUPPORTS</code>, <code>NOT_SUPPORTED</code> and <code>NEVER</code>.</li><li><strong>CDI beans:</strong> <code>@jakarta.transaction.Transactional(TxType.REQUIRED)</code> gives the same behaviour through an interceptor.</li></ul>
+<p>JTA's transaction manager can coordinate several resources (two databases, a database and a JMS queue) with two-phase commit (XA).</p>
+<p>Rollback rules differ, which is a classic trap:</p>
+<ul><li>EJB rolls back on system exceptions (<code>RuntimeException</code>) and not on checked application exceptions unless marked <code>@ApplicationException(rollback = true)</code>.</li><li><code>@jakarta.transaction.Transactional</code> and Spring's <code>@Transactional</code> both roll back on unchecked exceptions by default and commit on checked ones, unless you set <code>rollbackOn</code> or <code>rollbackFor</code>.</li></ul>
+<p>Comparison with Spring: Spring's <code>@Transactional</code> uses the same propagation ideas through a <code>PlatformTransactionManager</code>, usually a local <code>JpaTransactionManager</code> rather than JTA, so no XA by default. Both are proxy or interceptor based, so self-invocation inside the same bean bypasses the transaction in both worlds. Modern designs usually avoid XA and use local transactions with the outbox pattern.</p>
+</blockquote>
+<p class="q" id="EE2"><strong><span class="qid">EE2</span> A JMS listener keeps receiving the same bad message, fails, and blocks everything behind it in the queue. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>This is a poison message: processing throws, the transaction rolls back, the broker redelivers, and it fails again forever.</p>
+<p>Immediate fix:</p>
+<ul><li>Move the message off the main queue (the broker console, or a temporary consumer) so the backlog can drain, and keep it for analysis.</li></ul>
+<p>Permanent fix:</p>
+<ul><li><strong>Set a redelivery limit with a dead letter queue.</strong> In ActiveMQ Artemis use <code>max-delivery-attempts</code> and <code>dead-letter-address</code>; in IBM MQ use the backout threshold and backout queue; WebLogic uses a redelivery limit and an error destination.</li><li><strong>Add backoff</strong> between redeliveries (<code>redelivery-delay</code>) so transient failures (a database blip) get time to recover.</li><li><strong>Separate failure types in code:</strong> a validation or parsing error will never succeed, so reject it straight to the DLQ (or record it and commit); a transient error should be retried.</li><li><strong>Read the redelivery count</strong> (<code>JMSXDeliveryCount</code>) to log and alert before the limit.</li><li><strong>Make processing idempotent,</strong> because redelivery after a partial success is normal.</li><li><strong>Monitor the DLQ</strong> with an alert and a replay tool, so dead messages get handled rather than forgotten.</li></ul>
+</blockquote>
+<footer class="foot">Answers target Jakarta EE 10 and compare with Spring where useful. Verify details against the Jakarta EE specifications before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

@@ -18,7 +18,7 @@
   <nav>
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">3</span></a>
-<a href="#intermediate">Intermediate <span class="cnt">4</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">5</span></a>
 <a href="#experienced">Experienced <span class="cnt">4</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Spring topics</p>
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring Security</h1><p class="subtitle">Filter chain, authentication flow, password storage, method security, CSRF and CORS, JWT, OAuth2 and securing microservices.</p><p class="intro">11 questions: Beginner 3 &middot; Intermediate 4 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring Security</h1><p class="subtitle">Filter chain, authentication flow, password storage, method security, CSRF and CORS, JWT, OAuth2 and securing microservices.</p><p class="intro">12 questions: Beginner 3 &middot; Intermediate 5 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="S1"><strong><span class="qid">S1</span> What is the difference between authentication and authorization, and how does Spring Security fit into a request? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -171,8 +171,31 @@ SecurityFilterChain api(HttpSecurity http) throws Exception {
   R--&gt;&gt;C: 200 data</pre>
 <p>Pitfalls: JWTs <strong>cannot be revoked</strong> before expiry, so keep access tokens short (5 to 15 minutes) with refresh tokens; never put secrets or sensitive data in the payload (it is only encoded, not encrypted); always validate signature, expiry, issuer and audience; prefer asymmetric keys (RS256/ES256); reject the <code>none</code> algorithm; and store tokens carefully in browsers (avoid <code>localStorage</code> for high-value apps; prefer <code>HttpOnly</code> cookies with CSRF protection or a backend-for-frontend).</p>
 </blockquote>
+<p class="q" id="S8"><strong><span class="qid">S8</span> How do you return JSON errors for 401 and 403 instead of the default HTML or empty responses? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p>Spring Security handles these before the request reaches your <code>@ControllerAdvice</code>, so you plug in two hooks:</p>
+<ul><li><strong><code>AuthenticationEntryPoint</code>:</strong> called when the user is not authenticated (401).</li><li><strong><code>AccessDeniedHandler</code>:</strong> called when an authenticated user lacks permission (403).</li></ul>
+<pre><code class="language-java">@Bean
+SecurityFilterChain api(HttpSecurity http, ObjectMapper mapper) throws Exception {
+    return http
+        .authorizeHttpRequests(a -&gt; a.anyRequest().authenticated())
+        .oauth2ResourceServer(o -&gt; o.jwt(Customizer.withDefaults()))
+        .exceptionHandling(e -&gt; e
+            .authenticationEntryPoint((req, res, ex) -&gt; write(res, mapper, 401, "Authentication required"))
+            .accessDeniedHandler((req, res, ex) -&gt; write(res, mapper, 403, "Access denied")))
+        .build();
+}
+
+static void write(HttpServletResponse res, ObjectMapper mapper, int status, String detail) throws IOException {
+    ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(status), detail);
+    res.setStatus(status);
+    res.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+    mapper.writeValue(res.getOutputStream(), pd);
+}</code></pre>
+<p>Points interviewers look for: keep the message generic (do not reveal whether a user exists), keep the same error format as the rest of the API, and remember that <code>@ControllerAdvice</code> only sees <code>AccessDeniedException</code> thrown from method security inside a controller call, not from the filter chain.</p>
+</blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="S8"><strong><span class="qid">S8</span> Explain OAuth 2.0 and OpenID Connect. Which flow should a single-page app and a backend service use? <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="S9"><strong><span class="qid">S9</span> Explain OAuth 2.0 and OpenID Connect. Which flow should a single-page app and a backend service use? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <p><strong>OAuth 2.0</strong> is about <strong>delegated authorization</strong>: a client gets an access token to call an API on behalf of a user. <strong>OpenID Connect (OIDC)</strong> adds an identity layer on top: an <code>id_token</code> (a JWT about the user) and a <code>userinfo</code> endpoint, so it also handles <strong>login</strong>.</p>
 <p>Roles: resource owner (user), client (your app), authorization server (Keycloak, Okta, Auth0, Spring Authorization Server), resource server (the API).</p>
@@ -192,7 +215,7 @@ SecurityFilterChain api(HttpSecurity http) throws Exception {
   R--&gt;&gt;C: data</pre>
 <p>In Spring: <code>spring-boot-starter-oauth2-client</code> for login/clients (<code>oauth2Login()</code>), <code>spring-boot-starter-oauth2-resource-server</code> for APIs, and <strong>Spring Authorization Server</strong> if you must build your own issuer.</p>
 </blockquote>
-<p class="q" id="S9"><strong><span class="qid">S9</span> How do you secure a microservices architecture end to end? <span class="tag t-design">Design</span></strong></p>
+<p class="q" id="S10"><strong><span class="qid">S10</span> How do you secure a microservices architecture end to end? <span class="tag t-design">Design</span></strong></p>
 <blockquote>
 <pre class="mermaid">flowchart LR
   U["User or SPA"] -- "Auth code + PKCE" --&gt; IDP["Identity provider&lt;br/&gt;(Keycloak, Okta)"]
@@ -204,11 +227,11 @@ SecurityFilterChain api(HttpSecurity http) throws Exception {
   S1 --&gt; V[("Secrets manager")]</pre>
 <ul><li><strong>Central identity provider</strong> issues tokens; do not build login in every service.</li><li><strong>Gateway</strong> authenticates at the edge, applies coarse rules and rate limits; <strong>every service still validates the JWT itself</strong> (zero trust: never trust "internal" traffic).</li><li><strong>Propagate identity</strong> to downstream calls by relaying the user's token (Spring Cloud Gateway <code>TokenRelay</code>, <code>WebClient</code> filter), or use <strong>client credentials</strong> with narrow scopes when the call is not on behalf of a user.</li><li><strong>Encrypt in transit</strong> everywhere, using mTLS in a service mesh (Istio, Linkerd) where available.</li><li><strong>Least privilege:</strong> scopes and claims-to-authorities mapping per service; keep secrets in Vault or a cloud secrets manager, not in config files.</li><li><strong>Audit and observe:</strong> log authentication events with a correlation id, alert on anomalies.</li></ul>
 </blockquote>
-<p class="q" id="S10"><strong><span class="qid">S10</span> What are the common security vulnerabilities in a Spring web app and how do you mitigate them? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="S11"><strong><span class="qid">S11</span> What are the common security vulnerabilities in a Spring web app and how do you mitigate them? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <ul><li><strong>Injection (SQL/JPQL):</strong> use parameter binding and Spring Data methods; never concatenate user input into queries.</li><li><strong>Broken access control (IDOR):</strong> <code>GET /orders/42</code> must check that order 42 belongs to the caller; enforce with <code>@PreAuthorize</code> or ownership predicates in queries.</li><li><strong>XSS:</strong> escape output (Thymeleaf escapes by default), send a <code>Content-Security-Policy</code>; Spring Security adds security headers by default (<code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, HSTS on HTTPS).</li><li><strong>CSRF:</strong> see above; keep it on for cookie auth.</li><li><strong>Session fixation:</strong> Spring Security changes the session id on login by default; set cookies <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code>.</li><li><strong>Brute force and credential stuffing:</strong> rate limit login, add account lockout or exponential delay, support MFA.</li><li><strong>Mass assignment:</strong> bind to purpose-built DTOs, never directly to entities.</li><li><strong>Sensitive data exposure:</strong> lock down Actuator (<code>management.endpoints.web.exposure.include=health,info</code>, secure the rest), mask secrets in logs, keep dependencies patched (Dependabot, OWASP dependency check).</li><li><strong>SSRF / deserialization:</strong> validate outbound URLs; avoid Java native deserialization of untrusted data.</li></ul>
 </blockquote>
-<p class="q" id="S11"><strong><span class="qid">S11</span> Design fine-grained, multi-tenant authorization where users have roles per tenant and some rules depend on the resource (ABAC). <span class="tag t-design">Design</span></strong></p>
+<p class="q" id="S12"><strong><span class="qid">S12</span> Design fine-grained, multi-tenant authorization where users have roles per tenant and some rules depend on the resource (ABAC). <span class="tag t-design">Design</span></strong></p>
 <blockquote>
 <p>Plain roles (<code>ROLE_ADMIN</code>) are too coarse when "Alice is ADMIN in tenant A but VIEWER in tenant B" and rules depend on resource attributes.</p>
 <pre class="mermaid">flowchart LR

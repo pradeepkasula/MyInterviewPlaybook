@@ -41,6 +41,10 @@ a { color: var(--link); }
 .g-boot { background: linear-gradient(135deg, #dcfce7, #86efac); }
 .g-react { background: linear-gradient(135deg, #e0f7ff, #a5e3f5); }
 .g-ai { background: linear-gradient(135deg, #4c1d95, #7c3aed 60%, #ec4899); }
+.g-jee { background: linear-gradient(135deg, #fde2e2, #f8b4b4); }
+.g-hib { background: linear-gradient(135deg, #f1e7d0, #dcc595); }
+.g-aws { background: linear-gradient(135deg, #fff1d6, #ffc46b); }
+.g-gql { background: linear-gradient(135deg, #fce7f3, #f5a3d0); }
 .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .body h3 { margin: 0; font-size: 1.15rem; }
 .body p { margin: 0; color: var(--muted); font-size: .94rem; flex: 1; }
@@ -63,5 +67,11 @@ a { color: var(--link); }
 
 /* track hubs */
 .thumb .mono { font-size: 2.6rem; font-weight: 800; color: #14532d; letter-spacing: .02em; text-shadow: 0 2px 0 rgba(255,255,255,.5); }
+.g-java .mono, .g-aws .mono { color: #7c2d12; }
+.g-jee .mono { color: #7f1d1d; }
+.g-hib .mono { color: #57400f; }
+.g-gql .mono { color: #831843; }
+.g-react .mono { color: #0c4a6e; }
+.g-ai .mono, .g-sd .mono { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .body p.lv { flex: none; font-size: .82rem; }
 .back.light { color: #fff; opacity: .9; margin-bottom: 8px; }

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rendering and Performance Interview Questions | My Interview Playbook</title>
+<meta name="description" content="How rendering works, memoization, large lists, concurrent features and profiling slow screens.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; React track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#experienced">Experienced <span class="cnt">2</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">React topics</p>
+  <nav class="topics">
+<a href="../hooks/">State, Props and Hooks</a>
+<a href="../rendering/" class="here">Rendering and Performance</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">React interview playbook</p><h1 class="doc-title">Rendering and Performance</h1><p class="subtitle">How rendering works, memoization, large lists, concurrent features and profiling slow screens.</p><p class="intro">2 questions: Experienced 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="RR1"><strong><span class="qid">RR1</span> When do useMemo, useCallback and React.memo actually help, and when are they a waste? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A component re-renders when its state changes or its parent re-renders. Re-rendering is usually cheap; it only matters when a render is expensive or a large subtree re-renders often.</p>
+<ul><li><strong><code>React.memo(Component)</code></strong> skips re-rendering a child when its props are shallowly equal to last time.</li><li><strong><code>useCallback(fn, deps)</code></strong> keeps the same function identity between renders.</li><li><strong><code>useMemo(() =&gt; compute(), deps)</code></strong> keeps the same computed value (or object identity) until dependencies change.</li></ul>
+<p>They work together: <code>React.memo</code> on a child is useless if the parent passes a new inline function or object every render, so you pair it with <code>useCallback</code> or <code>useMemo</code> for those props.</p>
+<p>Worth it when:</p>
+<ul><li>a computation is measurably slow (filtering or sorting thousands of rows, heavy formatting);</li><li>a memoized child is expensive and receives the same props most of the time;</li><li>a value is a dependency of an effect, and a new identity each render would re-run the effect.</li></ul>
+<p>A waste when the computation is trivial, the props change every render anyway, or nobody measured. Each memo adds comparison work and complexity. Measure with the React DevTools Profiler first. The React Compiler (React 19 era) adds memoization automatically, which reduces the need to write these by hand.</p>
+</blockquote>
+<p class="q" id="RR2"><strong><span class="qid">RR2</span> Typing in a search box above a 5,000-row table feels laggy. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Every keystroke updates state, re-filters 5,000 rows and re-renders every row, which blocks the input.</p>
+<p>Fixes, in the order to try:</p>
+<ol><li><strong>Measure</strong> with the React Profiler to confirm that rendering the rows is the cost.</li><li><strong>Virtualize the list</strong> with TanStack Virtual or react-window, so only the 20 to 40 visible rows are rendered. This alone usually solves it.</li><li><strong>Keep typing responsive</strong> by marking the expensive update as non-urgent: <code>const deferredQuery = useDeferredValue(query)</code> and filter on <code>deferredQuery</code>, or wrap the filter update in <code>startTransition</code>. The input updates immediately while the list catches up.</li><li><strong>Memoize</strong> the filtered result with <code>useMemo</code> keyed on the query and data, and memoize the row component with <code>React.memo</code> with stable props and a stable <code>key</code> (an ID, not the index).</li><li><strong>Move work to the server</strong> for very large data: debounce input by about 300 ms and query the API with pagination instead of filtering everything in the browser.</li></ol>
+<p>Then confirm with the Profiler and an interaction measurement (Interaction to Next Paint) that typing now stays under about 100 ms.</p>
+</blockquote>
+<footer class="foot">Answers target React 18 and 19. Verify details against react.dev before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

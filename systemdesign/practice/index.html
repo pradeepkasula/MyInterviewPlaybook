@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design and Incident Practice Interview Questions | My Interview Playbook</title>
+<meta name="description" content="New design prompts and production incident scenarios, added daily, with model answers. Builds on the System Design guide.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; System Design guide</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">1</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">1</span></a>
+<a href="#experienced">Experienced <span class="cnt">3</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">System Design topics</p>
+  <nav class="topics">
+<a href="../practice/" class="here">Design and Incident Practice</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">System Design interview playbook</p><h1 class="doc-title">Design and Incident Practice</h1><p class="subtitle">New design prompts and production incident scenarios, added daily, with model answers. Builds on the System Design guide.</p><p class="intro">5 questions: Beginner 1 &middot; Intermediate 1 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="DP1"><strong><span class="qid">DP1</span> What is the difference between latency and throughput, and can improving one make the other worse? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<ul><li><strong>Latency:</strong> how long one request takes, measured as percentiles (p50, p95, p99).</li><li><strong>Throughput:</strong> how many requests the system completes per unit of time (requests per second, messages per second).</li></ul>
+<p>They are linked but not the same, and optimizing one can hurt the other:</p>
+<ul><li><strong>Batching</strong> (database writes, Kafka producer <code>linger.ms</code>, bulk API calls) raises throughput but adds waiting time to each item.</li><li><strong>Running hotter:</strong> pushing utilization toward 100% maximizes throughput but queueing makes latency grow sharply.</li><li><strong>Parallel fan-out</strong> lowers one request's latency but uses more resources per request, lowering total throughput.</li><li><strong>Caching</strong> often improves both.</li></ul>
+<p>In an interview, ask which one the business cares about for the feature. A checkout API needs low p99 latency; a nightly statement generator needs throughput and a deadline. Then state the target and the trade-off you are making.</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="DP2"><strong><span class="qid">DP2</span> Design a URL shortener: how do you generate short codes and serve redirects fast? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Requirements to confirm: about 100 million new links a month, a read-to-write ratio near 100 to 1, redirects under 50 ms, optional custom aliases and expiry.</p>
+<p><strong>Short code generation</strong> (7 characters of base62 gives about 3.5 trillion codes):</p>
+<ul><li><strong>Counter plus base62:</strong> a unique 64-bit ID (a database sequence handed out in blocks of 1,000 per app instance, or a Snowflake-style ID) encoded in base62. No collisions and no lookups, but codes are guessable; shuffle the ID with a reversible permutation if that matters.</li><li><strong>Hash of the URL</strong> (truncated): needs a collision check and retry, and the same URL always gets the same code, which may or may not be wanted.</li></ul>
+<p><strong>Storage:</strong> a key-value table <code>code -&gt; long_url, owner, created_at, expires_at</code>. DynamoDB or Cassandra fit well (single-key access, easy horizontal scale); PostgreSQL is fine at moderate scale.</p>
+<p><strong>Redirect path:</strong> <code>GET /{code}</code> goes to a CDN or edge, then a cache (Redis, most reads are for a small set of hot links), then the store. Return <code>301</code> if links never change (browsers cache it, fewer hits) or <code>302</code> if you need click analytics on every visit.</p>
+<p><strong>Analytics:</strong> publish a click event to Kafka or Kinesis asynchronously, so counting never slows the redirect.</p>
+<p><strong>Abuse:</strong> rate-limit creation, scan target URLs for malware and phishing, and support takedowns.</p>
+</blockquote>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="DP3"><strong><span class="qid">DP3</span> Design a notification service that sends email, SMS and push to 10 million users, respecting preferences and retrying failures. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><strong>Requirements:</strong> many producers (claims, billing, marketing), channel preferences and quiet hours per user, templates and languages, no duplicates, priority for transactional messages over marketing, delivery tracking, and opt-out compliance.</p>
+<p><strong>Flow:</strong></p>
+<ol><li>Producers call a Notification API or publish an event with <code>userId</code>, <code>type</code>, data and an <strong>idempotency key</strong>.</li><li>The <strong>orchestrator</strong> checks the idempotency key, loads user preferences and consent, chooses channels, renders the template, and applies rate limits and quiet hours.</li><li>It writes one message per channel to <strong>separate queues per channel and priority</strong> (for example <code>email-transactional</code>, <code>sms-marketing</code>), so a marketing blast cannot delay a password reset.</li><li><strong>Channel workers</strong> call providers (SES, an SMS gateway, FCM or APNs) with timeouts and per-provider rate limits, retry transient errors with exponential backoff, fail over to a second provider for critical messages, and send permanent failures to a DLQ.</li><li><strong>Status tracking:</strong> store each message's state, and process provider callbacks (delivered, bounced, unsubscribed) to update it and to suppress bad addresses.</li></ol>
+<p><strong>Scale:</strong> a campaign to 10 million users is a batch job that pages through the audience and enqueues at a controlled rate; workers scale on queue depth. Store notification records in a partitioned store with a TTL.</p>
+<p><strong>Trade-offs to say out loud:</strong> at-least-once delivery plus idempotency keys instead of exactly-once; per-user ordering only where it matters; and preference and consent checks happen at send time, not only when the event is created.</p>
+</blockquote>
+<p class="q" id="DP4"><strong><span class="qid">DP4</span> A nightly batch that used to finish in 2 hours now runs past 9 AM and slows the online system. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><strong>Stabilize first:</strong> pause or throttle the batch during business hours (a time window and a rate limit), and make it restartable from checkpoints so stopping it does not mean starting over.</p>
+<p><strong>Find where the time goes:</strong> compare per-step timings with past runs. Typical causes:</p>
+<ul><li><strong>Data growth with an O(n) or O(n squared) step:</strong> a query per record (N+1), a full table scan that used to be small, or an index that was dropped.</li><li><strong>Lock and resource contention:</strong> the batch and online traffic hit the same rows or tables; long transactions hold locks and bloat the database.</li><li><strong>Single-threaded processing</strong> that never scaled with volume.</li><li><strong>A slower dependency:</strong> an external API called per record.</li></ul>
+<p><strong>Fixes:</strong></p>
+<ul><li>Process in chunks (Spring Batch with a chunk size of 500 to 1,000 and commit per chunk), use set-based SQL or JDBC batch writes instead of row-by-row updates, and add the missing indexes.</li><li>Partition the work by key range and run partitions in parallel, sized to what the database can take.</li><li>Run the batch against a read replica for reads, and write results in bulk.</li><li>Process incrementally: only records changed since the last run (a watermark or change data capture), instead of everything every night.</li><li>Move heavy reporting to a separate analytics store.</li></ul>
+<p>Add a runtime alert (expected finish time) and per-step metrics so the next slowdown is caught weeks earlier.</p>
+</blockquote>
+<p class="q" id="DP5"><strong><span class="qid">DP5</span> After moving HTTP sessions to Redis, users are randomly logged out at peak hours. How do you investigate and fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Random logouts mean the app sometimes cannot find a valid session. Check these, in this order:</p>
+<ol><li><strong>Redis memory and eviction:</strong> <code>INFO memory</code> and <code>INFO stats</code> show <code>used_memory</code> near <code>maxmemory</code> and growing <code>evicted_keys</code>. With an eviction policy like <code>allkeys-lru</code>, Redis deletes sessions under pressure. Fix: size Redis for peak sessions, store less in each session (IDs, not whole objects), and use <code>volatile-lru</code> or <code>noeviction</code> for a session-only instance.</li><li><strong>Timeouts and errors talking to Redis:</strong> at peak, a small client connection pool or slow commands (<code>KEYS</code>, big values) cause timeouts, and the app treats a failed lookup as "no session". Check client metrics and the Redis slow log, raise the pool size, and treat a Redis error as a 503 rather than a logout.</li><li><strong>TTL behaviour:</strong> confirm that each request refreshes the session expiry (sliding expiration), and that the TTL matches the configured timeout.</li><li><strong>Serialization changes:</strong> after a deploy, classes stored in the session may fail to deserialize, which looks like a missing session. Use JSON serialization and stable DTOs.</li><li><strong>Cookies and routing:</strong> a mismatched cookie domain or path, or two apps writing a cookie with the same name, can overwrite each other.</li><li><strong>Failover:</strong> a replica promotion with asynchronous replication can lose recent sessions; use Redis Cluster or Sentinel with monitoring, and accept or design for that small loss.</li></ol>
+<p>Long term, consider stateless authentication (short-lived tokens with refresh) so a cache problem cannot log everyone out.</p>
+</blockquote>
+<footer class="foot">Numbers are rough estimates for interviews. State your assumptions out loud.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

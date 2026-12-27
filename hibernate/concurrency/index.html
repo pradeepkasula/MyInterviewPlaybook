@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locking and Concurrency Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Optimistic and pessimistic locking, version columns, lost updates and handling conflicts well.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; Hibernate and JPA track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#experienced">Experienced <span class="cnt">1</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">Hibernate and JPA topics</p>
+  <nav class="topics">
+<a href="../mapping/">Entity Mapping and Lifecycle</a>
+<a href="../performance/">Caching and Performance</a>
+<a href="../concurrency/" class="here">Locking and Concurrency</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">Hibernate and JPA interview playbook</p><h1 class="doc-title">Locking and Concurrency</h1><p class="subtitle">Optimistic and pessimistic locking, version columns, lost updates and handling conflicts well.</p><p class="intro">1 questions: Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="HC1"><strong><span class="qid">HC1</span> Two underwriters edit the same policy and one sometimes gets OptimisticLockException. How do you handle it so users do not lose work? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>The exception is the system working correctly: with a <code>@Version</code> column, Hibernate adds <code>where version = ?</code> to the update, sees zero rows changed and refuses to overwrite the other person's edit. The goal is to handle it well, not to remove it.</p>
+<ol><li><strong>Carry the version through the UI.</strong> Send the version to the client with the form and back with the update, and compare it with the stored one. If you re-load the entity in a new transaction and copy fields onto it, the check only covers the milliseconds of that transaction and lost updates can still happen.</li><li><strong>Return a clear conflict.</strong> Map <code>OptimisticLockException</code> and <code>ObjectOptimisticLockingFailureException</code> to HTTP 409 with the current state, so the UI can show what changed and let the user merge or retry.</li><li><strong>Retry automatically only when safe:</strong> for system updates that recompute from current data (counters, status from events), a short retry with Spring Retry is fine. Never silently retry a human's edit.</li><li><strong>Reduce conflicts:</strong> split rarely related fields into separate entities, or use pessimistic locking (<code>@Lock(PESSIMISTIC_WRITE)</code> with a lock timeout) for short, highly contended operations such as allocating the next number.</li></ol>
+<p>The version check in the service, with the version sent back by the client:</p>
+<pre><code class="language-java">@Transactional
+public PolicyDto update(long id, UpdatePolicyRequest req) {
+    Policy p = repo.findById(id).orElseThrow();
+    if (p.getVersion() != req.version()) throw new StaleEditException(p.getVersion());
+    p.apply(req);
+    return PolicyDto.from(p);
+}</code></pre>
+</blockquote>
+<footer class="foot">Answers target Jakarta Persistence 3 and Hibernate 6. Verify version-specific details against the Hibernate user guide before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

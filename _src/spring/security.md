@@ -172,6 +172,34 @@ sequenceDiagram
 
 Pitfalls: JWTs **cannot be revoked** before expiry, so keep access tokens short (5 to 15 minutes) with refresh tokens; never put secrets or sensitive data in the payload (it is only encoded, not encrypted); always validate signature, expiry, issuer and audience; prefer asymmetric keys (RS256/ES256); reject the `none` algorithm; and store tokens carefully in browsers (avoid `localStorage` for high-value apps; prefer `HttpOnly` cookies with CSRF protection or a backend-for-frontend).
 
+### Q: How do you return JSON errors for 401 and 403 instead of the default HTML or empty responses? {coding}
+Spring Security handles these before the request reaches your `@ControllerAdvice`, so you plug in two hooks:
+
+- **`AuthenticationEntryPoint`:** called when the user is not authenticated (401).
+- **`AccessDeniedHandler`:** called when an authenticated user lacks permission (403).
+
+```java
+@Bean
+SecurityFilterChain api(HttpSecurity http, ObjectMapper mapper) throws Exception {
+    return http
+        .authorizeHttpRequests(a -> a.anyRequest().authenticated())
+        .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
+        .exceptionHandling(e -> e
+            .authenticationEntryPoint((req, res, ex) -> write(res, mapper, 401, "Authentication required"))
+            .accessDeniedHandler((req, res, ex) -> write(res, mapper, 403, "Access denied")))
+        .build();
+}
+
+static void write(HttpServletResponse res, ObjectMapper mapper, int status, String detail) throws IOException {
+    ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(status), detail);
+    res.setStatus(status);
+    res.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+    mapper.writeValue(res.getOutputStream(), pd);
+}
+```
+
+Points interviewers look for: keep the message generic (do not reveal whether a user exists), keep the same error format as the rest of the API, and remember that `@ControllerAdvice` only sees `AccessDeniedException` thrown from method security inside a controller call, not from the filter chain.
+
 ## Experienced
 
 ### Q: Explain OAuth 2.0 and OpenID Connect. Which flow should a single-page app and a backend service use? {theory}

@@ -200,3 +200,18 @@ flowchart LR
   S3 -- "4. event: object created" --> W["Worker: virus scan, metadata"]
   W --> DB[("Database")]
 ```
+
+### Q: A Spring MVC service runs out of heap every few days and has to be restarted. How do you find and fix the leak? {scenario}
+Treat it as an investigation, not a heap-size tweak.
+
+1. **Confirm it is a leak:** look at heap after GC (old gen) over days. A sawtooth that climbs and never returns to baseline is a leak; a flat line near the limit is undersizing.
+2. **Capture evidence:** start the JVM with `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps`, or take a dump from a growing instance with `jcmd <pid> GC.heap_dump`.
+3. **Analyse the dump** in Eclipse MAT: run the Leak Suspects report, sort the dominator tree by retained size, and follow the path to GC roots.
+4. **Fix the owner of the reference**, then prove the fix: replay load in staging, check that old-gen usage now levels off, and add an alert on heap after GC.
+
+Typical culprits in Spring apps:
+   - an unbounded `static Map` or a `ConcurrentHashMap` used as a cache with no eviction (use Caffeine with a size or TTL limit);
+   - `ThreadLocal` values never removed in a filter (always clear in `finally`), which pool threads keep forever;
+   - Hibernate sessions loading huge result sets, or a long `@Transactional` batch keeping every entity in the persistence context;
+   - listeners or callbacks registered on each request and never unregistered;
+   - high-cardinality Micrometer tags (a user ID or URL with IDs as a tag) creating a new meter per value.

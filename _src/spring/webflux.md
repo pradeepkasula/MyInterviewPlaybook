@@ -206,3 +206,23 @@ Flux<Price> stream(@PathVariable String symbol) {
 ```
 
 Design points: **Server-Sent Events** for one-way updates (simple, auto-reconnect) or WebSocket for two-way; one shared upstream subscription per symbol multicast to all subscribers; `onBackpressureLatest` so slow clients never cause unbounded buffers; horizontal scaling with each instance consuming the topic; connection limits and heartbeats to detect dead clients.
+
+### Q: ThreadLocal does not work in WebFlux. How do you carry a trace ID, tenant or user through a reactive pipeline? {theory}
+A reactive request hops between threads, so anything stored in a `ThreadLocal` (MDC, `SecurityContextHolder`, a tenant holder) is lost or, worse, leaks into another request.
+
+Reactor's answer is the **Context**: an immutable map attached to the subscription that flows from the subscriber up through every operator.
+
+```java
+// write it once, at the edge (a WebFilter)
+return chain.filter(exchange)
+        .contextWrite(Context.of("tenant", tenantFrom(exchange)));
+
+// read it anywhere downstream
+Mono<Policy> load(String id) {
+    return Mono.deferContextual(ctx -> repo.find(ctx.get("tenant"), id));
+}
+```
+
+- **Security:** Spring Security already stores the `SecurityContext` in the Reactor Context; read it with `ReactiveSecurityContextHolder.getContext()`.
+- **Logging and tracing:** with Boot 3, Micrometer Tracing plus `Hooks.enableAutomaticContextPropagation()` (or `spring.reactor.context-propagation=auto`) copies Context values into MDC and ThreadLocals around each operator, so log lines keep the trace ID.
+- **Pitfall:** `contextWrite` only affects operators above it in the chain, so put it at the outer edge.

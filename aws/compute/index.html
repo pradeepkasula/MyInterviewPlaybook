@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compute and Containers Interview Questions | My Interview Playbook</title>
+<meta name="description" content="EC2, ECS, Fargate, EKS and Lambda for Java services, scaling and choosing the right compute.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AWS Cloud track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#intermediate">Intermediate <span class="cnt">1</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AWS Cloud topics</p>
+  <nav class="topics">
+<a href="../compute/" class="here">Compute and Containers</a>
+<a href="../networking/">Networking</a>
+<a href="../security/">IAM and Security</a>
+<a href="../data/">Databases and Storage</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AWS Cloud interview playbook</p><h1 class="doc-title">Compute and Containers</h1><p class="subtitle">EC2, ECS, Fargate, EKS and Lambda for Java services, scaling and choosing the right compute.</p><p class="intro">1 questions: Intermediate 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="AC1"><strong><span class="qid">AC1</span> When would you run a Spring Boot service on ECS Fargate, EKS or Lambda? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<div class="table-wrap"><table><thead><tr><th></th><th>ECS on Fargate</th><th>EKS</th><th>Lambda</th></tr></thead><tbody><tr><td>You manage</td><td>task definitions and services</td><td>Kubernetes cluster add-ons, upgrades, manifests</td><td>functions and triggers</td></tr><tr><td>Fits</td><td>steady HTTP services, workers</td><td>many teams, portability, the Kubernetes ecosystem (operators, service mesh)</td><td>spiky or event-driven work, glue code, low traffic</td></tr><tr><td>Java concerns</td><td>none special</td><td>none special</td><td>cold starts, 15-minute limit, one request per instance</td></tr><tr><td>Cost shape</td><td>per vCPU and GB per second while running</td><td>cluster fee plus nodes or Fargate</td><td>per request and GB-second, zero when idle</td></tr></tbody></table></div>
+<p>How to choose:</p>
+<ul><li><strong>Default for a typical Spring Boot microservice:</strong> ECS on Fargate. No servers or cluster to patch, simple autoscaling, and it works well with ALB, IAM task roles and CloudWatch.</li><li><strong>EKS</strong> when the organization already runs Kubernetes, needs the same platform on-premises or across clouds, or depends on Kubernetes tooling. It needs a platform team.</li><li><strong>Lambda</strong> for event handlers (S3 uploads, SQS, EventBridge schedules) and APIs with very uneven traffic. For Java, reduce cold starts with SnapStart, a lean framework or no framework, and avoid opening a new database connection per invocation.</li></ul>
+<p>Mention the trade-off out loud: the less you manage, the less you can tune.</p>
+</blockquote>
+<footer class="foot">Service limits and prices change. Verify details against the current AWS documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

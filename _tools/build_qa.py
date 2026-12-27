@@ -28,9 +28,19 @@ import re
 import sys
 
 ROOT = os.getcwd()
+SPRING_FOOT = 'Answers target Spring Framework 6 and Spring Boot 3 (Java 17+). Verify version-specific details against the official reference documentation before an interview.'
 TRACKS = {
-    'spring': dict(name='Spring', blurb='Spring Framework interview questions from beginner to experienced: theory, coding and scenario questions with architecture diagrams.', grad='g-spring'),
-    'springboot': dict(name='Spring Boot', blurb='Spring Boot interview questions from beginner to experienced: theory, coding and scenario questions with architecture diagrams.', grad='g-boot'),
+    'spring': dict(name='Spring', blurb='Spring Framework interview questions from beginner to experienced: theory, coding and scenario questions with architecture diagrams.', grad='g-spring', foot=SPRING_FOOT),
+    'springboot': dict(name='Spring Boot', blurb='Spring Boot interview questions from beginner to experienced: theory, coding and scenario questions with architecture diagrams.', grad='g-boot', foot=SPRING_FOOT),
+    'java': dict(name='Java', blurb='Core Java, collections, concurrency, JVM internals and modern Java: theory, coding and production scenario questions.', grad='g-java', foot='Answers target Java 17 and 21 LTS. Verify version-specific details against the JDK documentation before an interview.'),
+    'jakartaee': dict(name='Java EE / Jakarta EE', blurb='J2EE, Java EE and Jakarta EE: servlets, CDI, JPA, JTA, JMS and migrating legacy application-server apps, with scenario questions.', grad='g-jee', foot='Answers target Jakarta EE 10 and compare with Spring where useful. Verify details against the Jakarta EE specifications before an interview.'),
+    'hibernate': dict(name='Hibernate and JPA', blurb='JPA and Hibernate mapping, fetching, caching, locking and performance, with production scenario questions.', grad='g-hib', foot='Answers target Jakarta Persistence 3 and Hibernate 6. Verify version-specific details against the Hibernate user guide before an interview.'),
+    'aws': dict(name='AWS Cloud', blurb='AWS for Java backend engineers: compute, networking, security, data and messaging, with real production scenarios.', grad='g-aws', foot='Service limits and prices change. Verify details against the current AWS documentation before an interview.'),
+    'graphql': dict(name='GraphQL', blurb='GraphQL schema design, Spring for GraphQL, performance, security and error handling, with scenario questions.', grad='g-gql', foot='Answers target Spring for GraphQL 1.x on Spring Boot 3. Verify details against the official documentation before an interview.'),
+    'ai': dict(name='AI', blurb='Generative AI, LLMs, RAG, AI agents and agentic systems, evaluation and production scenarios.', grad='g-ai', foot='The field moves fast. Verify model and framework details against current documentation before an interview.'),
+    'react': dict(name='React', blurb='React hooks, state, rendering and performance, with debugging scenarios.', grad='g-react', foot='Answers target React 18 and 19. Verify details against react.dev before an interview.'),
+    # The System Design track keeps its hand-written guide at systemdesign/index.html, so no hub is generated.
+    'systemdesign': dict(name='System Design', blurb='', grad='g-sd', hub=False, back='System Design guide', foot='Numbers are rough estimates for interviews. State your assumptions out loud.'),
 }
 SECTION_IDS = {'Beginner': 'beginner', 'Intermediate': 'intermediate', 'Experienced': 'experienced', 'Scenarios and design': 'scenarios'}
 TYPE_LABEL = {'theory': 'Theory', 'coding': 'Coding', 'scenario': 'Scenario', 'design': 'Design'}
@@ -163,7 +173,7 @@ def topic_page(meta, topics, tr):
                        desc=esc(meta['summary']), up=up) + '''<body>
 <button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
 <aside class="sidebar" id="sidebar">
-  <a class="back" href="../">&larr; {track} track</a>
+  <a class="back" href="../">&larr; {back}</a>
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
@@ -176,7 +186,7 @@ def topic_page(meta, topics, tr):
 <main class="content">
 <header class="hero" id="top-of-page"><p class="eyebrow">{track} interview playbook</p><h1 class="doc-title">{title}</h1><p class="subtitle">{summary}</p><p class="intro">{n} questions: {counts}. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 {body}
-<footer class="foot">Answers target Spring Framework 6 and Spring Boot 3 (Java 17+). Verify version-specific details against the official reference documentation before an interview.</footer>
+<footer class="foot">{foot}</footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
@@ -184,7 +194,7 @@ def topic_page(meta, topics, tr):
 <script src="{up}assets/qa.js"></script>
 </body>
 </html>
-'''.format(track=tr['name'], nav=nav, others=others, title=esc(meta['title']), summary=esc(meta['summary']),
+'''.format(track=tr['name'], back=esc(tr.get('back', tr['name'] + ' track')), foot=esc(tr['foot']), nav=nav, others=others, title=esc(meta['title']), summary=esc(meta['summary']),
            n=meta['n'], counts=counts, body='\n'.join(body), up=up)
 
 
@@ -194,8 +204,8 @@ def hub_page(slug, tr, topics):
         levels = ' &middot; '.join('%d %s' % (len(s['qs']), esc(s['name'].split()[0].lower())) for s in t['sections'] if s['qs'])
         cards.append('''    <li><a class="card" href="{slug}/">
       <div class="thumb {grad}"><span class="mono">{mono}</span></div>
-      <div class="body"><span class="badge">{n} questions</span><h3>{title}</h3><p>{summary}</p><p class="lv">{levels}</p></div>
-    </a></li>'''.format(slug=t['slug'], grad=tr['grad'], mono=esc(t['mono']), n=t['n'], title=esc(t['title']),
+      <div class="body"><span class="badge">{n} question{pl}</span><h3>{title}</h3><p>{summary}</p><p class="lv">{levels}</p></div>
+    </a></li>'''.format(slug=t['slug'], grad=tr['grad'], mono=esc(t['mono']), n=t['n'], pl='' if t['n'] == 1 else 's', title=esc(t['title']),
                        summary=esc(t['summary']), levels=levels))
     total = sum(t['n'] for t in topics)
     return '''<!doctype html>
@@ -237,8 +247,9 @@ def main():
             os.makedirs(d, exist_ok=True)
             open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(topic_page(t, topics, tr))
             print('built %s/%s (%d questions)' % (slug, t['slug'], t['n']))
-        open(os.path.join(ROOT, slug, 'index.html'), 'w', encoding='utf-8').write(hub_page(slug, tr, topics))
-        print('built hub %s' % slug)
+        if tr.get('hub', True):
+            open(os.path.join(ROOT, slug, 'index.html'), 'w', encoding='utf-8').write(hub_page(slug, tr, topics))
+            print('built hub %s' % slug)
 
 
 if __name__ == '__main__':

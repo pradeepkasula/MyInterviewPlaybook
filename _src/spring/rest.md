@@ -218,3 +218,16 @@ class ClientConfig {
 ```
 
 Whatever you choose: set **connect and read timeouts**, reuse a pooled client, propagate trace headers, and wrap calls with a retry and circuit breaker.
+
+### Q: You added a new enum value to an API response and an older mobile app started crashing. How do you fix it now and prevent it? {scenario}
+The old client deserializes into a fixed enum and fails on an unknown constant. Adding a value felt backward compatible to the server team, but for strict clients it is a breaking change.
+
+**Now:**
+- Stop sending the new value to old clients: map it to an existing value or omit it for requests from app versions below the fix (use the version header or user agent), or roll back the change.
+- Ship a client fix that tolerates unknown values.
+
+**Prevent it:**
+- **Tolerant reader rule in the contract:** clients must ignore unknown fields and map unknown enum values to a fallback. In Jackson: `@JsonEnumDefaultValue` on an `UNKNOWN` constant plus `READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE`, and `FAIL_ON_UNKNOWN_PROPERTIES=false`.
+- **Document enums as open** in the OpenAPI spec and say that new values may appear.
+- **Contract tests** (Spring Cloud Contract or Pact) that run old client expectations against the new server build.
+- **Versioning policy:** additive changes in the same version, a new version or a new field for anything an old client cannot tolerate.
