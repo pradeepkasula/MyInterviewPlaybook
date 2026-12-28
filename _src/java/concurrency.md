@@ -27,3 +27,19 @@ void loop() { while (running) work(); }
 ```
 
 **When it is not:** read-modify-write operations. `count++` on a volatile is still a race. Use `AtomicLong` or `LongAdder` (high contention), or a lock when several fields must change together. Also mention safe publication: final fields of a properly constructed object are visible to all threads without extra synchronization.
+
+### Q: Two threads deadlock in production roughly once a week. How do you find and fix it? {scenario}
+**Find it:** when the symptom appears (requests hang, a thread pool stops making progress), take a thread dump with `jcmd <pid> Thread.print`. The JVM detects monitor and `ReentrantLock` deadlocks itself and prints a "Found one Java-level deadlock" section showing which thread holds which lock and waits for which. Automate this: a scheduled check with `ThreadMXBean.findDeadlockedThreads()` that logs dumps and raises an alert, so the evidence is captured before someone restarts the service.
+
+**Typical causes:**
+- Two code paths taking the same two locks in opposite order (transfer from A to B locks A then B, transfer from B to A locks B then A).
+- Calling out to unknown code (a listener, a callback, a logging appender) while holding a lock.
+- Database-level deadlocks that look similar from Java: two transactions update the same rows in different orders; PostgreSQL detects these and aborts one with an error.
+
+**Fix:**
+- Impose a global lock order (for example always lock the account with the lower ID first).
+- Hold locks for as short a time as possible and never call external code inside them.
+- Use `tryLock(timeout)` so a thread backs off instead of waiting forever.
+- Prefer higher-level tools that avoid explicit locks: `ConcurrentHashMap.compute`, atomic variables, or confining state to one thread or actor.
+
+Reproduce it with a stress test that runs the two paths concurrently, so the fix is proven rather than hoped for.

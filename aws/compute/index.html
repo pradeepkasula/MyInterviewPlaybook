@@ -17,7 +17,7 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#intermediate">Intermediate <span class="cnt">1</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">2</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">AWS Cloud topics</p>
   <nav class="topics">
@@ -25,11 +25,12 @@
 <a href="../networking/">Networking</a>
 <a href="../security/">IAM and Security</a>
 <a href="../data/">Databases and Storage</a>
+<a href="../messaging/">Messaging and Events</a>
   </nav>
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">AWS Cloud interview playbook</p><h1 class="doc-title">Compute and Containers</h1><p class="subtitle">EC2, ECS, Fargate, EKS and Lambda for Java services, scaling and choosing the right compute.</p><p class="intro">1 questions: Intermediate 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">AWS Cloud interview playbook</p><h1 class="doc-title">Compute and Containers</h1><p class="subtitle">EC2, ECS, Fargate, EKS and Lambda for Java services, scaling and choosing the right compute.</p><p class="intro">2 questions: Intermediate 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="intermediate">Intermediate</h2>
 <p class="q" id="AC1"><strong><span class="qid">AC1</span> When would you run a Spring Boot service on ECS Fargate, EKS or Lambda? <span class="tag t-design">Design</span></strong></p>
 <blockquote>
@@ -37,6 +38,14 @@
 <p>How to choose:</p>
 <ul><li><strong>Default for a typical Spring Boot microservice:</strong> ECS on Fargate. No servers or cluster to patch, simple autoscaling, and it works well with ALB, IAM task roles and CloudWatch.</li><li><strong>EKS</strong> when the organization already runs Kubernetes, needs the same platform on-premises or across clouds, or depends on Kubernetes tooling. It needs a platform team.</li><li><strong>Lambda</strong> for event handlers (S3 uploads, SQS, EventBridge schedules) and APIs with very uneven traffic. For Java, reduce cold starts with SnapStart, a lean framework or no framework, and avoid opening a new database connection per invocation.</li></ul>
 <p>Mention the trade-off out loud: the less you manage, the less you can tune.</p>
+</blockquote>
+<p class="q" id="AC2"><strong><span class="qid">AC2</span> How does autoscaling decide when to add instances, and which metric should you scale a Java API on? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>ECS services, EC2 Auto Scaling groups and EKS (through the Horizontal Pod Autoscaler or KEDA) mostly use <strong>target tracking</strong>: you pick a metric and a target value, and AWS adds or removes capacity to keep the metric near it. Step and scheduled scaling cover special cases (known daily peaks, a planned campaign).</p>
+<p>Choosing the metric for a Java service:</p>
+<ul><li><strong>CPU utilization</strong> (for example target 60 percent) works when the service is CPU-bound. Keep the target well below 100 so there is headroom while new tasks start.</li><li><strong>Requests per target</strong> (<code>ALBRequestCountPerTarget</code>) fits I/O-bound APIs where CPU stays low while latency climbs.</li><li><strong>Queue depth or backlog per worker</strong> for consumers (SQS <code>ApproximateNumberOfMessagesVisible</code> divided by tasks).</li><li><strong>Memory</strong> is usually a poor scaling signal for the JVM, because the heap grows and stays allocated regardless of load.</li></ul>
+<p>Design points interviewers look for:</p>
+<ul><li>Scale-out must be faster than the load rises: JVM start and warm-up take time, so keep a minimum task count, use scheduled scaling before known peaks, and speed up startup.</li><li>Scale in slowly (cool-down) to avoid flapping.</li><li>Downstream limits cap useful scaling: more tasks also means more database connections, so check the pool size times the maximum task count against the database limit.</li><li>Load test to find the requests per task at your latency target, then set the target from that number.</li></ul>
 </blockquote>
 <footer class="foot">Service limits and prices change. Verify details against the current AWS documentation before an interview.</footer>
 </main>

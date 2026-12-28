@@ -31,3 +31,40 @@ public class QuoteServlet extends HttpServlet {
 ```
 
 Keep request data in local variables or request attributes, make shared fields immutable or thread-safe, and never synchronize `service()` (that serializes all traffic). The same rule applies to Spring MVC controllers, which are singletons: `DispatcherServlet` is itself a servlet.
+
+### Q: How do you build a REST resource with JAX-RS (Jakarta REST)? {coding}
+```java
+@ApplicationPath("/api")
+public class ApiApplication extends Application {}
+
+@Path("/policies")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@RequestScoped
+public class PolicyResource {
+    @Inject PolicyService service;
+
+    @GET
+    @Path("/{id}")
+    public Response get(@PathParam("id") long id) {
+        return service.find(id)
+                .map(p -> Response.ok(p).build())
+                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+    }
+
+    @POST
+    public Response create(@Valid NewPolicy req, @Context UriInfo uri) {
+        Policy p = service.create(req);
+        return Response.created(uri.getAbsolutePathBuilder().path(String.valueOf(p.id())).build())
+                       .entity(p).build();
+    }
+
+    @GET
+    public List<Policy> search(@QueryParam("status") String status,
+                               @DefaultValue("20") @QueryParam("size") int size) {
+        return service.search(status, size);
+    }
+}
+```
+
+Other pieces to know: `ExceptionMapper<T>` turns exceptions into responses (the equivalent of `@ControllerAdvice`), `ContainerRequestFilter` and `ContainerResponseFilter` handle cross-cutting concerns like authentication and logging, JSON-B or Jackson does serialization, and the JAX-RS client API calls other services. Implementations include RESTEasy (WildFly, Quarkus) and Jersey.

@@ -17,7 +17,8 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#experienced">Experienced <span class="cnt">1</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">1</span></a>
+<a href="#experienced">Experienced <span class="cnt">2</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Hibernate and JPA topics</p>
   <nav class="topics">
@@ -28,14 +29,42 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Hibernate and JPA interview playbook</p><h1 class="doc-title">Caching and Performance</h1><p class="subtitle">First- and second-level cache, query cache, batching, fetch plans and reading Hibernate&#x27;s SQL in production.</p><p class="intro">1 questions: Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Hibernate and JPA interview playbook</p><h1 class="doc-title">Caching and Performance</h1><p class="subtitle">First- and second-level cache, query cache, batching, fetch plans and reading Hibernate&#x27;s SQL in production.</p><p class="intro">3 questions: Intermediate 1 &middot; Experienced 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="HP1"><strong><span class="qid">HP1</span> How do you see the SQL Hibernate runs, with bind values and timings, without hurting production? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><strong>During development:</strong></p>
+<pre><code class="language-properties"># the SQL statements
+logging.level.org.hibernate.SQL=DEBUG
+# bind parameter values (Hibernate 6)
+logging.level.org.hibernate.orm.jdbc.bind=TRACE
+# statistics: query counts and times per session
+spring.jpa.properties.hibernate.generate_statistics=true
+logging.level.org.hibernate.stat=DEBUG
+# warn about queries slower than 200 ms (Hibernate 6.2+)
+spring.jpa.properties.hibernate.log_slow_query=200</code></pre>
+<p>Avoid <code>spring.jpa.show-sql=true</code>: it prints to standard output, bypasses the logging framework and shows no bind values.</p>
+<p><strong>In tests:</strong> assert the number of queries so N+1 regressions fail the build, for example with a datasource proxy library (datasource-proxy or p6spy) and a counting listener, or Hibernate <code>Statistics.getPrepareStatementCount()</code>.</p>
+<p><strong>In production:</strong> keep SQL logging off, since it is slow and can log personal data in bind values. Use instead: slow query logging in the database (<code>log_min_duration_statement</code> in PostgreSQL), <code>pg_stat_statements</code> for the heaviest queries, Hibernate's slow query log, and tracing (Micrometer with a JDBC observation) so a slow request shows which statements it ran.</p>
+</blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="HP1"><strong><span class="qid">HP1</span> How do Hibernate's first-level and second-level caches differ, and when is the query cache harmful? <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="HP2"><strong><span class="qid">HP2</span> How do Hibernate's first-level and second-level caches differ, and when is the query cache harmful? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <ul><li><strong>First-level cache:</strong> the persistence context itself. It is always on, scoped to one <code>EntityManager</code> (usually one transaction), and guarantees that one row maps to one object in that unit of work. It is not shared between requests.</li><li><strong>Second-level cache (L2):</strong> optional, shared across sessions in the same JVM or cluster (Ehcache, Infinispan, Hazelcast through JCache). It stores entity state by ID and must be enabled per entity with <code>@Cache(usage = READ_WRITE)</code> or similar. Best for read-mostly reference data: product types, rate tables, country lists.</li><li><strong>Query cache:</strong> stores the list of IDs a query returned for given parameters, and then loads the entities (from L2 if cached).</li></ul>
 <p>When the query cache hurts:</p>
 <ul><li>Any insert, update or delete to a table <strong>invalidates every cached query</strong> that touches that table, so on frequently written tables you pay the bookkeeping and almost never get a hit.</li><li>If the entities are not also in L2, each hit triggers one load per ID: an N+1 made by the cache.</li><li>High-cardinality parameters fill memory with entries that are used once.</li></ul>
 <p>Other cautions: L2 changes made outside Hibernate (another service, a batch SQL job) are invisible, so data goes stale; and in a cluster you need a distributed or invalidating cache. Many teams prefer an explicit application cache (Spring Cache with Redis) for DTOs, which is easier to reason about.</p>
+</blockquote>
+<p class="q" id="HP3"><strong><span class="qid">HP3</span> A JPQL bulk update runs fine, but afterwards the application still shows the old values. Why? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Bulk statements such as <code>update Policy p set p.status = 'LAPSED' where p.dueDate &lt; :d</code> go straight to the database. They <strong>bypass the persistence context</strong>: entities already loaded in the current <code>EntityManager</code> keep their old state, and later reads of those IDs in the same transaction return the cached objects, not the database rows. The second-level cache can also keep stale copies (Hibernate invalidates affected cache regions for HQL bulk updates, but not for native SQL unless told which entities it touches).</p>
+<p>Worse, if the stale entity is changed and flushed later, it can overwrite the bulk update with old values.</p>
+<p>Fixes:</p>
+<ul><li>Run bulk operations in their own transaction, before loading the entities, or clear the context afterwards. With Spring Data: <code>@Modifying(clearAutomatically = true, flushAutomatically = true)</code>.</li></ul>
+<pre><code class="language-java">@Modifying(clearAutomatically = true, flushAutomatically = true)
+@Query("update Policy p set p.status = :s where p.dueDate &lt; :d")
+int lapseOverdue(@Param("s") PolicyStatus s, @Param("d") LocalDate d);</code></pre>
+<ul><li>Use <code>@Version</code> on entities so a stale write fails instead of silently overwriting. Note that bulk updates do not increment the version unless you write <code>update versioned Policy ...</code> or set it yourself.</li><li>For native bulk SQL, tell Hibernate which entities are affected (<code>NativeQuery.addSynchronizedEntityClass</code>) so cache regions are invalidated.</li></ul>
 </blockquote>
 <footer class="foot">Answers target Jakarta Persistence 3 and Hibernate 6. Verify version-specific details against the Hibernate user guide before an interview.</footer>
 </main>

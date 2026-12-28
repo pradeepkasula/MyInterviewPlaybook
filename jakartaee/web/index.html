@@ -17,7 +17,7 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#intermediate">Intermediate <span class="cnt">1</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">2</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Java EE / Jakarta EE topics</p>
   <nav class="topics">
@@ -28,7 +28,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Java EE / Jakarta EE interview playbook</p><h1 class="doc-title">Servlets and Web Tier</h1><p class="subtitle">Servlet lifecycle and threading, filters, sessions, JAX-RS and the web tier that Spring MVC builds on.</p><p class="intro">1 questions: Intermediate 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Java EE / Jakarta EE interview playbook</p><h1 class="doc-title">Servlets and Web Tier</h1><p class="subtitle">Servlet lifecycle and threading, filters, sessions, JAX-RS and the web tier that Spring MVC builds on.</p><p class="intro">2 questions: Intermediate 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="intermediate">Intermediate</h2>
 <p class="q" id="EW1"><strong><span class="qid">EW1</span> Explain the Servlet lifecycle, and why must a servlet be thread-safe? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -45,6 +45,41 @@
     }
 }</code></pre>
 <p>Keep request data in local variables or request attributes, make shared fields immutable or thread-safe, and never synchronize <code>service()</code> (that serializes all traffic). The same rule applies to Spring MVC controllers, which are singletons: <code>DispatcherServlet</code> is itself a servlet.</p>
+</blockquote>
+<p class="q" id="EW2"><strong><span class="qid">EW2</span> How do you build a REST resource with JAX-RS (Jakarta REST)? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<pre><code class="language-java">@ApplicationPath("/api")
+public class ApiApplication extends Application {}
+
+@Path("/policies")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@RequestScoped
+public class PolicyResource {
+    @Inject PolicyService service;
+
+    @GET
+    @Path("/{id}")
+    public Response get(@PathParam("id") long id) {
+        return service.find(id)
+                .map(p -&gt; Response.ok(p).build())
+                .orElseGet(() -&gt; Response.status(Response.Status.NOT_FOUND).build());
+    }
+
+    @POST
+    public Response create(@Valid NewPolicy req, @Context UriInfo uri) {
+        Policy p = service.create(req);
+        return Response.created(uri.getAbsolutePathBuilder().path(String.valueOf(p.id())).build())
+                       .entity(p).build();
+    }
+
+    @GET
+    public List&lt;Policy&gt; search(@QueryParam("status") String status,
+                               @DefaultValue("20") @QueryParam("size") int size) {
+        return service.search(status, size);
+    }
+}</code></pre>
+<p>Other pieces to know: <code>ExceptionMapper&lt;T&gt;</code> turns exceptions into responses (the equivalent of <code>@ControllerAdvice</code>), <code>ContainerRequestFilter</code> and <code>ContainerResponseFilter</code> handle cross-cutting concerns like authentication and logging, JSON-B or Jackson does serialization, and the JAX-RS client API calls other services. Implementations include RESTEasy (WildFly, Quarkus) and Jersey.</p>
 </blockquote>
 <footer class="foot">Answers target Jakarta EE 10 and compare with Spring where useful. Verify details against the Jakarta EE specifications before an interview.</footer>
 </main>

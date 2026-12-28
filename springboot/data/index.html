@@ -18,7 +18,7 @@
   <nav>
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">3</span></a>
-<a href="#intermediate">Intermediate <span class="cnt">5</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">6</span></a>
 <a href="#experienced">Experienced <span class="cnt">4</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Spring Boot topics</p>
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Data, Caching and Migrations</h1><p class="subtitle">DataSource auto-configuration, ddl-auto vs Flyway, Spring Cache with Redis, cache pitfalls, multiple datasources and scheduled jobs.</p><p class="intro">12 questions: Beginner 3 &middot; Intermediate 5 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Data, Caching and Migrations</h1><p class="subtitle">DataSource auto-configuration, ddl-auto vs Flyway, Spring Cache with Redis, cache pitfalls, multiple datasources and scheduled jobs.</p><p class="intro">13 questions: Beginner 3 &middot; Intermediate 6 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="D1"><strong><span class="qid">D1</span> How does Spring Boot auto-configure a DataSource and connection pool? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -158,8 +158,31 @@ class OrdersDbConfig {
 <ul><li><strong>Hidden queries:</strong> Jackson walks lazy fields and fires extra SQL outside the service layer, often an N+1 nobody sees in the code.</li><li><strong>Connection held longer:</strong> the session can hold a database connection until the response is written, which drains the pool under load.</li><li><strong>Blurry boundaries:</strong> data access leaks into the web layer.</li></ul>
 <p>With it off, load what the response needs inside the <code>@Transactional</code> service method (fetch joins, <code>@EntityGraph</code>, or DTO projections) and return DTOs rather than entities. Expect a few <code>LazyInitializationException</code>s on the first run; each one points to a query you should write explicitly.</p>
 </blockquote>
+<p class="q" id="D9"><strong><span class="qid">D9</span> How do interface and DTO projections in Spring Data JPA work, and why do they help performance? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p>A projection returns only the columns a screen needs instead of whole entities.</p>
+<pre><code class="language-java">// interface-based (closed) projection: Spring selects only these columns
+interface PolicySummary {
+    String getPolicyNumber();
+    String getHolderName();
+    BigDecimal getPremium();
+}
+
+// DTO (class or record) projection
+record PolicyRow(String policyNumber, String holderName, BigDecimal premium) {}
+
+interface PolicyRepository extends JpaRepository&lt;Policy, Long&gt; {
+    List&lt;PolicySummary&gt; findByStatus(PolicyStatus status);
+
+    @Query("select new com.acme.policy.PolicyRow(p.policyNumber, p.holderName, p.premium) "
+         + "from Policy p where p.status = :status")
+    List&lt;PolicyRow&gt; rows(PolicyStatus status);
+}</code></pre>
+<p>Why it helps: less data read and sent, no entities in the persistence context (no dirty-checking snapshots, much less memory), and no lazy associations to trigger extra queries during serialization. Use projections for read screens and reports, and entities when you will change and save the data.</p>
+<p>Pitfalls: an <em>open</em> projection with <code>@Value("#{target...}")</code> SpEL loads the whole entity, defeating the purpose; and nested projections over collections can bring back the N+1 problem, so check the generated SQL.</p>
+</blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="D9"><strong><span class="qid">D9</span> Your @Scheduled job runs on every instance and sends duplicate emails. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="D10"><strong><span class="qid">D10</span> Your @Scheduled job runs on every instance and sends duplicate emails. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p><code>@Scheduled</code> runs on <strong>each</strong> instance, so three replicas run the job three times. Options:</p>
 <ol><li><strong>Distributed lock</strong> with <strong>ShedLock</strong>: a lock row (JDBC, Redis, Mongo) ensures only one instance executes a run.</li><li>A dedicated worker deployment (one replica, or a Kubernetes <code>CronJob</code>) for schedules.</li><li>Make the job <strong>idempotent</strong> regardless (claim rows with <code>update ... where status = 'PENDING'</code> returning the rows you won, or <code>SELECT ... FOR UPDATE SKIP LOCKED</code>), so duplicates are harmless.</li></ol>
@@ -176,7 +199,7 @@ public void sendDigest() { ... }</code></pre>
   I1 --&gt; J["Run job once"]</pre>
 <p>Set <code>lockAtMostFor</code> above the job's normal duration so a crashed instance does not hold the lock forever. For heavy or restartable work prefer Spring Batch or a queue with competing consumers over a cron loop.</p>
 </blockquote>
-<p class="q" id="D10"><strong><span class="qid">D10</span> Design the caching layer for a product catalog read by 20,000 requests/second with infrequent updates. <span class="tag t-design">Design</span></strong></p>
+<p class="q" id="D11"><strong><span class="qid">D11</span> Design the caching layer for a product catalog read by 20,000 requests/second with infrequent updates. <span class="tag t-design">Design</span></strong></p>
 <blockquote>
 <pre class="mermaid">flowchart LR
   C["Clients"] --&gt; CDN["CDN / HTTP cache&lt;br/&gt;(ETag, Cache-Control)"]
@@ -188,7 +211,7 @@ public void sendDigest() { ... }</code></pre>
   ED -- "invalidate" --&gt; L1</pre>
 <ul><li>Serve most traffic from the <strong>edge</strong> (CDN and HTTP caching headers), then a small in-process L1 cache (nanosecond hits), then shared Redis L2, then the database.</li><li><strong>Invalidation:</strong> writes publish a product-changed event; consumers evict L2 and L1 keys. Short TTLs bound staleness if an event is lost.</li><li><strong>Protect the database:</strong> <code>sync = true</code> or single-flight loading, jittered TTLs, a negative cache for unknown ids, and a circuit breaker so a Redis outage degrades to the database instead of failing.</li><li><strong>Numbers:</strong> at 20,000 rps with a 95% hit ratio, the database sees about 1,000 rps; 99% means 200 rps. State the hit-ratio target and measure it.</li><li><strong>Consistency:</strong> this design is eventually consistent; for price or stock at checkout, re-read from the source of truth.</li></ul>
 </blockquote>
-<p class="q" id="D11"><strong><span class="qid">D11</span> How do you roll out a breaking schema change (rename a column) with zero downtime? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="D12"><strong><span class="qid">D12</span> How do you roll out a breaking schema change (rename a column) with zero downtime? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p>During a rolling deployment old and new code versions run <strong>at the same time</strong> against one database, so a single-step rename would break the old instances. Use the <strong>expand and contract</strong> pattern across several releases:</p>
 <pre class="mermaid">flowchart LR
@@ -198,7 +221,7 @@ public void sendDigest() { ... }</code></pre>
 <ol><li><strong>Expand:</strong> add <code>full_name</code> (nullable). Old code ignores it.</li><li><strong>Dual write and backfill:</strong> deploy code that writes both columns; backfill existing rows in small batches.</li><li><strong>Switch reads</strong> to the new column once data is verified.</li><li><strong>Contract:</strong> after all instances run the new code, drop the old column in a later migration.</li></ol>
 <p>Each step is independently deployable and reversible. Avoid long locks (use <code>CREATE INDEX CONCURRENTLY</code> on PostgreSQL, online DDL tools on MySQL), keep migrations small, and test them against production-sized data. Flyway runs the SQL; the discipline is in how you sequence releases.</p>
 </blockquote>
-<p class="q" id="D12"><strong><span class="qid">D12</span> A Flyway migration failed halfway through a production deploy and the app now refuses to start. How do you recover? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="D13"><strong><span class="qid">D13</span> A Flyway migration failed halfway through a production deploy and the app now refuses to start. How do you recover? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p>Flyway marks the migration as failed in <code>flyway_schema_history</code>, and <code>validate</code> blocks every later start until someone fixes it.</p>
 <ol><li><strong>Stop the rollout</strong> so new pods do not keep retrying. Old pods on the previous version usually still work if the migration was backward compatible.</li><li><strong>Find out what actually ran.</strong> PostgreSQL runs DDL inside transactions, so a failed migration is normally rolled back completely. MySQL and Oracle commit DDL implicitly, so some statements may have run. Compare the schema with the script.</li><li><strong>Clean up by hand</strong> if anything partial was applied, so the schema matches the state before the migration.</li><li><strong>Fix the script</strong> (for example a <code>NOT NULL</code> column added without a default on a table with rows, or a lock timeout on a big table).</li><li><strong>Run <code>flyway repair</code></strong> to remove the failed entry and realign checksums, then redeploy.</li></ol>

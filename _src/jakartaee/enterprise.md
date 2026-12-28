@@ -7,6 +7,33 @@ prefix: EE
 order: 3
 summary: CDI, EJB, JTA container-managed transactions, JMS messaging and how they compare with Spring.
 ---
+## Beginner
+
+### Q: What is CDI, and how do @Inject, scopes and qualifiers work? {theory}
+CDI (Jakarta Contexts and Dependency Injection) is the standard dependency injection model in Jakarta EE, similar in spirit to Spring's container.
+
+- **`@Inject`** asks the container for a dependency by type, on a constructor, field or setter.
+- **Scopes** decide how long an instance lives: `@RequestScoped`, `@SessionScoped`, `@ApplicationScoped` (one per application) and `@Dependent` (the default, a new instance per injection point). Normal scopes are injected as client proxies, so a request-scoped bean can be injected into an application-scoped one safely.
+- **Qualifiers** pick between several implementations of one type:
+
+```java
+@Qualifier @Retention(RUNTIME) @Target({TYPE, FIELD, PARAMETER, METHOD})
+public @interface Sms {}
+
+@Sms @ApplicationScoped
+public class SmsNotifier implements Notifier { ... }
+
+@ApplicationScoped
+public class ClaimService {
+    @Inject @Sms Notifier notifier;
+}
+```
+
+- **Producers** (`@Produces`) create beans from methods, for objects the container cannot construct itself, and **interceptors** (`@AroundInvoke`) and **events** (`Event<T>` with `@Observes`) cover cross-cutting logic and decoupled notifications.
+
+Compared with Spring: `@ApplicationScoped` is close to a Spring singleton, qualifiers play the role of `@Qualifier`, and CDI resolves injection points at deployment time, so an ambiguous or missing bean fails the deployment.
+
+
 ## Experienced
 
 ### Q: How do container-managed transactions work with EJB, CDI and JTA, and how do they compare with Spring's @Transactional? {theory}
@@ -36,3 +63,12 @@ Permanent fix:
 - **Read the redelivery count** (`JMSXDeliveryCount`) to log and alert before the limit.
 - **Make processing idempotent,** because redelivery after a partial success is normal.
 - **Monitor the DLQ** with an alert and a replay tool, so dead messages get handled rather than forgotten.
+
+### Q: What are stateless, stateful and singleton session beans, and are EJBs still worth using? {theory}
+- **`@Stateless`:** no conversational state. The container keeps a pool of instances and gives any of them to each call. It is the workhorse for business services, with container-managed transactions and security on every method.
+- **`@Stateful`:** holds state for one client across calls (the classic shopping cart). The container may passivate it to disk and needs it to be removed (`@Remove`). It is hard to scale and rarely used in new designs.
+- **`@Singleton`:** one instance per application, optionally created at startup (`@Startup`). Access is serialized by default (`@Lock(WRITE)`); use `@Lock(READ)` or `@ConcurrencyManagement(BEAN)` for concurrent reads.
+
+Related features: `@Asynchronous` methods, `@Schedule` timers, and message-driven beans (`@MessageDriven`) for JMS.
+
+Are they still worth it? In new Jakarta EE code, CDI beans with `@Transactional`, `@ApplicationScoped`, the Concurrency utilities and MicroProfile cover most needs with less ceremony, and EJB remoting is largely replaced by REST or messaging. EJBs remain common in legacy systems, so you should be able to read them, explain their transaction and pooling behaviour, and migrate them, usually stateless beans to CDI or Spring services first.

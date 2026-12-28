@@ -17,6 +17,7 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">1</span></a>
 <a href="#experienced">Experienced <span class="cnt">1</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">AWS Cloud topics</p>
@@ -25,13 +26,20 @@
 <a href="../networking/">Networking</a>
 <a href="../security/">IAM and Security</a>
 <a href="../data/" class="here">Databases and Storage</a>
+<a href="../messaging/">Messaging and Events</a>
   </nav>
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">AWS Cloud interview playbook</p><h1 class="doc-title">Databases and Storage</h1><p class="subtitle">RDS and Aurora, DynamoDB, S3, connection management, backups and data cost and performance.</p><p class="intro">1 questions: Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">AWS Cloud interview playbook</p><h1 class="doc-title">Databases and Storage</h1><p class="subtitle">RDS and Aurora, DynamoDB, S3, connection management, backups and data cost and performance.</p><p class="intro">2 questions: Beginner 1 &middot; Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="AD1"><strong><span class="qid">AD1</span> What are the main S3 storage classes, and when do you use each? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th>Use for</th><th>Retrieval</th></tr></thead><tbody><tr><td>S3 Standard</td><td>frequently read data, active documents</td><td>instant</td></tr><tr><td>S3 Intelligent-Tiering</td><td>unknown or changing access patterns; moves objects between tiers automatically for a small monitoring fee</td><td>instant for the frequent and infrequent tiers</td></tr><tr><td>S3 Standard-IA and One Zone-IA</td><td>read less than about once a month but needed fast (One Zone keeps one Availability Zone only)</td><td>instant, with a per-GB retrieval fee and a 30-day minimum</td></tr><tr><td>S3 Glacier Instant Retrieval</td><td>archives read a few times a year, needed in milliseconds</td><td>instant, higher retrieval cost</td></tr><tr><td>S3 Glacier Flexible Retrieval</td><td>archives that can wait minutes to hours</td><td>minutes to hours</td></tr><tr><td>S3 Glacier Deep Archive</td><td>long-term retention, compliance copies</td><td>hours (up to 12 or more)</td></tr></tbody></table></div>
+<p>Use <strong>lifecycle rules</strong> to move objects automatically, for example claim documents to Standard-IA after 30 days, to Glacier after a year, and delete them when the retention period ends. Remember the minimum storage durations and per-object overheads: millions of tiny objects in IA or Glacier can cost more than Standard. For regulated records, add <strong>Object Lock</strong> (write once, read many) and versioning.</p>
+</blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="AD1"><strong><span class="qid">AD1</span> During a traffic spike, a Lambda function that writes to RDS PostgreSQL exhausts the database's connections. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="AD2"><strong><span class="qid">AD2</span> During a traffic spike, a Lambda function that writes to RDS PostgreSQL exhausts the database's connections. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p>Each concurrent Lambda execution environment opens its own connection (or pool). A spike to 800 concurrent executions means up to 800 connections, PostgreSQL hits <code>max_connections</code>, and both the Lambda and every other application using that database start failing.</p>
 <p>Fixes, usually combined:</p>

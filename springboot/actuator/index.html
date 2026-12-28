@@ -17,7 +17,7 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#beginner">Beginner <span class="cnt">3</span></a>
+<a href="#beginner">Beginner <span class="cnt">4</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">3</span></a>
 <a href="#experienced">Experienced <span class="cnt">4</span></a>
   </nav>
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Actuator and Observability</h1><p class="subtitle">Actuator endpoints, health probes, Micrometer metrics, distributed tracing, logging and diagnosing production issues.</p><p class="intro">10 questions: Beginner 3 &middot; Intermediate 3 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Actuator and Observability</h1><p class="subtitle">Actuator endpoints, health probes, Micrometer metrics, distributed tracing, logging and diagnosing production issues.</p><p class="intro">11 questions: Beginner 4 &middot; Intermediate 3 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="M1"><strong><span class="qid">M1</span> What is Spring Boot Actuator and which endpoints matter most? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -81,8 +81,27 @@ class PaymentGatewayHealthIndicator implements HealthIndicator {
 <pre><code class="language-json">{ "status": "DOWN", "components": { "db": {"status": "UP"}, "paymentGateway": {"status": "DOWN"} } }</code></pre>
 <p>Careful: a health check that fails when an <strong>optional</strong> downstream is down can make Kubernetes restart healthy pods, or a load balancer remove all instances at once. Keep readiness limited to what the instance truly needs to serve traffic.</p>
 </blockquote>
+<p class="q" id="M4"><strong><span class="qid">M4</span> How do you show build and Git details on /actuator/info? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><code>/actuator/info</code> answers "which version is running here?", which saves time in incidents.</p>
+<pre><code class="language-xml">&lt;!-- pom.xml --&gt;
+&lt;plugin&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+  &lt;executions&gt;&lt;execution&gt;&lt;goals&gt;&lt;goal&gt;build-info&lt;/goal&gt;&lt;/goals&gt;&lt;/execution&gt;&lt;/executions&gt;
+&lt;/plugin&gt;
+&lt;plugin&gt;
+  &lt;groupId&gt;io.github.git-commit-id&lt;/groupId&gt;
+  &lt;artifactId&gt;git-commit-id-maven-plugin&lt;/artifactId&gt;
+&lt;/plugin&gt;</code></pre>
+<pre><code class="language-properties">management.endpoints.web.exposure.include=health,info
+management.info.env.enabled=true
+management.info.java.enabled=true
+info.app.owner=policy-team</code></pre>
+<p>Boot then contributes <code>build</code> (artifact, version, build time) from <code>META-INF/build-info.properties</code>, <code>git</code> (branch, commit ID and time) from <code>git.properties</code>, plus Java runtime details and any <code>info.*</code> properties. For custom data, add an <code>InfoContributor</code> bean. Do not put secrets or internal hostnames here, and secure Actuator like any other endpoint.</p>
+</blockquote>
 <h2 id="intermediate">Intermediate</h2>
-<p class="q" id="M4"><strong><span class="qid">M4</span> What are liveness and readiness probes in Kubernetes and how does Boot support them? <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="M5"><strong><span class="qid">M5</span> What are liveness and readiness probes in Kubernetes and how does Boot support them? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <ul><li><strong>Liveness:</strong> "is the process stuck?" If it fails, Kubernetes <strong>restarts</strong> the container.</li><li><strong>Readiness:</strong> "can it serve traffic now?" If it fails, the pod is <strong>removed from the Service endpoints</strong> but not restarted.</li><li><strong>Startup probe:</strong> gives slow starters time before liveness applies.</li></ul>
 <p>Boot 2.3+ exposes <code>/actuator/health/liveness</code> and <code>/actuator/health/readiness</code>, enabled automatically on Kubernetes (or with <code>management.endpoint.health.probes.enabled=true</code>). They reflect the <strong>availability state</strong> of the app: readiness goes <code>OUT_OF_SERVICE</code> during startup and while shutting down gracefully.</p>
@@ -93,7 +112,7 @@ readinessProbe:
   httpGet: { path: /actuator/health/readiness, port: 8080 }</code></pre>
 <p>Rule of thumb: <strong>liveness must not depend on external systems</strong> (a database outage must not restart every pod), whereas readiness may include essentials. You can change state yourself with <code>AvailabilityChangeEvent.publish(...)</code>.</p>
 </blockquote>
-<p class="q" id="M5"><strong><span class="qid">M5</span> How do you define custom metrics with Micrometer? <span class="tag t-coding">Coding</span></strong></p>
+<p class="q" id="M6"><strong><span class="qid">M6</span> How do you define custom metrics with Micrometer? <span class="tag t-coding">Coding</span></strong></p>
 <blockquote>
 <p>Micrometer is the metrics facade (like SLF4J for metrics); Boot auto-instruments HTTP, JVM, datasource, caches and more. Add custom meters through <code>MeterRegistry</code>.</p>
 <pre><code class="language-java">@Service
@@ -116,7 +135,7 @@ class OrderService {
 }</code></pre>
 <p>Types: <strong>Counter</strong> (only goes up), <strong>Gauge</strong> (current value), <strong>Timer</strong> (latency and count), <strong>DistributionSummary</strong> (sizes). Keep tag <strong>cardinality low</strong>: never tag by user id or request id, or the metrics backend explodes. Simple alternative: <code>@Timed</code> / <code>@Observed</code> annotations.</p>
 </blockquote>
-<p class="q" id="M6"><strong><span class="qid">M6</span> How do logging and tracing work across services in Boot 3? <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="M7"><strong><span class="qid">M7</span> How do logging and tracing work across services in Boot 3? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <p>Boot 3 replaced Spring Cloud Sleuth with <strong>Micrometer Tracing</strong> and the <strong>Observation API</strong>: one instrumentation point produces metrics and traces. Add <code>spring-boot-starter-actuator</code>, <code>micrometer-tracing-bridge-otel</code> (or Brave) and an exporter (OTLP, Zipkin).</p>
 <pre class="mermaid">sequenceDiagram
@@ -141,7 +160,7 @@ logging.structured.format.console=ecs     # structured JSON logs (Boot 3.4+)</co
 <p>Use structured (JSON) logs shipped to a central store, and link logs, metrics and traces by trace id.</p>
 </blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="M7"><strong><span class="qid">M7</span> Users report the checkout API is slow, but only sometimes. How do you diagnose it in production? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="M8"><strong><span class="qid">M8</span> Users report the checkout API is slow, but only sometimes. How do you diagnose it in production? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <pre class="mermaid">flowchart TD
   A["Alert: p99 latency of /checkout above SLO"] --&gt; B["Metrics: is it all instances or one?&lt;br/&gt;rate, errors, duration, saturation"]
@@ -154,13 +173,13 @@ logging.structured.format.console=ecs     # structured JSON logs (Boot 3.4+)</co
   D --&gt;|"Nothing inside the app"| I["Network, load balancer, cold start,&lt;br/&gt;noisy neighbour"]</pre>
 <p>Method: start with the <strong>RED</strong> (rate, errors, duration) and <strong>USE</strong> (utilization, saturation, errors) views; use <strong>tracing</strong> to locate the slow span; correlate with logs by trace id; then confirm with the specific tool (thread dump, <code>jcmd</code>/JFR, <code>EXPLAIN ANALYZE</code>). Check what changed (deploy, traffic, data growth, dependency version). After the fix, add a metric or alert that would have caught it, and a load test that reproduces it.</p>
 </blockquote>
-<p class="q" id="M8"><strong><span class="qid">M8</span> Which metrics and alerts would you set for a Spring Boot service, and how do you avoid alert fatigue? <span class="tag t-design">Design</span></strong></p>
+<p class="q" id="M9"><strong><span class="qid">M9</span> Which metrics and alerts would you set for a Spring Boot service, and how do you avoid alert fatigue? <span class="tag t-design">Design</span></strong></p>
 <blockquote>
 <p>Use the <strong>four golden signals</strong> plus runtime internals.</p>
 <ul><li><strong>Latency:</strong> <code>http.server.requests</code> p95/p99 per endpoint (histogram buckets).</li><li><strong>Traffic:</strong> requests per second.</li><li><strong>Errors:</strong> 5xx ratio, and business errors (failed payments).</li><li><strong>Saturation:</strong> CPU, memory, JVM heap and GC time, <code>tomcat.threads.busy</code>, <code>hikaricp.connections.pending</code>, thread-pool queue length, consumer lag for Kafka.</li><li><strong>Dependencies:</strong> circuit breaker state (<code>resilience4j.circuitbreaker.state</code>), downstream latency.</li></ul>
 <p>Alert on <strong>symptoms tied to SLOs</strong> (for example error budget burn rate: 2% of the monthly budget burnt in an hour), not on every cause. Page for user-visible impact; send non-urgent signals (disk 70% full, one pod restarted) to a ticket queue. Add runbook links to every alert, and review noisy alerts weekly. Dashboards per service with the same layout let anyone on call orient quickly.</p>
 </blockquote>
-<p class="q" id="M9"><strong><span class="qid">M9</span> How do you change log levels or take diagnostics from a live production instance safely? <span class="tag t-coding">Coding</span></strong></p>
+<p class="q" id="M10"><strong><span class="qid">M10</span> How do you change log levels or take diagnostics from a live production instance safely? <span class="tag t-coding">Coding</span></strong></p>
 <blockquote>
 <p>Use the <code>loggers</code> endpoint to raise verbosity for one package temporarily without a redeploy, then revert.</p>
 <pre><code class="language-bash"># enable DEBUG for one package on a running instance
@@ -173,7 +192,7 @@ curl -X POST -H "Content-Type: application/json" -d '{"configuredLevel": null}' 
      http://app:9090/actuator/loggers/com.shop.payment</code></pre>
 <p>For deeper diagnostics: <code>/actuator/threaddump</code> to see blocked threads, <strong>Java Flight Recorder</strong> (<code>jcmd &lt;pid&gt; JFR.start duration=60s filename=rec.jfr</code>) for low-overhead profiling, and <code>/actuator/heapdump</code> only when necessary (it pauses the JVM and the file may contain secrets, so store and delete it carefully). Do all of this on the management port with authentication, record who changed what, and avoid enabling DEBUG on high-volume code paths for long.</p>
 </blockquote>
-<p class="q" id="M10"><strong><span class="qid">M10</span> Every time the database has a 30-second blip, Kubernetes restarts all pods of the service. What is wrong and how do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="M11"><strong><span class="qid">M11</span> Every time the database has a 30-second blip, Kubernetes restarts all pods of the service. What is wrong and how do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p>The liveness probe is checking a dependency. Liveness should answer only "is this process broken beyond repair?". When it includes the database health indicator, a shared outage fails liveness on every pod at once, Kubernetes kills them all, and the restart storm (cold JVMs, cache warm-up, connection floods) turns a 30-second blip into a long outage.</p>
 <p>Fix:</p>

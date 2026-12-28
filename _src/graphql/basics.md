@@ -30,3 +30,23 @@ query { policy(id: "P-100") { holder premium claims { id status } } }
 ```
 
 `!` means non-null. Each field is backed by a **resolver** (a data fetcher) on the server, which is why one request can gather data from several sources, and also why performance needs care.
+
+### Q: What are variables, fragments and aliases in a GraphQL query? {theory}
+```graphql
+query PolicyScreen($id: ID!, $withClaims: Boolean = false) {
+  current: policy(id: $id) { ...PolicyHeader }
+  claims: policy(id: $id) @include(if: $withClaims) { claims { id status } }
+}
+
+fragment PolicyHeader on Policy { id holder premium }
+```
+
+```json
+{ "id": "P-100", "withClaims": true }
+```
+
+- **Variables** (`$id`) pass values separately from the query text. Clients should always use them instead of building query strings: it prevents injection, and the same query text can be cached, persisted and analysed.
+- **Fragments** (`...PolicyHeader`) are reusable selections of fields. Front-end teams put one fragment next to each component, so a screen's query is built from the fields its components need.
+- **Aliases** (`current:`, `claims:`) rename fields in the response, which lets you request the same field twice with different arguments.
+- **Directives** such as `@include(if:)` and `@skip(if:)` turn parts of the query on and off.
+- **Operation names** (`PolicyScreen`) label the operation for logs, metrics and persisted queries.

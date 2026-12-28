@@ -17,7 +17,8 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#experienced">Experienced <span class="cnt">2</span></a>
+<a href="#beginner">Beginner <span class="cnt">1</span></a>
+<a href="#experienced">Experienced <span class="cnt">3</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Java EE / Jakarta EE topics</p>
   <nav class="topics">
@@ -28,9 +29,27 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Java EE / Jakarta EE interview playbook</p><h1 class="doc-title">Transactions, CDI and Messaging</h1><p class="subtitle">CDI, EJB, JTA container-managed transactions, JMS messaging and how they compare with Spring.</p><p class="intro">2 questions: Experienced 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Java EE / Jakarta EE interview playbook</p><h1 class="doc-title">Transactions, CDI and Messaging</h1><p class="subtitle">CDI, EJB, JTA container-managed transactions, JMS messaging and how they compare with Spring.</p><p class="intro">4 questions: Beginner 1 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="EE1"><strong><span class="qid">EE1</span> What is CDI, and how do @Inject, scopes and qualifiers work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>CDI (Jakarta Contexts and Dependency Injection) is the standard dependency injection model in Jakarta EE, similar in spirit to Spring's container.</p>
+<ul><li><strong><code>@Inject</code></strong> asks the container for a dependency by type, on a constructor, field or setter.</li><li><strong>Scopes</strong> decide how long an instance lives: <code>@RequestScoped</code>, <code>@SessionScoped</code>, <code>@ApplicationScoped</code> (one per application) and <code>@Dependent</code> (the default, a new instance per injection point). Normal scopes are injected as client proxies, so a request-scoped bean can be injected into an application-scoped one safely.</li><li><strong>Qualifiers</strong> pick between several implementations of one type:</li></ul>
+<pre><code class="language-java">@Qualifier @Retention(RUNTIME) @Target({TYPE, FIELD, PARAMETER, METHOD})
+public @interface Sms {}
+
+@Sms @ApplicationScoped
+public class SmsNotifier implements Notifier { ... }
+
+@ApplicationScoped
+public class ClaimService {
+    @Inject @Sms Notifier notifier;
+}</code></pre>
+<ul><li><strong>Producers</strong> (<code>@Produces</code>) create beans from methods, for objects the container cannot construct itself, and <strong>interceptors</strong> (<code>@AroundInvoke</code>) and <strong>events</strong> (<code>Event&lt;T&gt;</code> with <code>@Observes</code>) cover cross-cutting logic and decoupled notifications.</li></ul>
+<p>Compared with Spring: <code>@ApplicationScoped</code> is close to a Spring singleton, qualifiers play the role of <code>@Qualifier</code>, and CDI resolves injection points at deployment time, so an ambiguous or missing bean fails the deployment.</p>
+</blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="EE1"><strong><span class="qid">EE1</span> How do container-managed transactions work with EJB, CDI and JTA, and how do they compare with Spring's @Transactional? <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="EE2"><strong><span class="qid">EE2</span> How do container-managed transactions work with EJB, CDI and JTA, and how do they compare with Spring's @Transactional? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <p>In Jakarta EE, the container wraps each business method and starts, joins or suspends a JTA transaction based on an attribute:</p>
 <ul><li><strong>EJB:</strong> <code>@TransactionAttribute(REQUIRED)</code> is the default on every session bean method; others are <code>REQUIRES_NEW</code>, <code>MANDATORY</code>, <code>SUPPORTS</code>, <code>NOT_SUPPORTED</code> and <code>NEVER</code>.</li><li><strong>CDI beans:</strong> <code>@jakarta.transaction.Transactional(TxType.REQUIRED)</code> gives the same behaviour through an interceptor.</li></ul>
@@ -39,13 +58,19 @@
 <ul><li>EJB rolls back on system exceptions (<code>RuntimeException</code>) and not on checked application exceptions unless marked <code>@ApplicationException(rollback = true)</code>.</li><li><code>@jakarta.transaction.Transactional</code> and Spring's <code>@Transactional</code> both roll back on unchecked exceptions by default and commit on checked ones, unless you set <code>rollbackOn</code> or <code>rollbackFor</code>.</li></ul>
 <p>Comparison with Spring: Spring's <code>@Transactional</code> uses the same propagation ideas through a <code>PlatformTransactionManager</code>, usually a local <code>JpaTransactionManager</code> rather than JTA, so no XA by default. Both are proxy or interceptor based, so self-invocation inside the same bean bypasses the transaction in both worlds. Modern designs usually avoid XA and use local transactions with the outbox pattern.</p>
 </blockquote>
-<p class="q" id="EE2"><strong><span class="qid">EE2</span> A JMS listener keeps receiving the same bad message, fails, and blocks everything behind it in the queue. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="EE3"><strong><span class="qid">EE3</span> A JMS listener keeps receiving the same bad message, fails, and blocks everything behind it in the queue. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p>This is a poison message: processing throws, the transaction rolls back, the broker redelivers, and it fails again forever.</p>
 <p>Immediate fix:</p>
 <ul><li>Move the message off the main queue (the broker console, or a temporary consumer) so the backlog can drain, and keep it for analysis.</li></ul>
 <p>Permanent fix:</p>
 <ul><li><strong>Set a redelivery limit with a dead letter queue.</strong> In ActiveMQ Artemis use <code>max-delivery-attempts</code> and <code>dead-letter-address</code>; in IBM MQ use the backout threshold and backout queue; WebLogic uses a redelivery limit and an error destination.</li><li><strong>Add backoff</strong> between redeliveries (<code>redelivery-delay</code>) so transient failures (a database blip) get time to recover.</li><li><strong>Separate failure types in code:</strong> a validation or parsing error will never succeed, so reject it straight to the DLQ (or record it and commit); a transient error should be retried.</li><li><strong>Read the redelivery count</strong> (<code>JMSXDeliveryCount</code>) to log and alert before the limit.</li><li><strong>Make processing idempotent,</strong> because redelivery after a partial success is normal.</li><li><strong>Monitor the DLQ</strong> with an alert and a replay tool, so dead messages get handled rather than forgotten.</li></ul>
+</blockquote>
+<p class="q" id="EE4"><strong><span class="qid">EE4</span> What are stateless, stateful and singleton session beans, and are EJBs still worth using? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<ul><li><strong><code>@Stateless</code>:</strong> no conversational state. The container keeps a pool of instances and gives any of them to each call. It is the workhorse for business services, with container-managed transactions and security on every method.</li><li><strong><code>@Stateful</code>:</strong> holds state for one client across calls (the classic shopping cart). The container may passivate it to disk and needs it to be removed (<code>@Remove</code>). It is hard to scale and rarely used in new designs.</li><li><strong><code>@Singleton</code>:</strong> one instance per application, optionally created at startup (<code>@Startup</code>). Access is serialized by default (<code>@Lock(WRITE)</code>); use <code>@Lock(READ)</code> or <code>@ConcurrencyManagement(BEAN)</code> for concurrent reads.</li></ul>
+<p>Related features: <code>@Asynchronous</code> methods, <code>@Schedule</code> timers, and message-driven beans (<code>@MessageDriven</code>) for JMS.</p>
+<p>Are they still worth it? In new Jakarta EE code, CDI beans with <code>@Transactional</code>, <code>@ApplicationScoped</code>, the Concurrency utilities and MicroProfile cover most needs with less ceremony, and EJB remoting is largely replaced by REST or messaging. EJBs remain common in legacy systems, so you should be able to read them, explain their transaction and pooling behaviour, and migrate them, usually stateless beans to CDI or Spring services first.</p>
 </blockquote>
 <footer class="foot">Answers target Jakarta EE 10 and compare with Spring where useful. Verify details against the Jakarta EE specifications before an interview.</footer>
 </main>

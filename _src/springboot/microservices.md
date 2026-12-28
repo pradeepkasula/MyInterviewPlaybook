@@ -224,3 +224,29 @@ flowchart LR
 5. Retire the old code, repeat for the next capability.
 
 Risks to call out: distributed transactions replacing local ones, increased latency, duplicated data, and the need for observability and automation **before** splitting. Stop when the benefits (independent delivery) no longer justify the cost of further splitting.
+
+### Q: How do you evolve Kafka event schemas without breaking consumers that deploy at different times? {design}
+Producers and consumers deploy independently, so for a while old and new versions read each other's events. Treat events as a public API.
+
+- **Use a schema and a registry:** Avro, Protobuf or JSON Schema with a schema registry (Confluent, Apicurio, AWS Glue). Producers register schemas, and the registry rejects incompatible changes.
+- **Pick a compatibility mode:** `BACKWARD` (new consumers can read old events, so upgrade consumers first) is the usual default; `FULL` lets either side go first.
+- **Safe changes:** add an optional field with a default; add a new event type. **Breaking changes:** removing or renaming a field, changing its type, making an optional field required.
+- **For breaking changes,** publish a new versioned event or topic (`policy-issued.v2`), run both for a migration period, then retire v1 once every consumer has moved.
+- **Make consumers tolerant:** ignore unknown fields, handle missing optional fields, and do not fail the whole partition on one bad event (send it to a dead letter topic).
+- **Put the event type and version in headers** and add producer and consumer contract tests in CI.
+
+Mention that events are long-lived: replaying a topic reads very old schemas, so compatibility has to hold for the retention period, not just the current release.
+
+### Q: A Kafka consumer group keeps rebalancing every few minutes and processing stalls. How do you fix it? {scenario}
+Each rebalance pauses the whole group while partitions are reassigned. Frequent rebalances usually mean consumers are being thrown out of the group.
+
+Check the consumer logs and broker metrics for the reason:
+- **Processing takes longer than `max.poll.interval.ms`** (default 5 minutes): a batch of `max.poll.records` (default 500) with a slow database call per record exceeds it, and the consumer is removed. Fix by lowering `max.poll.records`, making processing faster, or moving slow work off the poll thread with care for offsets.
+- **Missed heartbeats:** long GC pauses or CPU starvation exceed `session.timeout.ms`. Fix the pauses and give the pod enough CPU.
+- **Pods restarting:** liveness probes failing during heavy processing, or OOM kills, make members leave and rejoin.
+- **Autoscaling on lag** adds and removes consumers too often; add cool-down periods.
+
+Make rebalances cheaper:
+- Use the cooperative sticky assignor (`partition.assignment.strategy=CooperativeStickyAssignor`) so only moved partitions pause.
+- Use static membership (`group.instance.id` set from the pod name) so a quick restart does not trigger a rebalance.
+- Commit offsets after processing and keep processing idempotent, because records after the last commit are processed again after every rebalance.

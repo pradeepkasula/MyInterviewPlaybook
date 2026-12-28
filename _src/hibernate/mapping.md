@@ -25,6 +25,30 @@ Policy managed = em.merge(detached);   // changes apply to 'managed'
 
 Spring Data's `repository.save()` calls `persist` when the entity looks new (null ID, or `isNew()` true) and `merge` otherwise. With assigned IDs, that means an extra SELECT before each insert unless you implement `Persistable`.
 
+### Q: What does @GeneratedValue do, and which ID strategy should you use with PostgreSQL? {theory}
+`@GeneratedValue` tells JPA that the database or Hibernate assigns the primary key. The strategy decides how:
+
+- **`IDENTITY`:** the database fills the key on insert (PostgreSQL `GENERATED ... AS IDENTITY`, MySQL `AUTO_INCREMENT`). Hibernate must run each insert immediately to learn the ID, which **disables JDBC insert batching**.
+- **`SEQUENCE`:** Hibernate gets IDs from a database sequence before inserting. With an allocation size it reserves a block of IDs per round trip, and inserts can be batched.
+- **`TABLE`:** emulates a sequence with a table and row locks. Slow; avoid.
+- **`UUID`** (`@GeneratedValue(strategy = GenerationType.UUID)` in JPA 3.1): generated in the application, no round trip, but larger keys; random UUIDs scatter index inserts (time-ordered UUIDv7 avoids that).
+
+For PostgreSQL, use `SEQUENCE` with an allocation size that matches the sequence's increment:
+
+```java
+@Id
+@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "policy_seq")
+@SequenceGenerator(name = "policy_seq", sequenceName = "policy_seq", allocationSize = 50)
+private Long id;
+```
+
+```sql
+create sequence policy_seq increment by 50;
+```
+
+A mismatch between `allocationSize` and `increment by` causes duplicate key errors or gaps, so keep them equal and create the sequence in your migration scripts.
+
+
 ## Intermediate
 
 ### Q: Compare the JPA inheritance strategies SINGLE_TABLE, JOINED and TABLE_PER_CLASS. Which do you choose? {theory}
@@ -67,3 +91,52 @@ em.createQuery(
 - **DTO projections** when the screen needs only a few fields.
 
 Also avoid `JOIN FETCH` combined with pagination on a collection: Hibernate applies the limit in memory and warns (HHH90003004). Page the parent IDs first, then fetch.
+
+### Q: How do you map a many-to-many relationship that needs extra columns, such as a role and start date? {coding}
+`@ManyToMany` with a plain join table cannot hold extra columns. Model the link as its own entity with two `@ManyToOne` sides.
+
+```java
+@Entity
+class PolicyParty {
+    @EmbeddedId PolicyPartyId id = new PolicyPartyId();
+
+    @ManyToOne(fetch = FetchType.LAZY) @MapsId("policyId") Policy policy;
+    @ManyToOne(fetch = FetchType.LAZY) @MapsId("partyId")  Party party;
+
+    @Enumerated(EnumType.STRING) PartyRole role;   // OWNER, INSURED, BENEFICIARY
+    LocalDate startDate;
+}
+
+@Embeddable
+record PolicyPartyId(Long policyId, Long partyId) implements Serializable {
+    PolicyPartyId() { this(null, null); }
+}
+
+@Entity
+class Policy {
+    @Id @GeneratedValue Long id;
+    @OneToMany(mappedBy = "policy", cascade = CascadeType.ALL, orphanRemoval = true)
+    List<PolicyParty> parties = new ArrayList<>();
+
+    void addParty(Party party, PartyRole role, LocalDate start) {
+        PolicyParty link = new PolicyParty();
+        link.policy = this; link.party = party; link.role = role; link.startDate = start;
+        parties.add(link);
+    }
+}
+```
+
+Points to mention: keep both sides consistent with helper methods; if the same pair can appear with different roles, use a surrogate key (`@Id @GeneratedValue`) plus a unique constraint instead of the composite key; and even a "plain" many-to-many often grows extra columns later, so many teams model the join entity from the start. Avoid `@ManyToMany` with `List` and `CascadeType.REMOVE`, which deletes and reinserts rows or removes shared entities.
+
+### Q: Deleting a parent entity fails with a foreign key error, or deletes far more than expected. How do you get cascades and orphanRemoval right? {scenario}
+**Foreign key violation:** the database still has child rows pointing to the parent. Either the association has no cascade for remove, or the children are not loaded into the relationship Hibernate knows about (another table references the parent without a mapped collection).
+
+**Deleting too much:** `CascadeType.ALL` or `REMOVE` on an association to a shared entity (for example `@ManyToOne(cascade = ALL)` from a claim to its policy, or on a many-to-many) deletes data that other rows still use.
+
+Rules that avoid both:
+- Cascade only from a parent to children it owns: `@OneToMany(mappedBy = "claim", cascade = ALL, orphanRemoval = true)` for claim to claim lines. Never cascade from a child to a parent, or across many-to-many.
+- `orphanRemoval = true` deletes a child when it is removed from the collection; cascade `REMOVE` deletes children when the parent is deleted. Owned children usually want both.
+- For large child sets, a cascaded delete loads and deletes each child one by one. Use a bulk delete (`delete from ClaimLine l where l.claim.id = :id`) followed by deleting the parent, or `ON DELETE CASCADE` in the schema with `@OnDelete(action = OnDeleteAction.CASCADE)` so Hibernate knows.
+- For references from other aggregates, block deletion with a clear business error, or use soft delete (a status or `deleted_at` column) when history must be kept, which is common in insurance.
+
+Test deletes against a realistic data set with real foreign keys, not an H2 schema generated without them.

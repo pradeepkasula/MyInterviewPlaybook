@@ -32,3 +32,14 @@ Walk the path a packet takes, from the task outward.
 6. **The partner side:** many partners allowlist source IPs. Traffic now leaves from the new NAT gateway's Elastic IP, which they may not know.
 
 Tools: VPC Reachability Analyzer traces the path and names the blocking component; VPC Flow Logs show `REJECT` records; from inside the container, `curl -v` and `nslookup` separate DNS, TCP and TLS failures. For AWS services (S3, DynamoDB, Secrets Manager), use VPC endpoints instead of sending that traffic through NAT, which is cheaper and keeps it private.
+
+### Q: After a deploy behind an Application Load Balancer, users get intermittent 502 errors. How do you diagnose and fix it? {scenario}
+A 502 from the ALB means it received an invalid response or a closed connection from the target. Check ALB access logs and the `HTTPCode_ELB_502_Count` and `HTTPCode_Target_5XX_Count` metrics to separate ALB-generated errors from errors your app returned.
+
+Common causes:
+- **Keep-alive timeout mismatch:** the ALB reuses connections for up to its idle timeout (60 seconds by default). If the application's server closes idle connections sooner (some servers default to 5 to 20 seconds), the ALB sometimes sends a request on a connection the target just closed. Fix: set the app server's keep-alive timeout longer than the ALB idle timeout, for example `server.tomcat.keep-alive-timeout=75s` in Spring Boot.
+- **Tasks stopped mid-request during deployment:** the target is killed before the ALB stops sending to it. Fix: enable graceful shutdown (`server.shutdown=graceful`), set the target group deregistration delay longer than your longest request, and give the container a stop timeout to match.
+- **New tasks receiving traffic before they are ready:** health checks that pass before the application context and pools are up. Point the health check at the readiness endpoint and add a slow start or a grace period.
+- **The app crashing or closing connections under load:** look for OOM kills and thread pool exhaustion in the task logs.
+
+Fix, then confirm with a deploy under load while watching the 502 count stay at zero.

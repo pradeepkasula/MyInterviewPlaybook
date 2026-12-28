@@ -23,3 +23,18 @@ How to choose:
 - **Lambda** for event handlers (S3 uploads, SQS, EventBridge schedules) and APIs with very uneven traffic. For Java, reduce cold starts with SnapStart, a lean framework or no framework, and avoid opening a new database connection per invocation.
 
 Mention the trade-off out loud: the less you manage, the less you can tune.
+
+### Q: How does autoscaling decide when to add instances, and which metric should you scale a Java API on? {design}
+ECS services, EC2 Auto Scaling groups and EKS (through the Horizontal Pod Autoscaler or KEDA) mostly use **target tracking**: you pick a metric and a target value, and AWS adds or removes capacity to keep the metric near it. Step and scheduled scaling cover special cases (known daily peaks, a planned campaign).
+
+Choosing the metric for a Java service:
+- **CPU utilization** (for example target 60 percent) works when the service is CPU-bound. Keep the target well below 100 so there is headroom while new tasks start.
+- **Requests per target** (`ALBRequestCountPerTarget`) fits I/O-bound APIs where CPU stays low while latency climbs.
+- **Queue depth or backlog per worker** for consumers (SQS `ApproximateNumberOfMessagesVisible` divided by tasks).
+- **Memory** is usually a poor scaling signal for the JVM, because the heap grows and stays allocated regardless of load.
+
+Design points interviewers look for:
+- Scale-out must be faster than the load rises: JVM start and warm-up take time, so keep a minimum task count, use scheduled scaling before known peaks, and speed up startup.
+- Scale in slowly (cool-down) to avoid flapping.
+- Downstream limits cap useful scaling: more tasks also means more database connections, so check the pool size times the maximum task count against the database limit.
+- Load test to find the requests per task at your latency target, then set the target from that number.

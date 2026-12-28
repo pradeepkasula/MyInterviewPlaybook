@@ -280,3 +280,29 @@ class PaymentGatewayRegistry {
 ```
 
 Adding a provider means adding one new `@Component`: no `if/else` chain changes (open/closed principle). Enable or disable providers per environment with `@ConditionalOnProperty`, and wrap each gateway call with timeouts, retries and a circuit breaker.
+
+### Q: What is the difference between BeanFactoryPostProcessor and BeanPostProcessor, and what are they used for? {theory}
+They hook into two different stages of the container:
+
+| | BeanFactoryPostProcessor | BeanPostProcessor |
+|---|---|---|
+| Runs | after bean definitions are loaded, before any bean is created | around the initialization of each bean instance |
+| Works on | bean definitions (metadata) | the actual objects |
+| Typical use | change or add definitions, resolve placeholders | wrap beans in proxies, inject or validate |
+| Examples in Spring | `PropertySourcesPlaceholderConfigurer`, `ConfigurationClassPostProcessor` | `AutowiredAnnotationBeanPostProcessor`, the AOP auto-proxy creator, `@Async` and `@Scheduled` processing |
+
+```java
+@Component
+class TimingProxyPostProcessor implements BeanPostProcessor {
+    @Override
+    public Object postProcessAfterInitialization(Object bean, String name) {
+        if (bean.getClass().isAnnotationPresent(Timed.class)) {
+            return Proxy.newProxyInstance(bean.getClass().getClassLoader(),
+                bean.getClass().getInterfaces(), new TimingHandler(bean));
+        }
+        return bean;
+    }
+}
+```
+
+Pitfalls: declare a `BeanFactoryPostProcessor` `@Bean` method as `static`, because it must be created before the configuration class itself; and beans that a `BeanPostProcessor` depends on are created early and miss post-processing (Spring logs "is not eligible for getting processed by all BeanPostProcessors"). Most application code never needs these; they matter when you write framework-style features or starters.

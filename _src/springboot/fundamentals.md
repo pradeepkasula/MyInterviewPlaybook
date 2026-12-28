@@ -220,3 +220,15 @@ flowchart LR
 - Container sizing: set `-XX:MaxRAMPercentage`, and do not let the JVM guess from the host's memory.
 
 State the trade-off: for long-lived services JIT peak throughput is often better than native; native shines for serverless and scale-to-zero.
+
+### Q: After upgrading to Spring Boot 3, some API calls that worked before now return 404. What is a likely cause and fix? {scenario}
+A common cause is the removal of **trailing slash matching**. In Spring Framework 6, `/api/policies/` no longer matches a mapping for `/api/policies`. Clients, gateways or bookmarks that add a trailing slash suddenly get 404.
+
+How to confirm: the access log shows the failing paths end with `/`, and the same call without the slash works. Turning on `logging.level.org.springframework.web=DEBUG` shows no handler matched.
+
+Fixes:
+- **Best:** fix the clients or the gateway to call the canonical path, and document it.
+- **During migration:** add a filter that redirects or rewrites trailing-slash URLs to the canonical form. Spring Framework 6.2 provides `UrlHandlerFilter` for this (`UrlHandlerFilter.trailingSlashHandler("/api/**").wrapRequest().build()`).
+- Avoid re-enabling the old matching globally; it was deprecated because ambiguous URL matching caused security issues.
+
+Other upgrade causes of 404 worth checking: `javax` to `jakarta` filters or servlets that no longer register, suffix pattern matching (`/policies.json`) that was removed earlier, and changes to Spring Security's request matchers that now block or map paths differently.

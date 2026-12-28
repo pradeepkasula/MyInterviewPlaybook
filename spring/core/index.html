@@ -19,7 +19,7 @@
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">5</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">4</span></a>
-<a href="#experienced">Experienced <span class="cnt">4</span></a>
+<a href="#experienced">Experienced <span class="cnt">5</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Spring topics</p>
   <nav class="topics">
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring Core</h1><p class="subtitle">IoC container, dependency injection, bean scopes and lifecycle, circular dependencies and configuration.</p><p class="intro">13 questions: Beginner 5 &middot; Intermediate 4 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring Core</h1><p class="subtitle">IoC container, dependency injection, bean scopes and lifecycle, circular dependencies and configuration.</p><p class="intro">14 questions: Beginner 5 &middot; Intermediate 4 &middot; Experienced 5. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="C1"><strong><span class="qid">C1</span> What is Inversion of Control (IoC) and Dependency Injection (DI) in Spring? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -234,6 +234,23 @@ class PaymentGatewayRegistry {
     }
 }</code></pre>
 <p>Adding a provider means adding one new <code>@Component</code>: no <code>if/else</code> chain changes (open/closed principle). Enable or disable providers per environment with <code>@ConditionalOnProperty</code>, and wrap each gateway call with timeouts, retries and a circuit breaker.</p>
+</blockquote>
+<p class="q" id="C14"><strong><span class="qid">C14</span> What is the difference between BeanFactoryPostProcessor and BeanPostProcessor, and what are they used for? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>They hook into two different stages of the container:</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>BeanFactoryPostProcessor</th><th>BeanPostProcessor</th></tr></thead><tbody><tr><td>Runs</td><td>after bean definitions are loaded, before any bean is created</td><td>around the initialization of each bean instance</td></tr><tr><td>Works on</td><td>bean definitions (metadata)</td><td>the actual objects</td></tr><tr><td>Typical use</td><td>change or add definitions, resolve placeholders</td><td>wrap beans in proxies, inject or validate</td></tr><tr><td>Examples in Spring</td><td><code>PropertySourcesPlaceholderConfigurer</code>, <code>ConfigurationClassPostProcessor</code></td><td><code>AutowiredAnnotationBeanPostProcessor</code>, the AOP auto-proxy creator, <code>@Async</code> and <code>@Scheduled</code> processing</td></tr></tbody></table></div>
+<pre><code class="language-java">@Component
+class TimingProxyPostProcessor implements BeanPostProcessor {
+    @Override
+    public Object postProcessAfterInitialization(Object bean, String name) {
+        if (bean.getClass().isAnnotationPresent(Timed.class)) {
+            return Proxy.newProxyInstance(bean.getClass().getClassLoader(),
+                bean.getClass().getInterfaces(), new TimingHandler(bean));
+        }
+        return bean;
+    }
+}</code></pre>
+<p>Pitfalls: declare a <code>BeanFactoryPostProcessor</code> <code>@Bean</code> method as <code>static</code>, because it must be created before the configuration class itself; and beans that a <code>BeanPostProcessor</code> depends on are created early and miss post-processing (Spring logs "is not eligible for getting processed by all BeanPostProcessors"). Most application code never needs these; they matter when you write framework-style features or starters.</p>
 </blockquote>
 <footer class="foot">Answers target Spring Framework 6 and Spring Boot 3 (Java 17+). Verify version-specific details against the official reference documentation before an interview.</footer>
 </main>

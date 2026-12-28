@@ -19,7 +19,7 @@
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">3</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">3</span></a>
-<a href="#experienced">Experienced <span class="cnt">3</span></a>
+<a href="#experienced">Experienced <span class="cnt">5</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Spring Boot topics</p>
   <nav class="topics">
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Microservices with Spring Boot</h1><p class="subtitle">Service boundaries, gateway and discovery, resilience patterns, Kafka messaging, saga and outbox, and system design scenarios.</p><p class="intro">9 questions: Beginner 3 &middot; Intermediate 3 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Microservices with Spring Boot</h1><p class="subtitle">Service boundaries, gateway and discovery, resilience patterns, Kafka messaging, saga and outbox, and system design scenarios.</p><p class="intro">11 questions: Beginner 3 &middot; Intermediate 3 &middot; Experienced 5. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="V1"><strong><span class="qid">V1</span> What are microservices, and when should you not use them? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -195,6 +195,20 @@ public void place(Order order) {
   NEW --&gt; NDB[("Own DB")]</pre>
 <ol><li>First <strong>modularize inside the monolith</strong> (clear packages, enforce boundaries with ArchUnit or Spring Modulith) so seams exist.</li><li>Put a <strong>gateway</strong> in front. Pick one capability with clear boundaries and high value or pain (payments, notifications).</li><li>Build the new service, <strong>route a small share of traffic</strong> (feature flag, canary) and compare results (shadow traffic).</li><li><strong>Split the data</strong>: replicate or publish events at first, then move ownership of the tables; avoid two services writing the same table.</li><li>Retire the old code, repeat for the next capability.</li></ol>
 <p>Risks to call out: distributed transactions replacing local ones, increased latency, duplicated data, and the need for observability and automation <strong>before</strong> splitting. Stop when the benefits (independent delivery) no longer justify the cost of further splitting.</p>
+</blockquote>
+<p class="q" id="V10"><strong><span class="qid">V10</span> How do you evolve Kafka event schemas without breaking consumers that deploy at different times? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Producers and consumers deploy independently, so for a while old and new versions read each other's events. Treat events as a public API.</p>
+<ul><li><strong>Use a schema and a registry:</strong> Avro, Protobuf or JSON Schema with a schema registry (Confluent, Apicurio, AWS Glue). Producers register schemas, and the registry rejects incompatible changes.</li><li><strong>Pick a compatibility mode:</strong> <code>BACKWARD</code> (new consumers can read old events, so upgrade consumers first) is the usual default; <code>FULL</code> lets either side go first.</li><li><strong>Safe changes:</strong> add an optional field with a default; add a new event type. <strong>Breaking changes:</strong> removing or renaming a field, changing its type, making an optional field required.</li><li><strong>For breaking changes,</strong> publish a new versioned event or topic (<code>policy-issued.v2</code>), run both for a migration period, then retire v1 once every consumer has moved.</li><li><strong>Make consumers tolerant:</strong> ignore unknown fields, handle missing optional fields, and do not fail the whole partition on one bad event (send it to a dead letter topic).</li><li><strong>Put the event type and version in headers</strong> and add producer and consumer contract tests in CI.</li></ul>
+<p>Mention that events are long-lived: replaying a topic reads very old schemas, so compatibility has to hold for the retention period, not just the current release.</p>
+</blockquote>
+<p class="q" id="V11"><strong><span class="qid">V11</span> A Kafka consumer group keeps rebalancing every few minutes and processing stalls. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Each rebalance pauses the whole group while partitions are reassigned. Frequent rebalances usually mean consumers are being thrown out of the group.</p>
+<p>Check the consumer logs and broker metrics for the reason:</p>
+<ul><li><strong>Processing takes longer than <code>max.poll.interval.ms</code></strong> (default 5 minutes): a batch of <code>max.poll.records</code> (default 500) with a slow database call per record exceeds it, and the consumer is removed. Fix by lowering <code>max.poll.records</code>, making processing faster, or moving slow work off the poll thread with care for offsets.</li><li><strong>Missed heartbeats:</strong> long GC pauses or CPU starvation exceed <code>session.timeout.ms</code>. Fix the pauses and give the pod enough CPU.</li><li><strong>Pods restarting:</strong> liveness probes failing during heavy processing, or OOM kills, make members leave and rejoin.</li><li><strong>Autoscaling on lag</strong> adds and removes consumers too often; add cool-down periods.</li></ul>
+<p>Make rebalances cheaper:</p>
+<ul><li>Use the cooperative sticky assignor (<code>partition.assignment.strategy=CooperativeStickyAssignor</code>) so only moved partitions pause.</li><li>Use static membership (<code>group.instance.id</code> set from the pod name) so a quick restart does not trigger a rebalance.</li><li>Commit offsets after processing and keep processing idempotent, because records after the last commit are processed again after every rebalance.</li></ul>
 </blockquote>
 <footer class="foot">Answers target Spring Framework 6 and Spring Boot 3 (Java 17+). Verify version-specific details against the official reference documentation before an interview.</footer>
 </main>

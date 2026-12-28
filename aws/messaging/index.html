@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messaging and Events Interview Questions | My Interview Playbook</title>
+<meta name="description" content="SQS, SNS, EventBridge and Kinesis for Java services: delivery guarantees, retries, ordering and dead letter queues.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AWS Cloud track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#experienced">Experienced <span class="cnt">1</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AWS Cloud topics</p>
+  <nav class="topics">
+<a href="../compute/">Compute and Containers</a>
+<a href="../networking/">Networking</a>
+<a href="../security/">IAM and Security</a>
+<a href="../data/">Databases and Storage</a>
+<a href="../messaging/" class="here">Messaging and Events</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AWS Cloud interview playbook</p><h1 class="doc-title">Messaging and Events</h1><p class="subtitle">SQS, SNS, EventBridge and Kinesis for Java services: delivery guarantees, retries, ordering and dead letter queues.</p><p class="intro">1 questions: Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="AM1"><strong><span class="qid">AM1</span> An SQS consumer processes some messages twice, and others end up in the dead letter queue for no obvious reason. Why, and how do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Both symptoms usually come from the <strong>visibility timeout</strong>. When a consumer receives a message, SQS hides it for the visibility timeout (default 30 seconds). If the consumer does not delete it in time, the message becomes visible again and another consumer receives it, and each receive increments the receive count. When the count passes the redrive policy's <code>maxReceiveCount</code>, the message goes to the DLQ even though nothing was wrong with it.</p>
+<p>So slow processing gives you duplicates, and repeated slow processing pushes healthy messages into the DLQ.</p>
+<p>Fixes:</p>
+<ul><li>Set the visibility timeout to well above the worst processing time (AWS suggests at least six times the Lambda function timeout for Lambda triggers), or extend it during long work with <code>ChangeMessageVisibility</code>.</li><li>Delete the message only after processing succeeds, and keep batches small enough to finish in time.</li><li>Make processing <strong>idempotent</strong>, because standard queues are at-least-once even when everything is tuned: store processed message IDs or a business key with a unique constraint.</li><li>With Lambda and batches, enable partial batch responses (<code>ReportBatchItemFailures</code>) so one failed message does not make the whole batch retry.</li><li>Use a FIFO queue with deduplication when order and once-only delivery within five minutes matter, and accept its lower throughput.</li><li>Alarm on DLQ depth and age of the oldest message, and keep a redrive process to move fixed messages back.</li></ul>
+</blockquote>
+<footer class="foot">Service limits and prices change. Verify details against the current AWS documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

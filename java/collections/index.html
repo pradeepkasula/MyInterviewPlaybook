@@ -17,7 +17,8 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#intermediate">Intermediate <span class="cnt">1</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">2</span></a>
+<a href="#experienced">Experienced <span class="cnt">1</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Java topics</p>
   <nav class="topics">
@@ -29,13 +30,33 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Java interview playbook</p><h1 class="doc-title">Collections</h1><p class="subtitle">HashMap internals, List, Set and Map choices, ordering, concurrent collections and complexity trade-offs.</p><p class="intro">1 questions: Intermediate 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Java interview playbook</p><h1 class="doc-title">Collections</h1><p class="subtitle">HashMap internals, List, Set and Map choices, ordering, concurrent collections and complexity trade-offs.</p><p class="intro">3 questions: Intermediate 2 &middot; Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="intermediate">Intermediate</h2>
 <p class="q" id="JL1"><strong><span class="qid">JL1</span> How does HashMap work internally in Java 8 and later? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <p>A <code>HashMap</code> is an array of buckets (default capacity 16, load factor 0.75).</p>
 <ol><li><strong>Hashing:</strong> <code>hash = key.hashCode() ^ (h &gt;&gt;&gt; 16)</code> spreads the high bits, and the bucket index is <code>hash &amp; (capacity - 1)</code> (capacity is always a power of two).</li><li><strong>Collisions:</strong> entries in the same bucket form a linked list. Since Java 8, when one bucket holds more than 8 entries and the table has at least 64 buckets, the list becomes a red-black tree (treeification), so worst-case lookup is O(log n) instead of O(n). It turns back into a list below 6.</li><li><strong>Lookup:</strong> find the bucket, then compare hash and <code>equals()</code> to find the key.</li><li><strong>Resize:</strong> when size exceeds capacity times load factor, the table doubles and entries are split between the old index and old index plus old capacity. Resizing is O(n), so pre-size with <code>new HashMap&lt;&gt;(expected * 4 / 3 + 1)</code> when you know the size.</li></ol>
 <p>Things to mention: one <code>null</code> key is allowed (bucket 0), iteration order is not guaranteed (use <code>LinkedHashMap</code> for insertion order, <code>TreeMap</code> for sorted keys), and <code>HashMap</code> is not thread-safe: concurrent writes can lose entries, so use <code>ConcurrentHashMap</code>.</p>
+</blockquote>
+<p class="q" id="JL2"><strong><span class="qid">JL2</span> ArrayList, LinkedList or ArrayDeque: which do you choose, and why? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>ArrayList</th><th>LinkedList</th><th>ArrayDeque</th></tr></thead><tbody><tr><td>get(i)</td><td>O(1)</td><td>O(n)</td><td>not supported</td></tr><tr><td>add at end</td><td>amortized O(1)</td><td>O(1)</td><td>amortized O(1)</td></tr><tr><td>add or remove at front</td><td>O(n)</td><td>O(1)</td><td>O(1)</td></tr><tr><td>insert in the middle (by index)</td><td>O(n) shift</td><td>O(n) to find the spot</td><td>not supported</td></tr><tr><td>memory</td><td>compact array</td><td>a node object (about 24 extra bytes) per element</td><td>compact circular array</td></tr></tbody></table></div>
+<p>In practice:</p>
+<ul><li><strong><code>ArrayList</code></strong> is the default list. Contiguous memory makes iteration fast thanks to CPU caches, which usually beats <code>LinkedList</code> even for inserts in the middle.</li><li><strong><code>ArrayDeque</code></strong> is the right stack or queue (<code>push</code>, <code>pop</code>, <code>offer</code>, <code>poll</code>); it is faster than both <code>Stack</code> (synchronized, legacy) and <code>LinkedList</code>.</li><li><strong><code>LinkedList</code></strong> is rarely the best choice. Its O(1) insert only applies when you already hold an iterator at the position.</li></ul>
+<p>Also mention: neither <code>ArrayList</code> nor <code>ArrayDeque</code> is thread-safe; <code>ArrayDeque</code> does not accept <code>null</code>; and pre-size an <code>ArrayList</code> (<code>new ArrayList&lt;&gt;(n)</code>) when you know the size, to avoid repeated copying.</p>
+</blockquote>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="JL3"><strong><span class="qid">JL3</span> A ConcurrentModificationException appears in production in code that removes items while looping. Why, and how do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Most <code>java.util</code> collections keep a modification count. Their iterators are <em>fail-fast</em>: if the collection changes structurally while you iterate, other than through the iterator itself, the next <code>next()</code> throws <code>ConcurrentModificationException</code>.</p>
+<p>Two different causes produce it:</p>
+<p><strong>1. Same thread, removing inside a for-each loop:</strong></p>
+<pre><code class="language-java">for (Claim c : claims) {
+    if (c.isClosed()) claims.remove(c);   // throws on the next iteration
+}</code></pre>
+<p>Fix with <code>claims.removeIf(Claim::isClosed);</code>, an explicit <code>Iterator</code> and <code>it.remove()</code>, or by building a new filtered list with a stream.</p>
+<p><strong>2. Another thread changes the collection</strong> while this one iterates, for example a shared <code>ArrayList</code> or <code>HashMap</code> in a singleton bean. Here the exception is a lucky warning of a real data race (it is not guaranteed to be thrown). Fix the sharing: use <code>ConcurrentHashMap</code> or <code>CopyOnWriteArrayList</code> (good for rarely changed, often read lists), copy the collection under a lock before iterating, or stop sharing mutable state.</p>
+<p>In an interview, ask which case it is first: the stack trace and whether the collection is a field of a shared bean usually tell you.</p>
 </blockquote>
 <footer class="foot">Answers target Java 17 and 21 LTS. Verify version-specific details against the JDK documentation before an interview.</footer>
 </main>

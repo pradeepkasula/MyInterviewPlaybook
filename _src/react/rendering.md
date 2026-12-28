@@ -36,3 +36,35 @@ Fixes, in the order to try:
 5. **Move work to the server** for very large data: debounce input by about 300 ms and query the API with pagination instead of filtering everything in the browser.
 
 Then confirm with the Profiler and an interaction measurement (Interaction to Next Paint) that typing now stays under about 100 ms.
+
+### Q: What are React Server Components, and how do they differ from server-side rendering? {theory}
+**Server-side rendering (SSR)** runs your components on the server to produce HTML for the first load, then sends all the component JavaScript to the browser and *hydrates* it so the page becomes interactive. Every component still ships to and runs in the browser.
+
+**React Server Components (RSC)** are components that run **only on the server** (or at build time) and never ship their code to the browser. They can read databases or files directly and send the browser a description of the rendered result. Interactive parts are marked `'use client'` and are hydrated as usual.
+
+```jsx
+// Server Component (default in frameworks such as Next.js App Router)
+export default async function PolicyPage({ params }) {
+  const policy = await db.policy.find(params.id);       // runs on the server only
+  return <PolicyView policy={policy}><RenewButton id={policy.id} /></PolicyView>;
+}
+
+// RenewButton.jsx
+'use client';
+export function RenewButton({ id }) { const [busy, setBusy] = useState(false); /* ... */ }
+```
+
+Differences to state clearly: RSC reduces the JavaScript sent to the browser and removes client-server data fetching waterfalls; SSR improves first paint but still hydrates everything. They are often used together. Server Components cannot use state, effects or browser APIs, and props passed to client components must be serializable. RSC needs framework support (bundler and server integration), so it is a framework decision, not a component-level trick.
+
+### Q: After a deploy, some users see a blank white screen on certain pages. How do you find the cause and stop it from happening again? {scenario}
+A blank screen in a React app usually means an error was thrown during rendering, and with no error boundary React unmounts the whole tree.
+
+Find the cause:
+- Check browser error monitoring (Sentry or similar) for new errors since the deploy, with source maps uploaded so stack traces show real file and line names.
+- Common causes: data the code assumes is present is `undefined` for some users (`policy.owner.name` when `owner` is null), an API that changed shape, a browser that lacks a newer JavaScript feature, or **chunk load errors**: users with an old `index.html` request JavaScript chunks that the deploy deleted.
+
+Fix and prevent:
+- Add **error boundaries** around routes and major widgets so a failure shows a fallback and a retry instead of a white page, and report the error.
+- Handle missing data explicitly (optional chaining, validation of API responses with a schema such as Zod).
+- For chunk errors: keep previous build assets available for a while after deploying, serve `index.html` with `no-cache`, and on a chunk load failure reload the page once.
+- Catch it before users do: end-to-end smoke tests on key pages after each deploy, canary releases, and an alert on the new error rate.

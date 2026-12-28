@@ -172,6 +172,35 @@ class OrderService {
 }
 ```
 
+### Q: How do you build a search endpoint with optional filters using Spring Data JPA Specifications? {coding}
+When users can filter by any combination of fields, writing one derived query per combination does not scale. A `Specification` builds the `WHERE` clause from parts with the Criteria API.
+
+```java
+interface PolicyRepository extends JpaRepository<Policy, Long>, JpaSpecificationExecutor<Policy> {}
+
+final class PolicySpecs {
+    static Specification<Policy> status(PolicyStatus s) {
+        return (root, q, cb) -> s == null ? null : cb.equal(root.get("status"), s);
+    }
+    static Specification<Policy> holderLike(String name) {
+        return (root, q, cb) -> name == null ? null
+            : cb.like(cb.lower(root.get("holderName")), "%" + name.toLowerCase() + "%");
+    }
+    static Specification<Policy> startsAfter(LocalDate d) {
+        return (root, q, cb) -> d == null ? null : cb.greaterThanOrEqualTo(root.get("startDate"), d);
+    }
+}
+
+Page<Policy> search(PolicySearch f, Pageable page) {
+    Specification<Policy> spec = Specification.where(status(f.status()))
+        .and(holderLike(f.holder())).and(startsAfter(f.from()));
+    return repo.findAll(spec, page);
+}
+```
+
+A spec that returns `null` is ignored, so absent filters simply drop out. Points to mention: values are bound as parameters (no SQL injection), use the JPA static metamodel (`Policy_.status`) for type safety, index the columns people filter on, and a leading-wildcard `LIKE` cannot use a normal B-tree index (use a trigram index or a search engine for that). Querydsl is the common alternative.
+
+
 ## Experienced
 
 ### Q: Two users buy the last item at the same time. How do you prevent overselling? {scenario}
@@ -292,3 +321,17 @@ DataSource dataSource(DataSource primary, DataSource replica) {
 ```
 
 Trade-offs to discuss: **replication lag** means a user may not see their own write, so read from the primary right after a write (read-your-writes) or for sensitive flows; keep connection pools separate per target; fail over gracefully if a replica is down; and monitor lag. Managed options (Aurora reader endpoints, proxy layers) can remove this code.
+
+### Q: After a refactor, changes made inside a @Transactional(readOnly = true) method are silently not saved. Why? {scenario}
+`readOnly = true` is more than a hint. With Spring and Hibernate it:
+- sets the Hibernate session's flush mode to manual, so dirty checking never writes changes at commit;
+- marks the JDBC connection read-only, which some drivers and databases enforce, and which a routing data source may use to send the call to a read replica.
+
+So a method that loads an entity, changes a field and expects dirty checking to save it does nothing, with no error. It often appears when someone adds `@Transactional(readOnly = true)` at class level and a write method inherits it, or when a read-only method calls a write method in the same transaction (propagation `REQUIRED` joins the read-only transaction).
+
+Fixes:
+- Put `@Transactional(readOnly = true)` on the class and an explicit `@Transactional` on every method that writes.
+- Do not call writes from inside read-only transactions; if you must, use `REQUIRES_NEW` for the write and understand that it commits separately.
+- Add an integration test that reloads the entity in a new transaction and checks that the change was stored.
+
+Keep using read-only transactions for queries: they skip dirty-checking snapshots, save memory and allow replica routing.

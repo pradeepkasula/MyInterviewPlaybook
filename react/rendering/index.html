@@ -17,7 +17,7 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#experienced">Experienced <span class="cnt">2</span></a>
+<a href="#experienced">Experienced <span class="cnt">4</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">React topics</p>
   <nav class="topics">
@@ -27,7 +27,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">React interview playbook</p><h1 class="doc-title">Rendering and Performance</h1><p class="subtitle">How rendering works, memoization, large lists, concurrent features and profiling slow screens.</p><p class="intro">2 questions: Experienced 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">React interview playbook</p><h1 class="doc-title">Rendering and Performance</h1><p class="subtitle">How rendering works, memoization, large lists, concurrent features and profiling slow screens.</p><p class="intro">4 questions: Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="experienced">Experienced</h2>
 <p class="q" id="RR1"><strong><span class="qid">RR1</span> When do useMemo, useCallback and React.memo actually help, and when are they a waste? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -44,6 +44,29 @@
 <p>Fixes, in the order to try:</p>
 <ol><li><strong>Measure</strong> with the React Profiler to confirm that rendering the rows is the cost.</li><li><strong>Virtualize the list</strong> with TanStack Virtual or react-window, so only the 20 to 40 visible rows are rendered. This alone usually solves it.</li><li><strong>Keep typing responsive</strong> by marking the expensive update as non-urgent: <code>const deferredQuery = useDeferredValue(query)</code> and filter on <code>deferredQuery</code>, or wrap the filter update in <code>startTransition</code>. The input updates immediately while the list catches up.</li><li><strong>Memoize</strong> the filtered result with <code>useMemo</code> keyed on the query and data, and memoize the row component with <code>React.memo</code> with stable props and a stable <code>key</code> (an ID, not the index).</li><li><strong>Move work to the server</strong> for very large data: debounce input by about 300 ms and query the API with pagination instead of filtering everything in the browser.</li></ol>
 <p>Then confirm with the Profiler and an interaction measurement (Interaction to Next Paint) that typing now stays under about 100 ms.</p>
+</blockquote>
+<p class="q" id="RR3"><strong><span class="qid">RR3</span> What are React Server Components, and how do they differ from server-side rendering? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><strong>Server-side rendering (SSR)</strong> runs your components on the server to produce HTML for the first load, then sends all the component JavaScript to the browser and <em>hydrates</em> it so the page becomes interactive. Every component still ships to and runs in the browser.</p>
+<p><strong>React Server Components (RSC)</strong> are components that run <strong>only on the server</strong> (or at build time) and never ship their code to the browser. They can read databases or files directly and send the browser a description of the rendered result. Interactive parts are marked <code>'use client'</code> and are hydrated as usual.</p>
+<pre><code class="language-jsx">// Server Component (default in frameworks such as Next.js App Router)
+export default async function PolicyPage({ params }) {
+  const policy = await db.policy.find(params.id);       // runs on the server only
+  return &lt;PolicyView policy={policy}&gt;&lt;RenewButton id={policy.id} /&gt;&lt;/PolicyView&gt;;
+}
+
+// RenewButton.jsx
+'use client';
+export function RenewButton({ id }) { const [busy, setBusy] = useState(false); /* ... */ }</code></pre>
+<p>Differences to state clearly: RSC reduces the JavaScript sent to the browser and removes client-server data fetching waterfalls; SSR improves first paint but still hydrates everything. They are often used together. Server Components cannot use state, effects or browser APIs, and props passed to client components must be serializable. RSC needs framework support (bundler and server integration), so it is a framework decision, not a component-level trick.</p>
+</blockquote>
+<p class="q" id="RR4"><strong><span class="qid">RR4</span> After a deploy, some users see a blank white screen on certain pages. How do you find the cause and stop it from happening again? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>A blank screen in a React app usually means an error was thrown during rendering, and with no error boundary React unmounts the whole tree.</p>
+<p>Find the cause:</p>
+<ul><li>Check browser error monitoring (Sentry or similar) for new errors since the deploy, with source maps uploaded so stack traces show real file and line names.</li><li>Common causes: data the code assumes is present is <code>undefined</code> for some users (<code>policy.owner.name</code> when <code>owner</code> is null), an API that changed shape, a browser that lacks a newer JavaScript feature, or <strong>chunk load errors</strong>: users with an old <code>index.html</code> request JavaScript chunks that the deploy deleted.</li></ul>
+<p>Fix and prevent:</p>
+<ul><li>Add <strong>error boundaries</strong> around routes and major widgets so a failure shows a fallback and a retry instead of a white page, and report the error.</li><li>Handle missing data explicitly (optional chaining, validation of API responses with a schema such as Zod).</li><li>For chunk errors: keep previous build assets available for a while after deploying, serve <code>index.html</code> with <code>no-cache</code>, and on a chunk load failure reload the page once.</li><li>Catch it before users do: end-to-end smoke tests on key pages after each deploy, canary releases, and an alert on the new error rate.</li></ul>
 </blockquote>
 <footer class="foot">Answers target React 18 and 19. Verify details against react.dev before an interview.</footer>
 </main>

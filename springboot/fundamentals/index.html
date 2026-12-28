@@ -19,7 +19,7 @@
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">4</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">4</span></a>
-<a href="#experienced">Experienced <span class="cnt">3</span></a>
+<a href="#experienced">Experienced <span class="cnt">4</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Spring Boot topics</p>
   <nav class="topics">
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Boot Fundamentals and Auto-configuration</h1><p class="subtitle">What Spring Boot adds, starters, how auto-configuration and startup work, embedded servers, custom starters and Boot 3 migration.</p><p class="intro">11 questions: Beginner 4 &middot; Intermediate 4 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring Boot interview playbook</p><h1 class="doc-title">Boot Fundamentals and Auto-configuration</h1><p class="subtitle">What Spring Boot adds, starters, how auto-configuration and startup work, embedded servers, custom starters and Boot 3 migration.</p><p class="intro">12 questions: Beginner 4 &middot; Intermediate 4 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="F1"><strong><span class="qid">F1</span> What is Spring Boot and how is it different from the Spring Framework? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -180,6 +180,14 @@ public class AuditAutoConfiguration {
   M --&gt; L4["Native image: GraalVM + AOT,&lt;br/&gt;millisecond starts, lower RSS"]</pre>
 <ul><li>Remove unused dependencies and auto-configurations; reduce component-scan breadth.</li><li><code>spring.main.lazy-initialization=true</code> creates beans on first use (faster start, but first requests are slower and configuration errors appear later).</li><li><strong>Class Data Sharing / AppCDS</strong> and <strong>CRaC</strong> (checkpoint/restore) cut JVM start time without code changes.</li><li><strong>GraalVM native image</strong> (<code>./mvnw -Pnative native:compile</code>) gives start in tens of milliseconds and smaller memory, at the cost of longer builds, reflection hints and some library limits.</li><li>Container sizing: set <code>-XX:MaxRAMPercentage</code>, and do not let the JVM guess from the host's memory.</li></ul>
 <p>State the trade-off: for long-lived services JIT peak throughput is often better than native; native shines for serverless and scale-to-zero.</p>
+</blockquote>
+<p class="q" id="F12"><strong><span class="qid">F12</span> After upgrading to Spring Boot 3, some API calls that worked before now return 404. What is a likely cause and fix? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>A common cause is the removal of <strong>trailing slash matching</strong>. In Spring Framework 6, <code>/api/policies/</code> no longer matches a mapping for <code>/api/policies</code>. Clients, gateways or bookmarks that add a trailing slash suddenly get 404.</p>
+<p>How to confirm: the access log shows the failing paths end with <code>/</code>, and the same call without the slash works. Turning on <code>logging.level.org.springframework.web=DEBUG</code> shows no handler matched.</p>
+<p>Fixes:</p>
+<ul><li><strong>Best:</strong> fix the clients or the gateway to call the canonical path, and document it.</li><li><strong>During migration:</strong> add a filter that redirects or rewrites trailing-slash URLs to the canonical form. Spring Framework 6.2 provides <code>UrlHandlerFilter</code> for this (<code>UrlHandlerFilter.trailingSlashHandler("/api/**").wrapRequest().build()</code>).</li><li>Avoid re-enabling the old matching globally; it was deprecated because ambiguous URL matching caused security issues.</li></ul>
+<p>Other upgrade causes of 404 worth checking: <code>javax</code> to <code>jakarta</code> filters or servlets that no longer register, suffix pattern matching (<code>/policies.json</code>) that was removed earlier, and changes to Spring Security's request matchers that now block or map paths differently.</p>
 </blockquote>
 <footer class="foot">Answers target Spring Framework 6 and Spring Boot 3 (Java 17+). Verify version-specific details against the official reference documentation before an interview.</footer>
 </main>

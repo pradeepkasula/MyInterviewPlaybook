@@ -17,9 +17,9 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#beginner">Beginner <span class="cnt">1</span></a>
-<a href="#intermediate">Intermediate <span class="cnt">1</span></a>
-<a href="#experienced">Experienced <span class="cnt">3</span></a>
+<a href="#beginner">Beginner <span class="cnt">2</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">2</span></a>
+<a href="#experienced">Experienced <span class="cnt">6</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">System Design topics</p>
   <nav class="topics">
@@ -28,7 +28,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">System Design interview playbook</p><h1 class="doc-title">Design and Incident Practice</h1><p class="subtitle">New design prompts and production incident scenarios, added daily, with model answers. Builds on the System Design guide.</p><p class="intro">5 questions: Beginner 1 &middot; Intermediate 1 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">System Design interview playbook</p><h1 class="doc-title">Design and Incident Practice</h1><p class="subtitle">New design prompts and production incident scenarios, added daily, with model answers. Builds on the System Design guide.</p><p class="intro">10 questions: Beginner 2 &middot; Intermediate 2 &middot; Experienced 6. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="DP1"><strong><span class="qid">DP1</span> What is the difference between latency and throughput, and can improving one make the other worse? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -37,8 +37,16 @@
 <ul><li><strong>Batching</strong> (database writes, Kafka producer <code>linger.ms</code>, bulk API calls) raises throughput but adds waiting time to each item.</li><li><strong>Running hotter:</strong> pushing utilization toward 100% maximizes throughput but queueing makes latency grow sharply.</li><li><strong>Parallel fan-out</strong> lowers one request's latency but uses more resources per request, lowering total throughput.</li><li><strong>Caching</strong> often improves both.</li></ul>
 <p>In an interview, ask which one the business cares about for the feature. A checkout API needs low p99 latency; a nightly statement generator needs throughput and a deadline. Then state the target and the trade-off you are making.</p>
 </blockquote>
+<p class="q" id="DP2"><strong><span class="qid">DP2</span> What is a stateless service, and why does it make scaling easier? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A stateless service keeps no client-specific data in its own memory or disk between requests. Each request carries what is needed (a token, IDs), and shared state lives in a database, cache or object store.</p>
+<p>Why it helps:</p>
+<ul><li><strong>Any instance can serve any request,</strong> so a load balancer can spread traffic freely without sticky sessions.</li><li><strong>Scaling out is just adding instances,</strong> and scaling in or replacing a crashed instance loses nothing.</li><li><strong>Deployments are simpler:</strong> rolling updates and autoscaling do not need to drain or copy state.</li></ul>
+<p>Where the state goes: user sessions in Redis or a signed token, uploaded files in object storage (S3), work in progress in a database or queue, and caches that are fine to lose (each instance can warm its own local cache).</p>
+<p>Stateful parts (databases, Kafka, caches) still exist; the point is to keep them few, managed and designed for replication, while the many application instances stay disposable.</p>
+</blockquote>
 <h2 id="intermediate">Intermediate</h2>
-<p class="q" id="DP2"><strong><span class="qid">DP2</span> Design a URL shortener: how do you generate short codes and serve redirects fast? <span class="tag t-design">Design</span></strong></p>
+<p class="q" id="DP3"><strong><span class="qid">DP3</span> Design a URL shortener: how do you generate short codes and serve redirects fast? <span class="tag t-design">Design</span></strong></p>
 <blockquote>
 <p>Requirements to confirm: about 100 million new links a month, a read-to-write ratio near 100 to 1, redirects under 50 ms, optional custom aliases and expiry.</p>
 <p><strong>Short code generation</strong> (7 characters of base62 gives about 3.5 trillion codes):</p>
@@ -48,8 +56,17 @@
 <p><strong>Analytics:</strong> publish a click event to Kafka or Kinesis asynchronously, so counting never slows the redirect.</p>
 <p><strong>Abuse:</strong> rate-limit creation, scan target URLs for malware and phishing, and support takedowns.</p>
 </blockquote>
+<p class="q" id="DP4"><strong><span class="qid">DP4</span> Design a live leaderboard for a sales contest with 5 million participants and frequent score updates. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Requirements to confirm: update rate (say 20,000 score changes per second at peak), reads of the top 100 and of "my rank", how fresh ranks must be, and whether there are several boards (daily, regional).</p>
+<p><strong>Core data structure:</strong> a Redis sorted set per board. <code>ZINCRBY board:2026-12 &lt;points&gt; &lt;userId&gt;</code> updates a score in O(log n); <code>ZREVRANGE board 0 99 WITHSCORES</code> gives the top 100; <code>ZREVRANK board &lt;userId&gt;</code> gives a user's rank. Five million members fit comfortably in memory.</p>
+<p><strong>Write path:</strong> sales events go to Kafka; a consumer validates them, applies them to the sorted set, and writes the authoritative totals to a database. The database is the source of truth; Redis can be rebuilt from it.</p>
+<p><strong>Read path:</strong> cache the top 100 for one or two seconds, since everyone reads the same thing, and serve "my rank" straight from Redis.</p>
+<p><strong>Scaling further:</strong> shard by board or region; for one enormous board, keep exact ranks for the top segment and approximate the rest with score buckets (a histogram), because nobody needs to know they are exactly 3,481,207th.</p>
+<p><strong>Correctness points:</strong> process events idempotently (event IDs) so retries do not add points twice, define tie-breaking (earlier achiever first by encoding time in the score), and push updates to clients with WebSockets or server-sent events only for the top of the board.</p>
+</blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="DP3"><strong><span class="qid">DP3</span> Design a notification service that sends email, SMS and push to 10 million users, respecting preferences and retrying failures. <span class="tag t-design">Design</span></strong></p>
+<p class="q" id="DP5"><strong><span class="qid">DP5</span> Design a notification service that sends email, SMS and push to 10 million users, respecting preferences and retrying failures. <span class="tag t-design">Design</span></strong></p>
 <blockquote>
 <p><strong>Requirements:</strong> many producers (claims, billing, marketing), channel preferences and quiet hours per user, templates and languages, no duplicates, priority for transactional messages over marketing, delivery tracking, and opt-out compliance.</p>
 <p><strong>Flow:</strong></p>
@@ -57,7 +74,7 @@
 <p><strong>Scale:</strong> a campaign to 10 million users is a batch job that pages through the audience and enqueues at a controlled rate; workers scale on queue depth. Store notification records in a partitioned store with a TTL.</p>
 <p><strong>Trade-offs to say out loud:</strong> at-least-once delivery plus idempotency keys instead of exactly-once; per-user ordering only where it matters; and preference and consent checks happen at send time, not only when the event is created.</p>
 </blockquote>
-<p class="q" id="DP4"><strong><span class="qid">DP4</span> A nightly batch that used to finish in 2 hours now runs past 9 AM and slows the online system. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="DP6"><strong><span class="qid">DP6</span> A nightly batch that used to finish in 2 hours now runs past 9 AM and slows the online system. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p><strong>Stabilize first:</strong> pause or throttle the batch during business hours (a time window and a rate limit), and make it restartable from checkpoints so stopping it does not mean starting over.</p>
 <p><strong>Find where the time goes:</strong> compare per-step timings with past runs. Typical causes:</p>
@@ -66,11 +83,32 @@
 <ul><li>Process in chunks (Spring Batch with a chunk size of 500 to 1,000 and commit per chunk), use set-based SQL or JDBC batch writes instead of row-by-row updates, and add the missing indexes.</li><li>Partition the work by key range and run partitions in parallel, sized to what the database can take.</li><li>Run the batch against a read replica for reads, and write results in bulk.</li><li>Process incrementally: only records changed since the last run (a watermark or change data capture), instead of everything every night.</li><li>Move heavy reporting to a separate analytics store.</li></ul>
 <p>Add a runtime alert (expected finish time) and per-step metrics so the next slowdown is caught weeks earlier.</p>
 </blockquote>
-<p class="q" id="DP5"><strong><span class="qid">DP5</span> After moving HTTP sessions to Redis, users are randomly logged out at peak hours. How do you investigate and fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="DP7"><strong><span class="qid">DP7</span> After moving HTTP sessions to Redis, users are randomly logged out at peak hours. How do you investigate and fix it? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p>Random logouts mean the app sometimes cannot find a valid session. Check these, in this order:</p>
 <ol><li><strong>Redis memory and eviction:</strong> <code>INFO memory</code> and <code>INFO stats</code> show <code>used_memory</code> near <code>maxmemory</code> and growing <code>evicted_keys</code>. With an eviction policy like <code>allkeys-lru</code>, Redis deletes sessions under pressure. Fix: size Redis for peak sessions, store less in each session (IDs, not whole objects), and use <code>volatile-lru</code> or <code>noeviction</code> for a session-only instance.</li><li><strong>Timeouts and errors talking to Redis:</strong> at peak, a small client connection pool or slow commands (<code>KEYS</code>, big values) cause timeouts, and the app treats a failed lookup as "no session". Check client metrics and the Redis slow log, raise the pool size, and treat a Redis error as a 503 rather than a logout.</li><li><strong>TTL behaviour:</strong> confirm that each request refreshes the session expiry (sliding expiration), and that the TTL matches the configured timeout.</li><li><strong>Serialization changes:</strong> after a deploy, classes stored in the session may fail to deserialize, which looks like a missing session. Use JSON serialization and stable DTOs.</li><li><strong>Cookies and routing:</strong> a mismatched cookie domain or path, or two apps writing a cookie with the same name, can overwrite each other.</li><li><strong>Failover:</strong> a replica promotion with asynchronous replication can lose recent sessions; use Redis Cluster or Sentinel with monitoring, and accept or design for that small loss.</li></ol>
 <p>Long term, consider stateless authentication (short-lived tokens with refresh) so a cache problem cannot log everyone out.</p>
+</blockquote>
+<p class="q" id="DP8"><strong><span class="qid">DP8</span> Design a multi-tenant SaaS platform. How do you isolate tenants' data, performance and configuration? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Start with the isolation model, since it drives everything else:</p>
+<div class="table-wrap"><table><thead><tr><th>Model</th><th>Data isolation</th><th>Cost per tenant</th><th>Operations</th></tr></thead><tbody><tr><td>Shared database, shared schema with a <code>tenant_id</code> column</td><td>logical, enforced in code or row-level security</td><td>lowest</td><td>one schema to migrate</td></tr><tr><td>Shared database, schema per tenant</td><td>stronger</td><td>medium</td><td>many schemas to migrate</td></tr><tr><td>Database (or account) per tenant</td><td>strongest, easy per-tenant backup and residency</td><td>highest</td><td>fleet automation required</td></tr></tbody></table></div>
+<p>Many platforms mix them: shared tables for small tenants, dedicated databases for large or regulated ones (for example an insurer that requires its own data in its own region).</p>
+<p>Key design points:</p>
+<ul><li><strong>Tenant context everywhere:</strong> resolve the tenant from the token at the edge, carry it through every call and event, and enforce it in the data layer (PostgreSQL row-level security, or a Hibernate filter) so one missing <code>where tenant_id</code> cannot leak data.</li><li><strong>Noisy neighbours:</strong> per-tenant rate limits and quotas, separate queues or worker pools for heavy tenants, and the option to move a large tenant to its own cell.</li><li><strong>Configuration and customization:</strong> tenant settings and feature flags in a configuration service, versioned and audited, rather than code branches per customer.</li><li><strong>Cells:</strong> group tenants into independent stacks (cells) so a bad deploy or overload affects one cell, not everyone.</li><li><strong>Lifecycle:</strong> automated onboarding, per-tenant backup and restore, data export and deletion for contract end, and per-tenant metrics for billing and support.</li></ul>
+</blockquote>
+<p class="q" id="DP9"><strong><span class="qid">DP9</span> Search results still show records deleted an hour ago. How do you find and fix the sync problem between the database and Elasticsearch? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>The search index is a copy, and something in the copy path is failing or lagging for deletes.</p>
+<p>Investigate:</p>
+<ol><li><strong>Pick one stale record</strong> and trace it: is it deleted in the database, was a delete event produced, did the indexer receive it, and what did Elasticsearch return?</li><li><strong>Check how sync works.</strong> Dual writes from the application ("save to DB, then call Elasticsearch") silently lose updates when the second call fails. A batch job that selects rows <code>updated_at &gt; last_run</code> never sees hard-deleted rows at all.</li><li><strong>Look at the pipeline:</strong> indexer error logs, a dead letter queue, consumer lag, and Elasticsearch rejections (bulk errors, mapping conflicts, version conflicts).</li></ol>
+<p>Fix:</p>
+<ul><li>Use <strong>change data capture</strong> (Debezium reading the PostgreSQL WAL into Kafka) or the <strong>outbox pattern</strong>, so every insert, update and delete becomes an event in the same transaction as the change.</li><li>Make the indexer idempotent and ordered per document: use the row's version as Elasticsearch's external version so an old update cannot overwrite a newer one.</li><li>Use soft deletes or tombstone events so deletes are never invisible to the pipeline.</li><li>Run a <strong>reconciliation job</strong> that compares IDs and versions between the database and the index and repairs differences, and alert on index lag and failed documents.</li></ul>
+</blockquote>
+<p class="q" id="DP10"><strong><span class="qid">DP10</span> A partner API allows 100 requests per second but your peak is 300. How do you keep working without losing requests? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>You cannot exceed the partner's limit, so you control the rate on your side and absorb the excess.</p>
+<ul><li><strong>Queue the work:</strong> put calls onto a queue (SQS, Kafka) and have workers consume at a fixed rate below the limit, for example 90 per second, using a shared token bucket (Redis-based, or one consumer with a rate limiter) so the total across all instances stays under it.</li><li><strong>Make the caller asynchronous:</strong> return <code>202 Accepted</code> with a request ID and notify the user or let them poll, instead of holding an HTTP request open.</li><li><strong>Prioritize:</strong> separate queues for urgent calls (a customer waiting) and bulk work (nightly syncs), so bulk traffic uses only spare capacity.</li><li><strong>Reduce calls:</strong> cache responses that can be cached, deduplicate identical requests, and use the partner's batch endpoint if it has one.</li><li><strong>Handle 429 properly:</strong> respect <code>Retry-After</code>, back off with jitter, and retry from the queue, not in a tight loop.</li><li><strong>Watch the backlog:</strong> if peak demand is 3 times the limit for long periods, the queue grows without end; measure the drain time, alert on queue age, and negotiate a higher limit or a bulk interface with the partner.</li></ul>
 </blockquote>
 <footer class="foot">Numbers are rough estimates for interviews. State your assumptions out loud.</footer>
 </main>

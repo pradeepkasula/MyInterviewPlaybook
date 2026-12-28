@@ -170,6 +170,34 @@ Why teams set `spring.jpa.open-in-view=false`:
 
 With it off, load what the response needs inside the `@Transactional` service method (fetch joins, `@EntityGraph`, or DTO projections) and return DTOs rather than entities. Expect a few `LazyInitializationException`s on the first run; each one points to a query you should write explicitly.
 
+### Q: How do interface and DTO projections in Spring Data JPA work, and why do they help performance? {coding}
+A projection returns only the columns a screen needs instead of whole entities.
+
+```java
+// interface-based (closed) projection: Spring selects only these columns
+interface PolicySummary {
+    String getPolicyNumber();
+    String getHolderName();
+    BigDecimal getPremium();
+}
+
+// DTO (class or record) projection
+record PolicyRow(String policyNumber, String holderName, BigDecimal premium) {}
+
+interface PolicyRepository extends JpaRepository<Policy, Long> {
+    List<PolicySummary> findByStatus(PolicyStatus status);
+
+    @Query("select new com.acme.policy.PolicyRow(p.policyNumber, p.holderName, p.premium) "
+         + "from Policy p where p.status = :status")
+    List<PolicyRow> rows(PolicyStatus status);
+}
+```
+
+Why it helps: less data read and sent, no entities in the persistence context (no dirty-checking snapshots, much less memory), and no lazy associations to trigger extra queries during serialization. Use projections for read screens and reports, and entities when you will change and save the data.
+
+Pitfalls: an *open* projection with `@Value("#{target...}")` SpEL loads the whole entity, defeating the purpose; and nested projections over collections can bring back the N+1 problem, so check the generated SQL.
+
+
 ## Experienced
 
 ### Q: Your @Scheduled job runs on every instance and sends duplicate emails. How do you fix it? {scenario}

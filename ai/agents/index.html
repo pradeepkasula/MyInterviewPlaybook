@@ -17,7 +17,7 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#experienced">Experienced <span class="cnt">2</span></a>
+<a href="#experienced">Experienced <span class="cnt">4</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">AI topics</p>
   <nav class="topics">
@@ -28,7 +28,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">AI interview playbook</p><h1 class="doc-title">AI Agents and Agentic Systems</h1><p class="subtitle">Tool use, agent loops, planning, memory, multi-agent patterns, MCP, guardrails and operating agents in production.</p><p class="intro">2 questions: Experienced 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">AI interview playbook</p><h1 class="doc-title">AI Agents and Agentic Systems</h1><p class="subtitle">Tool use, agent loops, planning, memory, multi-agent patterns, MCP, guardrails and operating agents in production.</p><p class="intro">4 questions: Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="experienced">Experienced</h2>
 <p class="q" id="AG1"><strong><span class="qid">AG1</span> What is the difference between an LLM workflow and an agent, and when should you not build an agent? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -47,6 +47,22 @@
 <p>Guardrails in the harness (code, not prompt):</p>
 <ul><li>maximum iterations, tokens, cost and wall-clock time per task;</li><li>detect repeats: the same tool with the same arguments N times stops the run or injects a message telling the model to change approach;</li><li>timeouts and retries with backoff inside tools, so the model is not the retry mechanism;</li><li>approval gates for side-effecting tools.</li></ul>
 <p>Then add the failing case to the evaluation set so the fix stays fixed, and alert on runs that hit the limits.</p>
+</blockquote>
+<p class="q" id="AG3"><strong><span class="qid">AG3</span> What is the Model Context Protocol (MCP), and how would you expose an internal system to agents with it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>MCP is an open protocol that standardizes how AI applications connect to tools and data. An <strong>MCP server</strong> exposes capabilities; an <strong>MCP client</strong> inside a host application (an assistant, an IDE, an agent runtime) discovers and calls them. It replaces one-off integrations per model and per app with one server that any compatible client can use.</p>
+<p>An MCP server can expose:</p>
+<ul><li><strong>Tools:</strong> actions with a name, description and JSON Schema input, such as <code>search_policies</code> or <code>create_claim_note</code>.</li><li><strong>Resources:</strong> read-only data addressed by URI, such as a policy document.</li><li><strong>Prompts:</strong> reusable prompt templates.</li></ul>
+<p>Transports are standard input and output for local servers and streamable HTTP for remote ones, with OAuth for authorization on remote servers.</p>
+<p>Exposing an internal policy system, the points that matter:</p>
+<ul><li><strong>Design tools for the model, not as raw API wrappers:</strong> a few task-level tools with clear descriptions and helpful error messages, paging and small, relevant results.</li><li><strong>Security:</strong> authenticate the user, not just the agent, so the agent acts with the caller's permissions; scope tokens narrowly; keep side-effecting tools separate and require confirmation for them; log every call for audit.</li><li><strong>Treat tool outputs as untrusted input</strong> to the model, since documents can contain prompt injection.</li><li><strong>Build it</strong> with the official SDKs (Java and Kotlin SDKs exist, and Spring AI has MCP server support), and test with real agent tasks.</li></ul>
+</blockquote>
+<p class="q" id="AG4"><strong><span class="qid">AG4</span> A hidden instruction in an uploaded document made your agent send data to an outside address. How do you defend against prompt injection? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Prompt injection happens when untrusted content (a document, an email, a web page, a tool result) contains text the model follows as an instruction. You cannot reliably filter it with prompts alone, so limit what a hijacked agent can do.</p>
+<p>Immediate response: disable the affected tool, find what was sent and to whom from the tool-call logs, and treat it as a data incident.</p>
+<p>Defences in layers:</p>
+<ul><li><strong>Least privilege for tools:</strong> the agent that reads customer documents should not have a general "send email" or "HTTP request" tool. Split capabilities across agents or steps.</li><li><strong>Restrict destinations:</strong> allow outbound messages only to addresses or domains that come from trusted data (the customer record), never from document text.</li><li><strong>Human approval</strong> for any action with external side effects: sending, paying, deleting, sharing.</li><li><strong>Separate data from instructions:</strong> put untrusted content in clearly marked blocks, tell the model it is data, and use a separate model call to summarize or extract from untrusted content without access to tools.</li><li><strong>Watch for the exfiltration channel:</strong> rendered links or images with data in the URL can leak data without any tool, so sanitize outputs.</li><li><strong>Monitoring and tests:</strong> log every tool call with its arguments, alert on unusual destinations, and keep a red-team test set of injection attempts that runs on every change.</li></ul>
 </blockquote>
 <footer class="foot">The field moves fast. Verify model and framework details against current documentation before an interview.</footer>
 </main>

@@ -18,7 +18,7 @@
   <nav>
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">1</span></a>
-<a href="#experienced">Experienced <span class="cnt">1</span></a>
+<a href="#experienced">Experienced <span class="cnt">3</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Java EE / Jakarta EE topics</p>
   <nav class="topics">
@@ -29,7 +29,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Java EE / Jakarta EE interview playbook</p><h1 class="doc-title">Platform and Migration</h1><p class="subtitle">J2EE to Java EE to Jakarta EE, application servers versus embedded runtimes, and moving legacy enterprise apps forward.</p><p class="intro">2 questions: Beginner 1 &middot; Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Java EE / Jakarta EE interview playbook</p><h1 class="doc-title">Platform and Migration</h1><p class="subtitle">J2EE to Java EE to Jakarta EE, application servers versus embedded runtimes, and moving legacy enterprise apps forward.</p><p class="intro">4 questions: Beginner 1 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="EP1"><strong><span class="qid">EP1</span> What is the difference between J2EE, Java EE and Jakarta EE, and why did the javax to jakarta rename matter? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -44,6 +44,22 @@
 <p>Treat it as a staged modernization with the app working at every step.</p>
 <ol><li><strong>Inventory what the server provides:</strong> JNDI data sources, JMS queues, JTA/XA transactions, EJB remoting, server-specific APIs (WebLogic startup classes, work managers), clustering and HTTP session replication, security realms, and scheduled timers.</li><li><strong>Pick the target runtime:</strong> a lighter Jakarta EE runtime in a container (Open Liberty or WildFly) needs fewer code changes; Spring Boot needs more rewriting but fits the rest of a Spring estate. Many teams lift to a container-friendly EE runtime first and refactor later.</li><li><strong>Remove what containers fight:</strong> replace session replication with stateless services or an external session store (Redis), XA with the outbox pattern or idempotent consumers, server timers with a scheduler that runs on one instance, and file-system state with object storage.</li><li><strong>Externalize configuration and secrets</strong> (environment variables, a secrets manager) and make the build produce one image for every environment.</li><li><strong>Split the EAR gradually</strong> using the strangler pattern: route one module's URLs to a new service behind the gateway while the rest still runs in the old app.</li><li><strong>Prove it:</strong> run both side by side, compare responses and performance under production-like load, and keep a rollback path until the new path is stable.</li></ol>
 <p>Call out the risks interviewers want to hear: hidden XA dependencies, EJB remote clients in other systems, and licensing or support dates driving the timeline.</p>
+</blockquote>
+<p class="q" id="EP3"><strong><span class="qid">EP3</span> An application on an app server fails with ClassCastException: "com.acme.Policy cannot be cast to com.acme.Policy". Why, and how do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>The two classes have the same name but were loaded by <strong>different class loaders</strong>, and to the JVM a class is identified by its name plus its loader. This happens with the layered class loaders of application servers.</p>
+<p>Common causes:</p>
+<ul><li>The same JAR is inside the EAR's <code>lib/</code>, inside a WAR's <code>WEB-INF/lib</code>, and possibly in the server's shared libraries, so different modules load their own copy.</li><li>Parent-last ("child-first") class loading in a WAR while an EJB module uses parent-first.</li><li>Hot redeploy: an object created by the old deployment is still cached (in a static field, a session or a cache) and the new deployment reads it.</li><li>Objects passed between applications on the same server through JNDI or a shared cache.</li></ul>
+<p>How to diagnose: log <code>obj.getClass().getClassLoader()</code> and <code>Policy.class.getClassLoader()</code> at the failing line, and check where each copy came from (<code>-verbose:class</code> shows the source JAR of every loaded class).</p>
+<p>Fixes: keep one copy of shared libraries in the EAR's <code>lib/</code> and remove duplicates from WARs; align class-loading policies; mark provided dependencies (APIs the server supplies) as <code>provided</code> in Maven; clear caches or restart instead of hot redeploy; and pass data between applications as serialized DTOs or JSON, not live objects.</p>
+</blockquote>
+<p class="q" id="EP4"><strong><span class="qid">EP4</span> After a crash, XA transactions between the database and the JMS broker stay in doubt and some rows stay locked. How do you resolve this and avoid it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>With two-phase commit, the transaction manager tells both resources to prepare, then to commit. If the coordinator crashes after prepare and before commit, each resource holds a prepared, in-doubt transaction and keeps its locks until it learns the outcome.</p>
+<p>Resolve:</p>
+<ul><li>Restart the application server with its <strong>transaction log intact</strong>; its recovery manager reads the log and commits or rolls back the in-doubt branches. Losing the log (an ephemeral container disk) is the usual reason recovery never happens.</li><li>If recovery cannot run, a DBA resolves them by hand, guided by the log: in PostgreSQL, list them with <code>select * from pg_prepared_xacts</code> and finish with <code>COMMIT PREPARED 'gid'</code> or <code>ROLLBACK PREPARED 'gid'</code>; brokers have similar admin commands.</li><li>Make sure the database user used by recovery has permission to see and finish prepared transactions.</li></ul>
+<p>Avoid it:</p>
+<ul><li>Keep transaction logs on persistent storage and test recovery as part of failover drills.</li><li>Better, drop XA: write the business change and an outbox row in one local database transaction, and have a relay publish the outbox to the broker; make consumers idempotent. You get reliable delivery without a distributed transaction coordinator.</li></ul>
 </blockquote>
 <footer class="foot">Answers target Jakarta EE 10 and compare with Spring where useful. Verify details against the Jakarta EE specifications before an interview.</footer>
 </main>

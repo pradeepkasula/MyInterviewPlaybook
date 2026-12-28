@@ -31,3 +31,28 @@ Make errors useful and observable:
 - **Model expected business failures in the schema** when clients must act on them, for example a `RenewPolicyResult` union of `Policy | PolicyNotRenewable`, rather than only as errors.
 - **Monitor the right signal:** count responses with a non-empty `errors` array, by operation name and classification, with Micrometer's GraphQL metrics (`graphql.request`, `graphql.datafetcher`) and tracing. Require clients to send an operation name so dashboards are readable.
 - **Tell clients to check `errors`,** not just the status code, and document which fields can be null when a part fails.
+
+### Q: How do you evolve a GraphQL schema without versioning, and remove fields safely? {theory}
+GraphQL APIs usually avoid `/v2` endpoints. Because clients ask only for the fields they use, you can add freely and remove carefully.
+
+- **Additive changes are safe:** new types, new fields, new optional arguments, new enum values (if clients handle unknown values).
+- **Breaking changes:** removing or renaming a field, changing a type or nullability (making a nullable output non-null is usually safe, the reverse is not), making an argument required.
+
+Process for removing or renaming a field:
+1. Add the replacement field and mark the old one: `premium: Float @deprecated(reason: "Use premiumAmount, which includes currency")`.
+2. Measure usage per field and client with field-level metrics or the operations log (persisted queries make this exact).
+3. Contact the remaining clients and agree a date.
+4. Remove the field once usage is zero, or after the published deprecation period.
+
+Supporting practices: run a schema diff in CI (for example GraphQL Inspector) that fails the build on unapproved breaking changes, require named operations so usage can be traced, and design new fields with room to grow (an object `Money { amount currency }` rather than a bare `Float`).
+
+### Q: GraphQL responses cannot be cached by the CDN because every request is a POST. How do you add caching? {scenario}
+HTTP caches key on the URL and method, and a POST to `/graphql` with the query in the body looks the same every time.
+
+Options, from the edge inward:
+- **Persisted queries over GET:** clients send a query hash and variables, for example `GET /graphql?id=abc123&variables={"id":"P-100"}`. The server looks up the stored query. Now the URL identifies the request, so a CDN can cache public data with `Cache-Control`. Automatic persisted queries (APQ) register unknown hashes on first use.
+- **Set cache headers deliberately:** compute `Cache-Control` from the fields in the response (the shortest max-age of any field, and `private` or `no-store` if any field is user-specific). Never let a CDN cache an authenticated response that varies by user.
+- **Server-side caching:** cache expensive resolver results (a rate table, product catalogue) with Spring Cache and Redis, keyed by arguments, and keep per-request DataLoader caching for duplicate keys within a query.
+- **Client-side normalized cache:** Apollo Client or Relay cache objects by `__typename` and `id`, so many screens read from memory instead of the network.
+
+Pick based on the data: shared public data benefits most from the CDN; personalized data relies on server and client caches.

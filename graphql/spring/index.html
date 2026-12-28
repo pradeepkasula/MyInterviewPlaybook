@@ -17,8 +17,8 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#intermediate">Intermediate <span class="cnt">1</span></a>
-<a href="#experienced">Experienced <span class="cnt">1</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">2</span></a>
+<a href="#experienced">Experienced <span class="cnt">2</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">GraphQL topics</p>
   <nav class="topics">
@@ -29,7 +29,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">GraphQL interview playbook</p><h1 class="doc-title">Spring for GraphQL</h1><p class="subtitle">Building GraphQL APIs in Spring Boot with annotated controllers, batching, validation and testing.</p><p class="intro">2 questions: Intermediate 1 &middot; Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">GraphQL interview playbook</p><h1 class="doc-title">Spring for GraphQL</h1><p class="subtitle">Building GraphQL APIs in Spring Boot with annotated controllers, batching, validation and testing.</p><p class="intro">4 questions: Intermediate 2 &middot; Experienced 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="intermediate">Intermediate</h2>
 <p class="q" id="GS1"><strong><span class="qid">GS1</span> How do you build a GraphQL endpoint in Spring Boot with Spring for GraphQL? <span class="tag t-coding">Coding</span></strong></p>
 <blockquote>
@@ -53,8 +53,39 @@ class PolicyController {
 <ul><li>Boot checks at startup that schema fields map to handlers (schema inspection report), which catches typos.</li><li>Use <code>@Argument</code> with records or validated input types (<code>@Valid</code>) for input objects.</li><li>Handle errors with <code>@GraphQlExceptionHandler</code> in a <code>@ControllerAdvice</code>.</li><li>Test with <code>@GraphQlTest</code> and <code>GraphQlTester</code>.</li></ul>
 <p>The <code>claims</code> mapping as written runs once per policy; for lists, switch it to <code>@BatchMapping</code> (see the next questions).</p>
 </blockquote>
+<p class="q" id="GS2"><strong><span class="qid">GS2</span> How do you secure GraphQL queries, mutations and individual fields in Spring for GraphQL? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p>GraphQL has one HTTP endpoint, so URL-based rules can only say "authenticated or not". Authorization moves to the resolvers.</p>
+<pre><code class="language-java">@Configuration
+@EnableMethodSecurity
+class SecurityConfig {
+    @Bean
+    SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        return http.authorizeHttpRequests(a -&gt; a.requestMatchers("/graphql").authenticated())
+                   .oauth2ResourceServer(o -&gt; o.jwt(Customizer.withDefaults()))
+                   .build();
+    }
+}
+
+@Controller
+class PolicyController {
+    @QueryMapping
+    @PreAuthorize("hasAuthority('SCOPE_policy:read')")
+    Policy policy(@Argument String id) { return service.find(id); }
+
+    @MutationMapping
+    @PreAuthorize("hasRole('UNDERWRITER')")
+    Policy approve(@Argument String id) { return service.approve(id); }
+
+    @SchemaMapping(typeName = "Policy", field = "commission")
+    @PreAuthorize("hasRole('AGENT_MANAGER')")
+    BigDecimal commission(Policy p) { return finance.commissionFor(p); }   // sensitive field
+}</code></pre>
+<p>Points to mention:</p>
+<ul><li>Spring for GraphQL propagates the <code>SecurityContext</code> to data fetchers, including async ones, so <code>@PreAuthorize</code> works on controller methods.</li><li>Check object-level access in the service (this user may read only their own agency's policies); a role check alone does not stop someone reading another agency's policy by ID.</li><li>An <code>AccessDeniedException</code> becomes a <code>FORBIDDEN</code> error for that field, and the rest of the response is still returned.</li><li>Apply the same rules to every path to an object: if <code>Policy</code> is reachable through <code>Customer.policies</code>, that resolver needs the check too.</li></ul>
+</blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="GS2"><strong><span class="qid">GS2</span> How does @BatchMapping (DataLoader) remove per-item fetching of nested fields? <span class="tag t-coding">Coding</span></strong></p>
+<p class="q" id="GS3"><strong><span class="qid">GS3</span> How does @BatchMapping (DataLoader) remove per-item fetching of nested fields? <span class="tag t-coding">Coding</span></strong></p>
 <blockquote>
 <p>With a plain <code>@SchemaMapping</code>, a query for 50 policies with their claims calls the claims resolver 50 times, so 1 + 50 database or service calls. GraphQL makes this easy to hit because clients choose the nesting.</p>
 <p>A DataLoader collects all keys requested in one execution level and fetches them in one call. Spring for GraphQL wraps that in <code>@BatchMapping</code>:</p>
@@ -66,6 +97,13 @@ Map&lt;Policy, List&lt;Claim&gt;&gt; claims(List&lt;Policy&gt; policies) {
 }</code></pre>
 <p>Points to mention:</p>
 <ul><li>Return a value for every key, in a <code>Map</code> keyed by the parent or a <code>List</code> in the same order as the input.</li><li>DataLoaders are per request, so they also deduplicate repeated keys within one query but do not cache across users.</li><li>For remote services, make sure the downstream API has a batch endpoint; batching in GraphQL only helps if the call underneath is batched too.</li><li>For more control (shared loaders, custom batch size), register loaders with <code>BatchLoaderRegistry</code>.</li></ul>
+</blockquote>
+<p class="q" id="GS4"><strong><span class="qid">GS4</span> A GraphQL subscription for claim status updates works locally but drops connections in production behind the load balancer. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Subscriptions use long-lived WebSocket connections (the <code>graphql-transport-ws</code> protocol in Spring for GraphQL), and production infrastructure often treats them like short HTTP requests.</p>
+<p>Check and fix:</p>
+<ul><li><strong>Upgrade support:</strong> the load balancer, ingress and any proxy must allow WebSocket upgrades on the path (<code>spring.graphql.websocket.path=/graphql-ws</code>). NGINX needs the <code>Upgrade</code> and <code>Connection</code> headers forwarded.</li><li><strong>Idle timeouts:</strong> ALB defaults to 60 seconds, and many ingresses close idle connections after 60 seconds too. Have the server or client send keep-alive pings more often than the shortest idle timeout, or raise the idle timeout on the load balancer.</li><li><strong>Many instances:</strong> an event raised on instance A must reach clients connected to instance B. Publish status changes through Redis pub/sub or Kafka and have every instance forward them to its own subscribers.</li><li><strong>Deployments and scaling</strong> close connections by design, so clients must reconnect with backoff and resubscribe, and the server should send current state on resubscribe so missed updates are not lost.</li><li><strong>Authentication:</strong> browsers cannot set headers on WebSocket upgrades, so pass the token in the <code>connection_init</code> payload and validate it with a <code>WebSocketGraphQlInterceptor</code>.</li></ul>
+<p>If clients only need server-to-client updates, server-sent events (supported by Spring for GraphQL) pass through most proxies more easily.</p>
 </blockquote>
 <footer class="foot">Answers target Spring for GraphQL 1.x on Spring Boot 3. Verify details against the official documentation before an interview.</footer>
 </main>

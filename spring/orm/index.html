@@ -18,8 +18,8 @@
   <nav>
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">3</span></a>
-<a href="#intermediate">Intermediate <span class="cnt">4</span></a>
-<a href="#experienced">Experienced <span class="cnt">4</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">5</span></a>
+<a href="#experienced">Experienced <span class="cnt">5</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Spring topics</p>
   <nav class="topics">
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring ORM and Data JPA</h1><p class="subtitle">JPA, Hibernate and Spring Data, lazy loading, N+1, transactions, locking, batching and read-replica routing.</p><p class="intro">11 questions: Beginner 3 &middot; Intermediate 4 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring ORM and Data JPA</h1><p class="subtitle">JPA, Hibernate and Spring Data, lazy loading, N+1, transactions, locking, batching and read-replica routing.</p><p class="intro">13 questions: Beginner 3 &middot; Intermediate 5 &middot; Experienced 5. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="O1"><strong><span class="qid">O1</span> What is the difference between JPA, Hibernate and Spring Data JPA? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -154,8 +154,33 @@ class OrderService {
     }
 }</code></pre>
 </blockquote>
+<p class="q" id="O8"><strong><span class="qid">O8</span> How do you build a search endpoint with optional filters using Spring Data JPA Specifications? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p>When users can filter by any combination of fields, writing one derived query per combination does not scale. A <code>Specification</code> builds the <code>WHERE</code> clause from parts with the Criteria API.</p>
+<pre><code class="language-java">interface PolicyRepository extends JpaRepository&lt;Policy, Long&gt;, JpaSpecificationExecutor&lt;Policy&gt; {}
+
+final class PolicySpecs {
+    static Specification&lt;Policy&gt; status(PolicyStatus s) {
+        return (root, q, cb) -&gt; s == null ? null : cb.equal(root.get("status"), s);
+    }
+    static Specification&lt;Policy&gt; holderLike(String name) {
+        return (root, q, cb) -&gt; name == null ? null
+            : cb.like(cb.lower(root.get("holderName")), "%" + name.toLowerCase() + "%");
+    }
+    static Specification&lt;Policy&gt; startsAfter(LocalDate d) {
+        return (root, q, cb) -&gt; d == null ? null : cb.greaterThanOrEqualTo(root.get("startDate"), d);
+    }
+}
+
+Page&lt;Policy&gt; search(PolicySearch f, Pageable page) {
+    Specification&lt;Policy&gt; spec = Specification.where(status(f.status()))
+        .and(holderLike(f.holder())).and(startsAfter(f.from()));
+    return repo.findAll(spec, page);
+}</code></pre>
+<p>A spec that returns <code>null</code> is ignored, so absent filters simply drop out. Points to mention: values are bound as parameters (no SQL injection), use the JPA static metamodel (<code>Policy_.status</code>) for type safety, index the columns people filter on, and a leading-wildcard <code>LIKE</code> cannot use a normal B-tree index (use a trigram index or a search engine for that). Querydsl is the common alternative.</p>
+</blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="O8"><strong><span class="qid">O8</span> Two users buy the last item at the same time. How do you prevent overselling? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="O9"><strong><span class="qid">O9</span> Two users buy the last item at the same time. How do you prevent overselling? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p>This is a lost-update race: both read <code>stock = 1</code>, both write <code>0</code>, and you sell two items.</p>
 <p>Options, from lightest to strongest:</p>
@@ -188,7 +213,7 @@ Optional&lt;Product&gt; findForUpdate(@Param("id") Long id);</code></pre>
   DB--&gt;&gt;B: 0 rows, OptimisticLockException</pre>
 <p>For a flash sale prefer the atomic update (or Redis <code>DECR</code>) combined with idempotent order creation.</p>
 </blockquote>
-<p class="q" id="O9"><strong><span class="qid">O9</span> You must insert 1 million rows. saveAll() is very slow. Why, and how do you speed it up? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="O10"><strong><span class="qid">O10</span> You must insert 1 million rows. saveAll() is very slow. Why, and how do you speed it up? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p>Reasons: one round trip per row; with <code>GenerationType.IDENTITY</code> Hibernate <strong>must insert each row immediately</strong> to obtain the id, which disables JDBC batching; and a huge persistence context keeps every entity in memory and slows dirty checking.</p>
 <p>Fixes:</p>
@@ -207,7 +232,7 @@ public void importAll(Iterator&lt;Row&gt; rows) {
 }</code></pre>
 <ul><li>Use a <strong>sequence</strong> generator (<code>GenerationType.SEQUENCE</code> with <code>allocationSize</code> 50) instead of <code>IDENTITY</code> so batching works.</li><li>For truly bulk loads skip the ORM: <code>JdbcTemplate.batchUpdate</code>, or database tools such as PostgreSQL <code>COPY</code> / MySQL <code>LOAD DATA</code>.</li><li>Process in chunks with separate short transactions (Spring Batch gives chunking, restart and skip logic).</li></ul>
 </blockquote>
-<p class="q" id="O10"><strong><span class="qid">O10</span> How do you size and tune HikariCP, and what happens when the pool is exhausted? <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="O11"><strong><span class="qid">O11</span> How do you size and tune HikariCP, and what happens when the pool is exhausted? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <p>The pool limits concurrent database connections. A connection is held from the start of a transaction (or first query) until it ends. When all are in use, threads wait up to <code>connectionTimeout</code> (default 30 s) and then fail with <code>SQLTransientConnectionException: ... Connection is not available</code>.</p>
 <p>Sizing: bigger is not better. A good starting point is <code>pool size ≈ (core_count * 2) + effective_spindle_count</code>, often <strong>10 to 20</strong> per instance, then measure. Remember <code>instances x pool size</code> must stay below the database <code>max_connections</code>.</p>
@@ -218,7 +243,7 @@ spring.datasource.hikari.max-lifetime=1740000     # below the DB or proxy idle t
 spring.datasource.hikari.leak-detection-threshold=20000</code></pre>
 <p>Common root causes of exhaustion: long transactions that call slow external APIs while holding a connection; N+1 queries; <code>open-in-view</code> keeping connections for the whole request; missing timeouts. Fix the cause (shorter transactions, no remote calls inside <code>@Transactional</code>) before raising the pool size. Watch <code>hikaricp.connections.active</code> and <code>hikaricp.connections.pending</code> metrics.</p>
 </blockquote>
-<p class="q" id="O11"><strong><span class="qid">O11</span> Design read/write splitting across a primary and read replicas in Spring. <span class="tag t-design">Design</span></strong></p>
+<p class="q" id="O12"><strong><span class="qid">O12</span> Design read/write splitting across a primary and read replicas in Spring. <span class="tag t-design">Design</span></strong></p>
 <blockquote>
 <p>Route writes to the primary and read-only transactions to replicas using <code>AbstractRoutingDataSource</code>, keyed by the transaction's read-only flag.</p>
 <pre class="mermaid">flowchart LR
@@ -244,6 +269,15 @@ DataSource dataSource(DataSource primary, DataSource replica) {
     return new LazyConnectionDataSourceProxy(ds);
 }</code></pre>
 <p>Trade-offs to discuss: <strong>replication lag</strong> means a user may not see their own write, so read from the primary right after a write (read-your-writes) or for sensitive flows; keep connection pools separate per target; fail over gracefully if a replica is down; and monitor lag. Managed options (Aurora reader endpoints, proxy layers) can remove this code.</p>
+</blockquote>
+<p class="q" id="O13"><strong><span class="qid">O13</span> After a refactor, changes made inside a @Transactional(readOnly = true) method are silently not saved. Why? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><code>readOnly = true</code> is more than a hint. With Spring and Hibernate it:</p>
+<ul><li>sets the Hibernate session's flush mode to manual, so dirty checking never writes changes at commit;</li><li>marks the JDBC connection read-only, which some drivers and databases enforce, and which a routing data source may use to send the call to a read replica.</li></ul>
+<p>So a method that loads an entity, changes a field and expects dirty checking to save it does nothing, with no error. It often appears when someone adds <code>@Transactional(readOnly = true)</code> at class level and a write method inherits it, or when a read-only method calls a write method in the same transaction (propagation <code>REQUIRED</code> joins the read-only transaction).</p>
+<p>Fixes:</p>
+<ul><li>Put <code>@Transactional(readOnly = true)</code> on the class and an explicit <code>@Transactional</code> on every method that writes.</li><li>Do not call writes from inside read-only transactions; if you must, use <code>REQUIRES_NEW</code> for the write and understand that it commits separately.</li><li>Add an integration test that reloads the entity in a new transaction and checks that the change was stored.</li></ul>
+<p>Keep using read-only transactions for queries: they skip dirty-checking snapshots, save memory and allow replica routing.</p>
 </blockquote>
 <footer class="foot">Answers target Spring Framework 6 and Spring Boot 3 (Java 17+). Verify version-specific details against the official reference documentation before an interview.</footer>
 </main>

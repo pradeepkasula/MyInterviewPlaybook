@@ -17,9 +17,9 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#beginner">Beginner <span class="cnt">1</span></a>
+<a href="#beginner">Beginner <span class="cnt">2</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">1</span></a>
-<a href="#experienced">Experienced <span class="cnt">1</span></a>
+<a href="#experienced">Experienced <span class="cnt">3</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Hibernate and JPA topics</p>
   <nav class="topics">
@@ -30,7 +30,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Hibernate and JPA interview playbook</p><h1 class="doc-title">Entity Mapping and Lifecycle</h1><p class="subtitle">Entity states and EntityManager operations, identifiers, associations, inheritance strategies and embeddables.</p><p class="intro">3 questions: Beginner 1 &middot; Intermediate 1 &middot; Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Hibernate and JPA interview playbook</p><h1 class="doc-title">Entity Mapping and Lifecycle</h1><p class="subtitle">Entity states and EntityManager operations, identifiers, associations, inheritance strategies and embeddables.</p><p class="intro">6 questions: Beginner 2 &middot; Intermediate 1 &middot; Experienced 3. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="HM1"><strong><span class="qid">HM1</span> What is the difference between persist(), merge() and Hibernate's save()? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -43,8 +43,20 @@ detached.setStatus(ACTIVE);
 Policy managed = em.merge(detached);   // changes apply to 'managed'</code></pre>
 <p>Spring Data's <code>repository.save()</code> calls <code>persist</code> when the entity looks new (null ID, or <code>isNew()</code> true) and <code>merge</code> otherwise. With assigned IDs, that means an extra SELECT before each insert unless you implement <code>Persistable</code>.</p>
 </blockquote>
+<p class="q" id="HM2"><strong><span class="qid">HM2</span> What does @GeneratedValue do, and which ID strategy should you use with PostgreSQL? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><code>@GeneratedValue</code> tells JPA that the database or Hibernate assigns the primary key. The strategy decides how:</p>
+<ul><li><strong><code>IDENTITY</code>:</strong> the database fills the key on insert (PostgreSQL <code>GENERATED ... AS IDENTITY</code>, MySQL <code>AUTO_INCREMENT</code>). Hibernate must run each insert immediately to learn the ID, which <strong>disables JDBC insert batching</strong>.</li><li><strong><code>SEQUENCE</code>:</strong> Hibernate gets IDs from a database sequence before inserting. With an allocation size it reserves a block of IDs per round trip, and inserts can be batched.</li><li><strong><code>TABLE</code>:</strong> emulates a sequence with a table and row locks. Slow; avoid.</li><li><strong><code>UUID</code></strong> (<code>@GeneratedValue(strategy = GenerationType.UUID)</code> in JPA 3.1): generated in the application, no round trip, but larger keys; random UUIDs scatter index inserts (time-ordered UUIDv7 avoids that).</li></ul>
+<p>For PostgreSQL, use <code>SEQUENCE</code> with an allocation size that matches the sequence's increment:</p>
+<pre><code class="language-java">@Id
+@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "policy_seq")
+@SequenceGenerator(name = "policy_seq", sequenceName = "policy_seq", allocationSize = 50)
+private Long id;</code></pre>
+<pre><code class="language-sql">create sequence policy_seq increment by 50;</code></pre>
+<p>A mismatch between <code>allocationSize</code> and <code>increment by</code> causes duplicate key errors or gaps, so keep them equal and create the sequence in your migration scripts.</p>
+</blockquote>
 <h2 id="intermediate">Intermediate</h2>
-<p class="q" id="HM2"><strong><span class="qid">HM2</span> Compare the JPA inheritance strategies SINGLE_TABLE, JOINED and TABLE_PER_CLASS. Which do you choose? <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="HM3"><strong><span class="qid">HM3</span> Compare the JPA inheritance strategies SINGLE_TABLE, JOINED and TABLE_PER_CLASS. Which do you choose? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Tables</th><th>Reads</th><th>Writes</th><th>Constraints</th></tr></thead><tbody><tr><td><code>SINGLE_TABLE</code> (default)</td><td>one table with a discriminator column</td><td>fastest, no joins</td><td>one insert</td><td>subclass columns must be nullable</td></tr><tr><td><code>JOINED</code></td><td>parent table plus one table per subclass</td><td>joins on every polymorphic query</td><td>inserts into two or more tables</td><td>normalized, NOT NULL possible</td></tr><tr><td><code>TABLE_PER_CLASS</code></td><td>one full table per concrete class</td><td>polymorphic queries need UNION</td><td>one insert</td><td>no shared FK to the parent; IDs must be unique across tables</td></tr></tbody></table></div>
 <pre><code class="language-java">@Entity
@@ -57,7 +69,7 @@ class LifePolicy extends Policy { BigDecimal sumAssured; }</code></pre>
 <p>Rule of thumb: <code>SINGLE_TABLE</code> for a few subclasses with few extra fields and many polymorphic queries; <code>JOINED</code> when subclasses have many fields, need NOT NULL constraints, or the schema is shared with other systems. Avoid <code>TABLE_PER_CLASS</code> for polymorphic queries. If you never query the parent type, a <code>@MappedSuperclass</code> (shared fields, no inheritance in queries) is often simpler than any of them.</p>
 </blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="HM3"><strong><span class="qid">HM3</span> You JOIN FETCH two collections of an entity and get a MultipleBagFetchException or duplicated rows. Why, and how do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="HM4"><strong><span class="qid">HM4</span> You JOIN FETCH two collections of an entity and get a MultipleBagFetchException or duplicated rows. Why, and how do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p>Fetching two collections in one SQL query produces a <strong>cartesian product</strong>: a claim with 10 documents and 20 notes returns 200 rows. Hibernate cannot rebuild two <code>List</code> (bag) collections from that, so it throws <code>MultipleBagFetchException</code>. Changing them to <code>Set</code> silences the error but still pulls the 200 rows, which becomes very slow for large collections.</p>
 <p>Fixes, best first:</p>
@@ -70,6 +82,47 @@ em.createQuery(
     .setParameter("claims", claims).getResultList();</code></pre>
 <ul><li><strong>Batch fetching:</strong> <code>@BatchSize(size = 50)</code> on the collections, or <code>hibernate.default_batch_fetch_size=50</code>, loads lazy collections in groups with <code>IN</code> queries instead of one query per parent.</li><li><strong>DTO projections</strong> when the screen needs only a few fields.</li></ul>
 <p>Also avoid <code>JOIN FETCH</code> combined with pagination on a collection: Hibernate applies the limit in memory and warns (HHH90003004). Page the parent IDs first, then fetch.</p>
+</blockquote>
+<p class="q" id="HM5"><strong><span class="qid">HM5</span> How do you map a many-to-many relationship that needs extra columns, such as a role and start date? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><code>@ManyToMany</code> with a plain join table cannot hold extra columns. Model the link as its own entity with two <code>@ManyToOne</code> sides.</p>
+<pre><code class="language-java">@Entity
+class PolicyParty {
+    @EmbeddedId PolicyPartyId id = new PolicyPartyId();
+
+    @ManyToOne(fetch = FetchType.LAZY) @MapsId("policyId") Policy policy;
+    @ManyToOne(fetch = FetchType.LAZY) @MapsId("partyId")  Party party;
+
+    @Enumerated(EnumType.STRING) PartyRole role;   // OWNER, INSURED, BENEFICIARY
+    LocalDate startDate;
+}
+
+@Embeddable
+record PolicyPartyId(Long policyId, Long partyId) implements Serializable {
+    PolicyPartyId() { this(null, null); }
+}
+
+@Entity
+class Policy {
+    @Id @GeneratedValue Long id;
+    @OneToMany(mappedBy = "policy", cascade = CascadeType.ALL, orphanRemoval = true)
+    List&lt;PolicyParty&gt; parties = new ArrayList&lt;&gt;();
+
+    void addParty(Party party, PartyRole role, LocalDate start) {
+        PolicyParty link = new PolicyParty();
+        link.policy = this; link.party = party; link.role = role; link.startDate = start;
+        parties.add(link);
+    }
+}</code></pre>
+<p>Points to mention: keep both sides consistent with helper methods; if the same pair can appear with different roles, use a surrogate key (<code>@Id @GeneratedValue</code>) plus a unique constraint instead of the composite key; and even a "plain" many-to-many often grows extra columns later, so many teams model the join entity from the start. Avoid <code>@ManyToMany</code> with <code>List</code> and <code>CascadeType.REMOVE</code>, which deletes and reinserts rows or removes shared entities.</p>
+</blockquote>
+<p class="q" id="HM6"><strong><span class="qid">HM6</span> Deleting a parent entity fails with a foreign key error, or deletes far more than expected. How do you get cascades and orphanRemoval right? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><strong>Foreign key violation:</strong> the database still has child rows pointing to the parent. Either the association has no cascade for remove, or the children are not loaded into the relationship Hibernate knows about (another table references the parent without a mapped collection).</p>
+<p><strong>Deleting too much:</strong> <code>CascadeType.ALL</code> or <code>REMOVE</code> on an association to a shared entity (for example <code>@ManyToOne(cascade = ALL)</code> from a claim to its policy, or on a many-to-many) deletes data that other rows still use.</p>
+<p>Rules that avoid both:</p>
+<ul><li>Cascade only from a parent to children it owns: <code>@OneToMany(mappedBy = "claim", cascade = ALL, orphanRemoval = true)</code> for claim to claim lines. Never cascade from a child to a parent, or across many-to-many.</li><li><code>orphanRemoval = true</code> deletes a child when it is removed from the collection; cascade <code>REMOVE</code> deletes children when the parent is deleted. Owned children usually want both.</li><li>For large child sets, a cascaded delete loads and deletes each child one by one. Use a bulk delete (<code>delete from ClaimLine l where l.claim.id = :id</code>) followed by deleting the parent, or <code>ON DELETE CASCADE</code> in the schema with <code>@OnDelete(action = OnDeleteAction.CASCADE)</code> so Hibernate knows.</li><li>For references from other aggregates, block deletion with a clear business error, or use soft delete (a status or <code>deleted_at</code> column) when history must be kept, which is common in insurance.</li></ul>
+<p>Test deletes against a realistic data set with real foreign keys, not an H2 schema generated without them.</p>
 </blockquote>
 <footer class="foot">Answers target Jakarta Persistence 3 and Hibernate 6. Verify version-specific details against the Hibernate user guide before an interview.</footer>
 </main>

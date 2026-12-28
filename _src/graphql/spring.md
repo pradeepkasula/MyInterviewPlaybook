@@ -39,6 +39,44 @@ class PolicyController {
 
 The `claims` mapping as written runs once per policy; for lists, switch it to `@BatchMapping` (see the next questions).
 
+### Q: How do you secure GraphQL queries, mutations and individual fields in Spring for GraphQL? {coding}
+GraphQL has one HTTP endpoint, so URL-based rules can only say "authenticated or not". Authorization moves to the resolvers.
+
+```java
+@Configuration
+@EnableMethodSecurity
+class SecurityConfig {
+    @Bean
+    SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        return http.authorizeHttpRequests(a -> a.requestMatchers("/graphql").authenticated())
+                   .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
+                   .build();
+    }
+}
+
+@Controller
+class PolicyController {
+    @QueryMapping
+    @PreAuthorize("hasAuthority('SCOPE_policy:read')")
+    Policy policy(@Argument String id) { return service.find(id); }
+
+    @MutationMapping
+    @PreAuthorize("hasRole('UNDERWRITER')")
+    Policy approve(@Argument String id) { return service.approve(id); }
+
+    @SchemaMapping(typeName = "Policy", field = "commission")
+    @PreAuthorize("hasRole('AGENT_MANAGER')")
+    BigDecimal commission(Policy p) { return finance.commissionFor(p); }   // sensitive field
+}
+```
+
+Points to mention:
+- Spring for GraphQL propagates the `SecurityContext` to data fetchers, including async ones, so `@PreAuthorize` works on controller methods.
+- Check object-level access in the service (this user may read only their own agency's policies); a role check alone does not stop someone reading another agency's policy by ID.
+- An `AccessDeniedException` becomes a `FORBIDDEN` error for that field, and the rest of the response is still returned.
+- Apply the same rules to every path to an object: if `Policy` is reachable through `Customer.policies`, that resolver needs the check too.
+
+
 ## Experienced
 
 ### Q: How does @BatchMapping (DataLoader) remove per-item fetching of nested fields? {coding}
@@ -60,3 +98,15 @@ Points to mention:
 - DataLoaders are per request, so they also deduplicate repeated keys within one query but do not cache across users.
 - For remote services, make sure the downstream API has a batch endpoint; batching in GraphQL only helps if the call underneath is batched too.
 - For more control (shared loaders, custom batch size), register loaders with `BatchLoaderRegistry`.
+
+### Q: A GraphQL subscription for claim status updates works locally but drops connections in production behind the load balancer. How do you fix it? {scenario}
+Subscriptions use long-lived WebSocket connections (the `graphql-transport-ws` protocol in Spring for GraphQL), and production infrastructure often treats them like short HTTP requests.
+
+Check and fix:
+- **Upgrade support:** the load balancer, ingress and any proxy must allow WebSocket upgrades on the path (`spring.graphql.websocket.path=/graphql-ws`). NGINX needs the `Upgrade` and `Connection` headers forwarded.
+- **Idle timeouts:** ALB defaults to 60 seconds, and many ingresses close idle connections after 60 seconds too. Have the server or client send keep-alive pings more often than the shortest idle timeout, or raise the idle timeout on the load balancer.
+- **Many instances:** an event raised on instance A must reach clients connected to instance B. Publish status changes through Redis pub/sub or Kafka and have every instance forward them to its own subscribers.
+- **Deployments and scaling** close connections by design, so clients must reconnect with backoff and resubscribe, and the server should send current state on resubscribe so missed updates are not lost.
+- **Authentication:** browsers cannot set headers on WebSocket upgrades, so pass the token in the `connection_init` payload and validate it with a `WebSocketGraphQlInterceptor`.
+
+If clients only need server-to-client updates, server-sent events (supported by Spring for GraphQL) pass through most proxies more easily.

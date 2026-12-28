@@ -41,3 +41,32 @@ Guardrails in the harness (code, not prompt):
 - approval gates for side-effecting tools.
 
 Then add the failing case to the evaluation set so the fix stays fixed, and alert on runs that hit the limits.
+
+### Q: What is the Model Context Protocol (MCP), and how would you expose an internal system to agents with it? {theory}
+MCP is an open protocol that standardizes how AI applications connect to tools and data. An **MCP server** exposes capabilities; an **MCP client** inside a host application (an assistant, an IDE, an agent runtime) discovers and calls them. It replaces one-off integrations per model and per app with one server that any compatible client can use.
+
+An MCP server can expose:
+- **Tools:** actions with a name, description and JSON Schema input, such as `search_policies` or `create_claim_note`.
+- **Resources:** read-only data addressed by URI, such as a policy document.
+- **Prompts:** reusable prompt templates.
+
+Transports are standard input and output for local servers and streamable HTTP for remote ones, with OAuth for authorization on remote servers.
+
+Exposing an internal policy system, the points that matter:
+- **Design tools for the model, not as raw API wrappers:** a few task-level tools with clear descriptions and helpful error messages, paging and small, relevant results.
+- **Security:** authenticate the user, not just the agent, so the agent acts with the caller's permissions; scope tokens narrowly; keep side-effecting tools separate and require confirmation for them; log every call for audit.
+- **Treat tool outputs as untrusted input** to the model, since documents can contain prompt injection.
+- **Build it** with the official SDKs (Java and Kotlin SDKs exist, and Spring AI has MCP server support), and test with real agent tasks.
+
+### Q: A hidden instruction in an uploaded document made your agent send data to an outside address. How do you defend against prompt injection? {scenario}
+Prompt injection happens when untrusted content (a document, an email, a web page, a tool result) contains text the model follows as an instruction. You cannot reliably filter it with prompts alone, so limit what a hijacked agent can do.
+
+Immediate response: disable the affected tool, find what was sent and to whom from the tool-call logs, and treat it as a data incident.
+
+Defences in layers:
+- **Least privilege for tools:** the agent that reads customer documents should not have a general "send email" or "HTTP request" tool. Split capabilities across agents or steps.
+- **Restrict destinations:** allow outbound messages only to addresses or domains that come from trusted data (the customer record), never from document text.
+- **Human approval** for any action with external side effects: sending, paying, deleting, sharing.
+- **Separate data from instructions:** put untrusted content in clearly marked blocks, tell the model it is data, and use a separate model call to summarize or extract from untrusted content without access to tools.
+- **Watch for the exfiltration channel:** rendered links or images with data in the URL can leak data without any tool, so sanitize outputs.
+- **Monitoring and tests:** log every tool call with its arguments, alert on unusual destinations, and keep a red-team test set of injection attempts that runs on every change.

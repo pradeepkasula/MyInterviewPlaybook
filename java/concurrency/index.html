@@ -17,7 +17,7 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#experienced">Experienced <span class="cnt">1</span></a>
+<a href="#experienced">Experienced <span class="cnt">2</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Java topics</p>
   <nav class="topics">
@@ -29,7 +29,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Java interview playbook</p><h1 class="doc-title">Concurrency</h1><p class="subtitle">Java Memory Model, locks, atomics, executors, CompletableFuture, virtual threads and concurrency bugs in production.</p><p class="intro">1 questions: Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Java interview playbook</p><h1 class="doc-title">Concurrency</h1><p class="subtitle">Java Memory Model, locks, atomics, executors, CompletableFuture, virtual threads and concurrency bugs in production.</p><p class="intro">2 questions: Experienced 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="experienced">Experienced</h2>
 <p class="q" id="JT1"><strong><span class="qid">JT1</span> What does happens-before mean in the Java Memory Model, and when is volatile enough? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -41,6 +41,15 @@
 void stop() { running = false; }          // other thread sees it promptly
 void loop() { while (running) work(); }</code></pre>
 <p><strong>When it is not:</strong> read-modify-write operations. <code>count++</code> on a volatile is still a race. Use <code>AtomicLong</code> or <code>LongAdder</code> (high contention), or a lock when several fields must change together. Also mention safe publication: final fields of a properly constructed object are visible to all threads without extra synchronization.</p>
+</blockquote>
+<p class="q" id="JT2"><strong><span class="qid">JT2</span> Two threads deadlock in production roughly once a week. How do you find and fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><strong>Find it:</strong> when the symptom appears (requests hang, a thread pool stops making progress), take a thread dump with <code>jcmd &lt;pid&gt; Thread.print</code>. The JVM detects monitor and <code>ReentrantLock</code> deadlocks itself and prints a "Found one Java-level deadlock" section showing which thread holds which lock and waits for which. Automate this: a scheduled check with <code>ThreadMXBean.findDeadlockedThreads()</code> that logs dumps and raises an alert, so the evidence is captured before someone restarts the service.</p>
+<p><strong>Typical causes:</strong></p>
+<ul><li>Two code paths taking the same two locks in opposite order (transfer from A to B locks A then B, transfer from B to A locks B then A).</li><li>Calling out to unknown code (a listener, a callback, a logging appender) while holding a lock.</li><li>Database-level deadlocks that look similar from Java: two transactions update the same rows in different orders; PostgreSQL detects these and aborts one with an error.</li></ul>
+<p><strong>Fix:</strong></p>
+<ul><li>Impose a global lock order (for example always lock the account with the lower ID first).</li><li>Hold locks for as short a time as possible and never call external code inside them.</li><li>Use <code>tryLock(timeout)</code> so a thread backs off instead of waiting forever.</li><li>Prefer higher-level tools that avoid explicit locks: <code>ConcurrentHashMap.compute</code>, atomic variables, or confining state to one thread or actor.</li></ul>
+<p>Reproduce it with a stress test that runs the two paths concurrently, so the fix is proven rather than hoped for.</p>
 </blockquote>
 <footer class="foot">Answers target Java 17 and 21 LTS. Verify version-specific details against the JDK documentation before an interview.</footer>
 </main>

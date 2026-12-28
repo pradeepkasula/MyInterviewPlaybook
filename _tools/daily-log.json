@@ -366,6 +366,364 @@
      "text": "After moving HTTP sessions to Redis, users are randomly logged out at peak hours. How do you investigate and fix it?"
     }
    ]
+  },
+  {
+   "day": 2,
+   "date": "2026-12-28",
+   "count": 50,
+   "new_tracks": [],
+   "added": [
+    {
+     "track": "ai",
+     "topic": "agents",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "What is the Model Context Protocol (MCP), and how would you expose an internal system to agents with it?"
+    },
+    {
+     "track": "ai",
+     "topic": "agents",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A hidden instruction in an uploaded document made your agent send data to an outside address. How do you defend against prompt injection?"
+    },
+    {
+     "track": "ai",
+     "topic": "llm",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What do temperature and top-p control, and what settings suit extraction versus brainstorming?"
+    },
+    {
+     "track": "ai",
+     "topic": "llm",
+     "section": "Intermediate",
+     "type": "coding",
+     "text": "How do you get reliable structured output, such as JSON, from an LLM?"
+    },
+    {
+     "track": "ai",
+     "topic": "llm",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "After switching to a newer model, a claim-classification feature quietly got worse. How do you catch this before release and prevent it?"
+    },
+    {
+     "track": "aws",
+     "topic": "compute",
+     "section": "Intermediate",
+     "type": "design",
+     "text": "How does autoscaling decide when to add instances, and which metric should you scale a Java API on?"
+    },
+    {
+     "track": "aws",
+     "topic": "data",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What are the main S3 storage classes, and when do you use each?"
+    },
+    {
+     "track": "aws",
+     "topic": "messaging",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "An SQS consumer processes some messages twice, and others end up in the dead letter queue for no obvious reason. Why, and how do you fix it?"
+    },
+    {
+     "track": "aws",
+     "topic": "networking",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "After a deploy behind an Application Load Balancer, users get intermittent 502 errors. How do you diagnose and fix it?"
+    },
+    {
+     "track": "aws",
+     "topic": "security",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "How do you store and rotate secrets for a Spring Boot service on AWS? Secrets Manager or Parameter Store?"
+    },
+    {
+     "track": "graphql",
+     "topic": "basics",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What are variables, fragments and aliases in a GraphQL query?"
+    },
+    {
+     "track": "graphql",
+     "topic": "production",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "How do you evolve a GraphQL schema without versioning, and remove fields safely?"
+    },
+    {
+     "track": "graphql",
+     "topic": "production",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "GraphQL responses cannot be cached by the CDN because every request is a POST. How do you add caching?"
+    },
+    {
+     "track": "graphql",
+     "topic": "spring",
+     "section": "Intermediate",
+     "type": "coding",
+     "text": "How do you secure GraphQL queries, mutations and individual fields in Spring for GraphQL?"
+    },
+    {
+     "track": "graphql",
+     "topic": "spring",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A GraphQL subscription for claim status updates works locally but drops connections in production behind the load balancer. How do you fix it?"
+    },
+    {
+     "track": "hibernate",
+     "topic": "mapping",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What does @GeneratedValue do, and which ID strategy should you use with PostgreSQL?"
+    },
+    {
+     "track": "hibernate",
+     "topic": "mapping",
+     "section": "Experienced",
+     "type": "coding",
+     "text": "How do you map a many-to-many relationship that needs extra columns, such as a role and start date?"
+    },
+    {
+     "track": "hibernate",
+     "topic": "mapping",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "Deleting a parent entity fails with a foreign key error, or deletes far more than expected. How do you get cascades and orphanRemoval right?"
+    },
+    {
+     "track": "hibernate",
+     "topic": "performance",
+     "section": "Intermediate",
+     "type": "coding",
+     "text": "How do you see the SQL Hibernate runs, with bind values and timings, without hurting production?"
+    },
+    {
+     "track": "hibernate",
+     "topic": "performance",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A JPQL bulk update runs fine, but afterwards the application still shows the old values. Why?"
+    },
+    {
+     "track": "jakartaee",
+     "topic": "enterprise",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What is CDI, and how do @Inject, scopes and qualifiers work?"
+    },
+    {
+     "track": "jakartaee",
+     "topic": "enterprise",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "What are stateless, stateful and singleton session beans, and are EJBs still worth using?"
+    },
+    {
+     "track": "jakartaee",
+     "topic": "platform",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "An application on an app server fails with ClassCastException: \"com.acme.Policy cannot be cast to com.acme.Policy\". Why, and how do you fix it?"
+    },
+    {
+     "track": "jakartaee",
+     "topic": "platform",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "After a crash, XA transactions between the database and the JMS broker stay in doubt and some rows stay locked. How do you resolve this and avoid it?"
+    },
+    {
+     "track": "jakartaee",
+     "topic": "web",
+     "section": "Intermediate",
+     "type": "coding",
+     "text": "How do you build a REST resource with JAX-RS (Jakarta REST)?"
+    },
+    {
+     "track": "java",
+     "topic": "collections",
+     "section": "Intermediate",
+     "type": "theory",
+     "text": "ArrayList, LinkedList or ArrayDeque: which do you choose, and why?"
+    },
+    {
+     "track": "java",
+     "topic": "collections",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A ConcurrentModificationException appears in production in code that removes items while looping. Why, and how do you fix it?"
+    },
+    {
+     "track": "java",
+     "topic": "concurrency",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "Two threads deadlock in production roughly once a week. How do you find and fix it?"
+    },
+    {
+     "track": "java",
+     "topic": "core",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What is the difference between checked and unchecked exceptions, and when should you use each?"
+    },
+    {
+     "track": "java",
+     "topic": "core",
+     "section": "Experienced",
+     "type": "coding",
+     "text": "How do records, sealed types and pattern matching work together in modern Java?"
+    },
+    {
+     "track": "react",
+     "topic": "hooks",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What are controlled and uncontrolled components in React forms?"
+    },
+    {
+     "track": "react",
+     "topic": "hooks",
+     "section": "Intermediate",
+     "type": "theory",
+     "text": "When should you use Context, and why can it cause unnecessary re-renders?"
+    },
+    {
+     "track": "react",
+     "topic": "hooks",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A form loses what the user typed whenever its parent re-renders. What causes this, and how do you fix it?"
+    },
+    {
+     "track": "react",
+     "topic": "rendering",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "What are React Server Components, and how do they differ from server-side rendering?"
+    },
+    {
+     "track": "react",
+     "topic": "rendering",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "After a deploy, some users see a blank white screen on certain pages. How do you find the cause and stop it from happening again?"
+    },
+    {
+     "track": "spring",
+     "topic": "aop",
+     "section": "Beginner",
+     "type": "coding",
+     "text": "How do you write pointcut expressions with execution(), within() and @annotation()?"
+    },
+    {
+     "track": "spring",
+     "topic": "core",
+     "section": "Experienced",
+     "type": "theory",
+     "text": "What is the difference between BeanFactoryPostProcessor and BeanPostProcessor, and what are they used for?"
+    },
+    {
+     "track": "spring",
+     "topic": "orm",
+     "section": "Intermediate",
+     "type": "coding",
+     "text": "How do you build a search endpoint with optional filters using Spring Data JPA Specifications?"
+    },
+    {
+     "track": "spring",
+     "topic": "orm",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "After a refactor, changes made inside a @Transactional(readOnly = true) method are silently not saved. Why?"
+    },
+    {
+     "track": "spring",
+     "topic": "security",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "Behind a load balancer, OAuth2 login redirects users to http:// URLs or the wrong host and fails. How do you fix it?"
+    },
+    {
+     "track": "springboot",
+     "topic": "actuator",
+     "section": "Beginner",
+     "type": "coding",
+     "text": "How do you show build and Git details on /actuator/info?"
+    },
+    {
+     "track": "springboot",
+     "topic": "data",
+     "section": "Intermediate",
+     "type": "coding",
+     "text": "How do interface and DTO projections in Spring Data JPA work, and why do they help performance?"
+    },
+    {
+     "track": "springboot",
+     "topic": "fundamentals",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "After upgrading to Spring Boot 3, some API calls that worked before now return 404. What is a likely cause and fix?"
+    },
+    {
+     "track": "springboot",
+     "topic": "microservices",
+     "section": "Experienced",
+     "type": "design",
+     "text": "How do you evolve Kafka event schemas without breaking consumers that deploy at different times?"
+    },
+    {
+     "track": "springboot",
+     "topic": "microservices",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A Kafka consumer group keeps rebalancing every few minutes and processing stalls. How do you fix it?"
+    },
+    {
+     "track": "systemdesign",
+     "topic": "practice",
+     "section": "Beginner",
+     "type": "theory",
+     "text": "What is a stateless service, and why does it make scaling easier?"
+    },
+    {
+     "track": "systemdesign",
+     "topic": "practice",
+     "section": "Intermediate",
+     "type": "design",
+     "text": "Design a live leaderboard for a sales contest with 5 million participants and frequent score updates."
+    },
+    {
+     "track": "systemdesign",
+     "topic": "practice",
+     "section": "Experienced",
+     "type": "design",
+     "text": "Design a multi-tenant SaaS platform. How do you isolate tenants' data, performance and configuration?"
+    },
+    {
+     "track": "systemdesign",
+     "topic": "practice",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "Search results still show records deleted an hour ago. How do you find and fix the sync problem between the database and Elasticsearch?"
+    },
+    {
+     "track": "systemdesign",
+     "topic": "practice",
+     "section": "Experienced",
+     "type": "scenario",
+     "text": "A partner API allows 100 requests per second but your peak is 300. How do you keep working without losing requests?"
+    }
+   ]
   }
  ]
 }

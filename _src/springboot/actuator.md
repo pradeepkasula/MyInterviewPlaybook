@@ -76,6 +76,32 @@ class PaymentGatewayHealthIndicator implements HealthIndicator {
 
 Careful: a health check that fails when an **optional** downstream is down can make Kubernetes restart healthy pods, or a load balancer remove all instances at once. Keep readiness limited to what the instance truly needs to serve traffic.
 
+### Q: How do you show build and Git details on /actuator/info? {coding}
+`/actuator/info` answers "which version is running here?", which saves time in incidents.
+
+```xml
+<!-- pom.xml -->
+<plugin>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-maven-plugin</artifactId>
+  <executions><execution><goals><goal>build-info</goal></goals></execution></executions>
+</plugin>
+<plugin>
+  <groupId>io.github.git-commit-id</groupId>
+  <artifactId>git-commit-id-maven-plugin</artifactId>
+</plugin>
+```
+
+```properties
+management.endpoints.web.exposure.include=health,info
+management.info.env.enabled=true
+management.info.java.enabled=true
+info.app.owner=policy-team
+```
+
+Boot then contributes `build` (artifact, version, build time) from `META-INF/build-info.properties`, `git` (branch, commit ID and time) from `git.properties`, plus Java runtime details and any `info.*` properties. For custom data, add an `InfoContributor` bean. Do not put secrets or internal hostnames here, and secure Actuator like any other endpoint.
+
+
 ## Intermediate
 
 ### Q: What are liveness and readiness probes in Kubernetes and how does Boot support them? {theory}

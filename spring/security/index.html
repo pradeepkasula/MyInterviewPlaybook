@@ -19,7 +19,7 @@
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">3</span></a>
 <a href="#intermediate">Intermediate <span class="cnt">5</span></a>
-<a href="#experienced">Experienced <span class="cnt">4</span></a>
+<a href="#experienced">Experienced <span class="cnt">5</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">Spring topics</p>
   <nav class="topics">
@@ -34,7 +34,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring Security</h1><p class="subtitle">Filter chain, authentication flow, password storage, method security, CSRF and CORS, JWT, OAuth2 and securing microservices.</p><p class="intro">12 questions: Beginner 3 &middot; Intermediate 5 &middot; Experienced 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">Spring interview playbook</p><h1 class="doc-title">Spring Security</h1><p class="subtitle">Filter chain, authentication flow, password storage, method security, CSRF and CORS, JWT, OAuth2 and securing microservices.</p><p class="intro">13 questions: Beginner 3 &middot; Intermediate 5 &middot; Experienced 5. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="S1"><strong><span class="qid">S1</span> What is the difference between authentication and authorization, and how does Spring Security fit into a request? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -262,6 +262,13 @@ class TenantPermissionEvaluator implements PermissionEvaluator {
 @PreAuthorize("hasPermission(#doc, 'WRITE')")
 public void update(Document doc) { ... }</code></pre>
 <p>Key design rules: <strong>resolve the tenant once</strong> per request from a trusted source (token claim, not a client header) and apply it everywhere; add <code>tenant_id</code> filtering to <strong>every query</strong> (Hibernate <code>@Filter</code>, row-level security in PostgreSQL, or schema per tenant) so one missed <code>where</code> cannot leak data; keep permissions in data, cached with a short TTL, so rules change without redeploying; and test the negative cases (user A reading tenant B) explicitly. For rules at scale, consider an external policy engine (OPA, Cedar, Spring Authorization's <code>AuthorizationManager</code>).</p>
+</blockquote>
+<p class="q" id="S13"><strong><span class="qid">S13</span> Behind a load balancer, OAuth2 login redirects users to http:// URLs or the wrong host and fails. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>TLS ends at the load balancer, so the app receives plain HTTP from an internal address. Spring builds the redirect URI and the <code>redirect_uri</code> sent to the identity provider from what it sees, which gives <code>http://10.0.3.7:8080/login/oauth2/code/...</code>. The provider rejects it as not registered, or the browser lands on the wrong scheme and loses the session cookie.</p>
+<p>Fix by trusting the proxy's forwarded headers:</p>
+<ul><li>Make sure the load balancer sends <code>X-Forwarded-Proto</code>, <code>X-Forwarded-Host</code> and <code>X-Forwarded-Port</code> (or the standard <code>Forwarded</code> header). AWS ALB sends the <code>X-Forwarded-*</code> set.</li><li>In Spring Boot, set <code>server.forward-headers-strategy=native</code> (Tomcat's <code>RemoteIpValve</code>, trusts internal proxy addresses by default) or <code>framework</code> (Spring's <code>ForwardedHeaderFilter</code>). On cloud platforms Boot often detects this automatically.</li><li>Only trust these headers from your own proxies; a client that can set them directly could spoof the host. Strip them at the edge.</li><li>Register the exact public <code>redirect_uri</code> with the identity provider, and mark session cookies <code>Secure</code>.</li></ul>
+<p>Then test the full login through the real load balancer in a staging environment, because this bug never shows up on localhost.</p>
 </blockquote>
 <footer class="foot">Answers target Spring Framework 6 and Spring Boot 3 (Java 17+). Verify version-specific details against the official reference documentation before an interview.</footer>
 </main>

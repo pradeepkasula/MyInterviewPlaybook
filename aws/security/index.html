@@ -17,7 +17,7 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#experienced">Experienced <span class="cnt">1</span></a>
+<a href="#experienced">Experienced <span class="cnt">2</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">AWS Cloud topics</p>
   <nav class="topics">
@@ -25,17 +25,26 @@
 <a href="../networking/">Networking</a>
 <a href="../security/" class="here">IAM and Security</a>
 <a href="../data/">Databases and Storage</a>
+<a href="../messaging/">Messaging and Events</a>
   </nav>
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">AWS Cloud interview playbook</p><h1 class="doc-title">IAM and Security</h1><p class="subtitle">IAM roles and policies, credentials for workloads, secrets, encryption and least privilege.</p><p class="intro">1 questions: Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">AWS Cloud interview playbook</p><h1 class="doc-title">IAM and Security</h1><p class="subtitle">IAM roles and policies, credentials for workloads, secrets, encryption and least privilege.</p><p class="intro">2 questions: Experienced 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="experienced">Experienced</h2>
 <p class="q" id="AS1"><strong><span class="qid">AS1</span> How does a container or pod get AWS credentials without storing access keys? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <p>Workloads should assume an <strong>IAM role</strong> and get short-lived credentials that the SDK refreshes automatically. Long-lived access keys in environment variables or images are a classic incident source.</p>
 <ul><li><strong>EC2:</strong> an instance profile attaches a role; the SDK reads credentials from the instance metadata service. Require IMDSv2 so SSRF bugs cannot easily steal them.</li><li><strong>ECS and Fargate:</strong> set a <strong>task role</strong> in the task definition. The ECS agent serves credentials per task, so two tasks on the same host get different permissions. The separate <strong>task execution role</strong> is only for ECS itself (pulling images, reading secrets for injection, writing logs).</li><li><strong>EKS:</strong> EKS Pod Identity (or the older IRSA, which federates the service account's OIDC token through <code>AssumeRoleWithWebIdentity</code>) maps a Kubernetes service account to a role, so each pod gets only its service's permissions.</li><li><strong>Lambda:</strong> the execution role.</li></ul>
 <p>In Java, the AWS SDK v2 <code>DefaultCredentialsProvider</code> finds all of these with no code changes. Then apply least privilege: one role per service, actions and resources scoped (<code>s3:GetObject</code> on one bucket prefix, not <code>s3:*</code>), conditions where useful, and CloudTrail plus IAM Access Analyzer to find unused permissions.</p>
+</blockquote>
+<p class="q" id="AS2"><strong><span class="qid">AS2</span> How do you store and rotate secrets for a Spring Boot service on AWS? Secrets Manager or Parameter Store? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<div class="table-wrap"><table><thead><tr><th></th><th>Secrets Manager</th><th>SSM Parameter Store (SecureString)</th></tr></thead><tbody><tr><td>Built-in rotation</td><td>yes, with managed rotation for RDS, Aurora, Redshift and DocumentDB, or a custom Lambda</td><td>no (build it yourself)</td></tr><tr><td>Cost</td><td>per secret per month plus API calls</td><td>standard parameters free; advanced parameters cost</td></tr><tr><td>Size</td><td>up to 64 KB</td><td>4 KB standard, 8 KB advanced</td></tr><tr><td>Cross-account and replication</td><td>yes, with resource policies and multi-region replicas</td><td>limited</td></tr></tbody></table></div>
+<p>Rule of thumb: Secrets Manager for credentials that must rotate (database passwords, API keys), Parameter Store for configuration and secrets that rarely change.</p>
+<p>Getting them into the app:</p>
+<ul><li><strong>ECS:</strong> reference the secret in the task definition (<code>secrets</code> with <code>valueFrom</code>) so ECS injects it as an environment variable at start; the task execution role needs <code>secretsmanager:GetSecretValue</code>.</li><li><strong>Spring Cloud AWS:</strong> <code>spring.config.import=aws-secretsmanager:/prod/policy-service/db</code> loads secrets as properties.</li><li><strong>EKS:</strong> the Secrets Store CSI driver with the AWS provider, or External Secrets Operator.</li></ul>
+<p>Rotation without outages: injected environment variables only change on restart, so either roll the tasks after rotation, or use the alternating-users rotation strategy (two database users, one active while the other is rotated), or the AWS JDBC driver or secrets caching client that re-reads the secret on authentication failure. Encrypt with a customer-managed KMS key when you need key policies and audit, and never log or bake secrets into images.</p>
 </blockquote>
 <footer class="foot">Service limits and prices change. Verify details against the current AWS documentation before an interview.</footer>
 </main>

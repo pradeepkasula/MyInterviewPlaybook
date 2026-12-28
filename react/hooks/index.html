@@ -17,9 +17,9 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#beginner">Beginner <span class="cnt">1</span></a>
-<a href="#intermediate">Intermediate <span class="cnt">1</span></a>
-<a href="#experienced">Experienced <span class="cnt">1</span></a>
+<a href="#beginner">Beginner <span class="cnt">2</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">2</span></a>
+<a href="#experienced">Experienced <span class="cnt">2</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">React topics</p>
   <nav class="topics">
@@ -29,7 +29,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">React interview playbook</p><h1 class="doc-title">State, Props and Hooks</h1><p class="subtitle">Props and state, useState, useEffect, custom hooks, data fetching and common hook bugs.</p><p class="intro">3 questions: Beginner 1 &middot; Intermediate 1 &middot; Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">React interview playbook</p><h1 class="doc-title">State, Props and Hooks</h1><p class="subtitle">Props and state, useState, useEffect, custom hooks, data fetching and common hook bugs.</p><p class="intro">6 questions: Beginner 2 &middot; Intermediate 2 &middot; Experienced 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="RH1"><strong><span class="qid">RH1</span> What is the difference between props and state in React? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -46,8 +46,28 @@
 }</code></pre>
 <p>Rules of thumb: keep state as low in the tree as possible and lift it up only to the nearest common parent that needs it; do not copy props into state (it goes stale when the prop changes); and derive values during render instead of storing them (a total computed from items needs no state).</p>
 </blockquote>
+<p class="q" id="RH2"><strong><span class="qid">RH2</span> What are controlled and uncontrolled components in React forms? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<ul><li><strong>Controlled:</strong> React state is the single source of truth. The input's <code>value</code> comes from state and every change goes through <code>onChange</code>.</li><li><strong>Uncontrolled:</strong> the DOM keeps the value. You read it when needed through a ref or the form data on submit, and set only <code>defaultValue</code>.</li></ul>
+<pre><code class="language-jsx">// controlled
+function PolicySearch() {
+  const [query, setQuery] = useState('');
+  return &lt;input value={query} onChange={e =&gt; setQuery(e.target.value.toUpperCase())} /&gt;;
+}
+
+// uncontrolled
+function UploadForm({ onSubmit }) {
+  return (
+    &lt;form onSubmit={e =&gt; { e.preventDefault(); onSubmit(new FormData(e.currentTarget)); }}&gt;
+      &lt;input name="claimId" defaultValue="" /&gt;
+      &lt;button&gt;Upload&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+<p>Use controlled inputs when the UI must react to each keystroke: validation as you type, formatting, enabling a button, dependent fields. Uncontrolled inputs are simpler and re-render less, which suits large forms; libraries such as React Hook Form build on them. Do not switch one input between the two (from <code>value={undefined}</code> to a string), which React warns about.</p>
+</blockquote>
 <h2 id="intermediate">Intermediate</h2>
-<p class="q" id="RH2"><strong><span class="qid">RH2</span> Why does useEffect run twice in development, and how should you write effects so that this is harmless? <span class="tag t-theory">Theory</span></strong></p>
+<p class="q" id="RH3"><strong><span class="qid">RH3</span> Why does useEffect run twice in development, and how should you write effects so that this is harmless? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
 <p>In development with <code>&lt;StrictMode&gt;</code>, React 18+ mounts each component, immediately unmounts it, and mounts it again. It does this on purpose to reveal effects that do not clean up after themselves. Production runs them once.</p>
 <p>If running an effect twice causes a bug (two subscriptions, two analytics events, a request whose response overwrites newer data), the effect is missing its cleanup. Write every effect as "start something, and return how to stop it":</p>
@@ -61,8 +81,18 @@
 }, [id]);</code></pre>
 <p>Also: do not use an effect for things that are not synchronizing with an external system. Derive data during render, and handle user actions (submitting a form, sending an event) in event handlers, not in effects. For data fetching, a library such as TanStack Query or the framework's loader handles caching, deduplication and races for you.</p>
 </blockquote>
+<p class="q" id="RH4"><strong><span class="qid">RH4</span> When should you use Context, and why can it cause unnecessary re-renders? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Context passes a value to any component below a provider without threading props through every level. It suits values that many components read and that change rarely: the signed-in user, theme, locale, feature flags.</p>
+<p>The re-render problem: when a provider's <code>value</code> changes, <strong>every component that reads that context re-renders</strong>, even if it uses only a part that did not change. A common mistake makes it worse:</p>
+<pre><code class="language-jsx">// a new object on every render of App, so every consumer re-renders every time
+&lt;SessionContext.Provider value={{ user, setUser, cart, setCart }}&gt;</code></pre>
+<p>Fixes:</p>
+<ul><li>Memoize the value: <code>const value = useMemo(() =&gt; ({ user, setUser }), [user]);</code></li><li>Split contexts by how often they change: user and cart in separate providers, and state separate from its setters.</li><li>Keep fast-changing data (form input, mouse position, live prices) out of Context; use local state or a store with selectors (Zustand, Redux Toolkit, <code>useSyncExternalStore</code>) so components subscribe only to what they read.</li></ul>
+<p>Context is a way to pass values, not a state manager; it does not deduplicate updates or offer selectors.</p>
+</blockquote>
 <h2 id="experienced">Experienced</h2>
-<p class="q" id="RH3"><strong><span class="qid">RH3</span> Switching quickly between two customer profiles sometimes shows the first customer's data on the second customer's page. What is the bug and how do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<p class="q" id="RH5"><strong><span class="qid">RH5</span> Switching quickly between two customer profiles sometimes shows the first customer's data on the second customer's page. What is the bug and how do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
 <blockquote>
 <p>It is a race condition. The component starts a fetch for customer A, the user switches to B, and a second fetch starts. If A's response arrives after B's, <code>setCustomer(A)</code> runs last and overwrites the screen with the wrong customer. On a support or insurance screen that is a data-exposure bug, not just a glitch.</p>
 <p>Fixes:</p>
@@ -74,6 +104,21 @@
 }, [customerId]);</code></pre>
 <p>Using <code>AbortController</code> additionally stops the network request.</p>
 <ul><li><strong>Use a data-fetching library</strong> (TanStack Query, SWR, RTK Query) that keys the cache by <code>['customer', id]</code>, so a response can only fill its own key.</li><li><strong>Reset state on identity change:</strong> render <code>&lt;CustomerProfile key={customerId} /&gt;</code> so React creates a fresh component for each customer and no old state is shown while loading.</li><li>Add a test that resolves the two requests out of order to keep the bug from coming back.</li></ul>
+</blockquote>
+<p class="q" id="RH6"><strong><span class="qid">RH6</span> A form loses what the user typed whenever its parent re-renders. What causes this, and how do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>React keeps state per component <strong>position and type</strong> in the tree. If either changes, React throws the old component away and mounts a new one with fresh state. Typical causes:</p>
+<ul><li><strong>A component defined inside another component:</strong></li></ul>
+<pre><code class="language-jsx">function ClaimPage({ claim }) {
+  function NotesForm() {               // a new function type on every render of ClaimPage
+    const [text, setText] = useState('');
+    return &lt;textarea value={text} onChange={e =&gt; setText(e.target.value)} /&gt;;
+  }
+  return &lt;NotesForm /&gt;;               // remounts on each parent render, so typing is lost
+}</code></pre>
+<p>Fix: move <code>NotesForm</code> to the top level of the module and pass what it needs as props.</p>
+<ul><li><strong>A changing <code>key</code>:</strong> <code>key={Math.random()}</code> or a key that includes a timestamp or a value that changes while typing forces a remount. Use a stable ID.</li><li><strong>Conditional rendering that changes the tree position</strong>, for example <code>{loading ? &lt;Spinner/&gt; : &lt;Form/&gt;}</code> during a background refresh, unmounts the form. Keep the form mounted and show loading state inside or next to it.</li><li><strong>State held in the parent and reset by an effect,</strong> such as <code>useEffect(() =&gt; setDraft(''), [claim])</code> where <code>claim</code> is a new object on every fetch. Depend on <code>claim.id</code> instead.</li></ul>
+<p>React DevTools can highlight remounts; a component whose state resets on every parent update is the clue.</p>
 </blockquote>
 <footer class="foot">Answers target React 18 and 19. Verify details against react.dev before an interview.</footer>
 </main>

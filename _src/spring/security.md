@@ -296,3 +296,14 @@ public void update(Document doc) { ... }
 ```
 
 Key design rules: **resolve the tenant once** per request from a trusted source (token claim, not a client header) and apply it everywhere; add `tenant_id` filtering to **every query** (Hibernate `@Filter`, row-level security in PostgreSQL, or schema per tenant) so one missed `where` cannot leak data; keep permissions in data, cached with a short TTL, so rules change without redeploying; and test the negative cases (user A reading tenant B) explicitly. For rules at scale, consider an external policy engine (OPA, Cedar, Spring Authorization's `AuthorizationManager`).
+
+### Q: Behind a load balancer, OAuth2 login redirects users to http:// URLs or the wrong host and fails. How do you fix it? {scenario}
+TLS ends at the load balancer, so the app receives plain HTTP from an internal address. Spring builds the redirect URI and the `redirect_uri` sent to the identity provider from what it sees, which gives `http://10.0.3.7:8080/login/oauth2/code/...`. The provider rejects it as not registered, or the browser lands on the wrong scheme and loses the session cookie.
+
+Fix by trusting the proxy's forwarded headers:
+- Make sure the load balancer sends `X-Forwarded-Proto`, `X-Forwarded-Host` and `X-Forwarded-Port` (or the standard `Forwarded` header). AWS ALB sends the `X-Forwarded-*` set.
+- In Spring Boot, set `server.forward-headers-strategy=native` (Tomcat's `RemoteIpValve`, trusts internal proxy addresses by default) or `framework` (Spring's `ForwardedHeaderFilter`). On cloud platforms Boot often detects this automatically.
+- Only trust these headers from your own proxies; a client that can set them directly could spoof the host. Strip them at the edge.
+- Register the exact public `redirect_uri` with the identity provider, and mark session cookies `Secure`.
+
+Then test the full login through the real load balancer in a staging environment, because this bug never shows up on localhost.

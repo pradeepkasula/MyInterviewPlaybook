@@ -59,6 +59,35 @@ public class TimingAspect {
 
 Reading the pointcut: `execution(modifiers? return-type declaring-type? method(args) throws?)`. Here: any public method, any return type, in `com.shop.service` and its sub-packages (`..`), any arguments. Always rethrow exceptions (`throws Throwable`) so you do not swallow them. In Spring Boot, `spring-boot-starter-aop` supplies AspectJ's annotations and enables proxying automatically.
 
+### Q: How do you write pointcut expressions with execution(), within() and @annotation()? {coding}
+A pointcut selects the join points (method executions, in Spring AOP) that an advice applies to.
+
+```java
+@Aspect
+@Component
+class AuditAspect {
+    // any public method in any class of the service package and its sub-packages
+    @Pointcut("execution(public * com.acme.policy.service..*.*(..))")
+    void serviceMethods() {}
+
+    // every method of classes inside the web package
+    @Pointcut("within(com.acme.policy.web..*)")
+    void webLayer() {}
+
+    // methods annotated with our own @Audited
+    @Pointcut("@annotation(com.acme.audit.Audited)")
+    void audited() {}
+
+    @AfterReturning("serviceMethods() && audited()")
+    void record(JoinPoint jp) { log.info("audited call {}", jp.getSignature().toShortString()); }
+}
+```
+
+How to read `execution(modifiers? returnType declaringType? name(params) throws?)`: `*` matches any one element, `..` in a package means "this package and below", and `(..)` means any number of parameters.
+
+Other useful designators: `@within(Annotation)` for classes carrying an annotation, `bean(orderService)` (Spring only), and `args(..)` to bind parameters. Prefer narrow pointcuts: a pointcut that matches every bean method adds a proxy and a check to every call and is easy to break by moving a package.
+
+
 ## Intermediate
 
 ### Q: How does Spring AOP work internally? JDK dynamic proxy vs CGLIB. {theory}

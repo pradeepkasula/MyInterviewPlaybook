@@ -18,7 +18,7 @@
   <nav>
 <a href="#top-of-page">Overview</a>
 <a href="#beginner">Beginner <span class="cnt">1</span></a>
-<a href="#experienced">Experienced <span class="cnt">1</span></a>
+<a href="#experienced">Experienced <span class="cnt">2</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">AWS Cloud topics</p>
   <nav class="topics">
@@ -26,11 +26,12 @@
 <a href="../networking/" class="here">Networking</a>
 <a href="../security/">IAM and Security</a>
 <a href="../data/">Databases and Storage</a>
+<a href="../messaging/">Messaging and Events</a>
   </nav>
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">AWS Cloud interview playbook</p><h1 class="doc-title">Networking</h1><p class="subtitle">VPCs, subnets, route tables, security groups, NAT, load balancers and troubleshooting connectivity.</p><p class="intro">2 questions: Beginner 1 &middot; Experienced 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">AWS Cloud interview playbook</p><h1 class="doc-title">Networking</h1><p class="subtitle">VPCs, subnets, route tables, security groups, NAT, load balancers and troubleshooting connectivity.</p><p class="intro">3 questions: Beginner 1 &middot; Experienced 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="AN1"><strong><span class="qid">AN1</span> What is the difference between a security group and a network ACL? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -43,6 +44,13 @@
 <p>Walk the path a packet takes, from the task outward.</p>
 <ol><li><strong>DNS:</strong> can the task resolve the host? The VPC needs <code>enableDnsSupport</code> and <code>enableDnsHostnames</code>; a custom DHCP option set or a private hosted zone can shadow the name.</li><li><strong>Security group egress:</strong> the default allows all outbound, but hardened groups often allow only specific ports. Check that 443 to the destination is allowed.</li><li><strong>Route table of the subnet:</strong> a private subnet needs <code>0.0.0.0/0</code> pointing to a NAT gateway. A new subnet often gets the VPC's main route table, which has only the local route, so traffic has nowhere to go.</li><li><strong>The NAT gateway itself:</strong> it must sit in a <strong>public</strong> subnet whose route table sends <code>0.0.0.0/0</code> to an internet gateway, and it needs an Elastic IP.</li><li><strong>Network ACLs:</strong> both on the private subnet and the NAT's subnet; they are stateless, so ephemeral return ports must be allowed.</li><li><strong>The partner side:</strong> many partners allowlist source IPs. Traffic now leaves from the new NAT gateway's Elastic IP, which they may not know.</li></ol>
 <p>Tools: VPC Reachability Analyzer traces the path and names the blocking component; VPC Flow Logs show <code>REJECT</code> records; from inside the container, <code>curl -v</code> and <code>nslookup</code> separate DNS, TCP and TLS failures. For AWS services (S3, DynamoDB, Secrets Manager), use VPC endpoints instead of sending that traffic through NAT, which is cheaper and keeps it private.</p>
+</blockquote>
+<p class="q" id="AN3"><strong><span class="qid">AN3</span> After a deploy behind an Application Load Balancer, users get intermittent 502 errors. How do you diagnose and fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>A 502 from the ALB means it received an invalid response or a closed connection from the target. Check ALB access logs and the <code>HTTPCode_ELB_502_Count</code> and <code>HTTPCode_Target_5XX_Count</code> metrics to separate ALB-generated errors from errors your app returned.</p>
+<p>Common causes:</p>
+<ul><li><strong>Keep-alive timeout mismatch:</strong> the ALB reuses connections for up to its idle timeout (60 seconds by default). If the application's server closes idle connections sooner (some servers default to 5 to 20 seconds), the ALB sometimes sends a request on a connection the target just closed. Fix: set the app server's keep-alive timeout longer than the ALB idle timeout, for example <code>server.tomcat.keep-alive-timeout=75s</code> in Spring Boot.</li><li><strong>Tasks stopped mid-request during deployment:</strong> the target is killed before the ALB stops sending to it. Fix: enable graceful shutdown (<code>server.shutdown=graceful</code>), set the target group deregistration delay longer than your longest request, and give the container a stop timeout to match.</li><li><strong>New tasks receiving traffic before they are ready:</strong> health checks that pass before the application context and pools are up. Point the health check at the readiness endpoint and add a slow start or a grace period.</li><li><strong>The app crashing or closing connections under load:</strong> look for OOM kills and thread pool exhaustion in the task logs.</li></ul>
+<p>Fix, then confirm with a deploy under load while watching the 502 count stay at zero.</p>
 </blockquote>
 <footer class="foot">Service limits and prices change. Verify details against the current AWS documentation before an interview.</footer>
 </main>

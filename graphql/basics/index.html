@@ -17,7 +17,7 @@
   <p class="side-title">On this page</p>
   <nav>
 <a href="#top-of-page">Overview</a>
-<a href="#beginner">Beginner <span class="cnt">1</span></a>
+<a href="#beginner">Beginner <span class="cnt">2</span></a>
   </nav>
   <p class="side-title" style="margin-top:20px">GraphQL topics</p>
   <nav class="topics">
@@ -28,7 +28,7 @@
   <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
 </aside>
 <main class="content">
-<header class="hero" id="top-of-page"><p class="eyebrow">GraphQL interview playbook</p><h1 class="doc-title">GraphQL Fundamentals</h1><p class="subtitle">Schema, types, queries, mutations, subscriptions, resolvers and how a GraphQL request is executed.</p><p class="intro">1 questions: Beginner 1. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<header class="hero" id="top-of-page"><p class="eyebrow">GraphQL interview playbook</p><h1 class="doc-title">GraphQL Fundamentals</h1><p class="subtitle">Schema, types, queries, mutations, subscriptions, resolvers and how a GraphQL request is executed.</p><p class="intro">2 questions: Beginner 2. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
 <h2 id="beginner">Beginner</h2>
 <p class="q" id="GB1"><strong><span class="qid">GB1</span> What are a GraphQL schema, queries, mutations and subscriptions? <span class="tag t-theory">Theory</span></strong></p>
 <blockquote>
@@ -42,6 +42,17 @@ type Claim  { id: ID!  status: ClaimStatus! }
 enum ClaimStatus { OPEN APPROVED REJECTED }</code></pre>
 <pre><code class="language-graphql">query { policy(id: "P-100") { holder premium claims { id status } } }</code></pre>
 <p><code>!</code> means non-null. Each field is backed by a <strong>resolver</strong> (a data fetcher) on the server, which is why one request can gather data from several sources, and also why performance needs care.</p>
+</blockquote>
+<p class="q" id="GB2"><strong><span class="qid">GB2</span> What are variables, fragments and aliases in a GraphQL query? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<pre><code class="language-graphql">query PolicyScreen($id: ID!, $withClaims: Boolean = false) {
+  current: policy(id: $id) { ...PolicyHeader }
+  claims: policy(id: $id) @include(if: $withClaims) { claims { id status } }
+}
+
+fragment PolicyHeader on Policy { id holder premium }</code></pre>
+<pre><code class="language-json">{ "id": "P-100", "withClaims": true }</code></pre>
+<ul><li><strong>Variables</strong> (<code>$id</code>) pass values separately from the query text. Clients should always use them instead of building query strings: it prevents injection, and the same query text can be cached, persisted and analysed.</li><li><strong>Fragments</strong> (<code>...PolicyHeader</code>) are reusable selections of fields. Front-end teams put one fragment next to each component, so a screen's query is built from the fields its components need.</li><li><strong>Aliases</strong> (<code>current:</code>, <code>claims:</code>) rename fields in the response, which lets you request the same field twice with different arguments.</li><li><strong>Directives</strong> such as <code>@include(if:)</code> and <code>@skip(if:)</code> turn parts of the query on and off.</li><li><strong>Operation names</strong> (<code>PolicyScreen</code>) label the operation for logs, metrics and persisted queries.</li></ul>
 </blockquote>
 <footer class="foot">Answers target Spring for GraphQL 1.x on Spring Boot 3. Verify details against the official documentation before an interview.</footer>
 </main>
