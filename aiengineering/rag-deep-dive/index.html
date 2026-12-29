@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrieval-Augmented Generation (RAG) Interview Questions | My Interview Playbook</title>
+<meta name="description" content="RAG pipelines, chunking, retrieval, reranking and debugging.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">14</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">14</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">14</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/" class="here">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">Retrieval-Augmented Generation (RAG)</h1><p class="subtitle">RAG pipelines, chunking, retrieval, reranking and debugging.</p><p class="intro">42 questions: Beginner 14 &middot; Intermediate 14 &middot; Scenarios and design 14. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="RD1"><strong><span class="qid">RD1</span> What is Retrieval-Augmented Generation (RAG), and why is it important? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>RAG retrieves relevant documents at query time and gives them to the LLM as context, so answers are grounded in current, private data. It reduces hallucination, avoids retraining, and lets you cite sources.</p>
+<p><strong>Real-world:</strong> A support bot answering from your latest policy PDFs instead of what the model memorized.</p>
+<pre class="mermaid">flowchart LR
+  D[Docs] --&gt; C[Chunk] --&gt; E[Embed] --&gt; V[(Vector + BM25 index)]
+  Q[Query] --&gt; R[Hybrid retrieve] --&gt; RR[Rerank] --&gt; L[LLM with citations]
+  V --&gt; R</pre>
+</blockquote>
+<p class="q" id="RD2"><strong><span class="qid">RD2</span> What are the key components of a RAG pipeline? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Document loaders/parsers, chunker, embedding model, vector store (plus keyword index), retriever (with filters), reranker, prompt builder, LLM, and an evaluation/monitoring layer.</p>
+</blockquote>
+<p class="q" id="RD3"><strong><span class="qid">RD3</span> What are chunking strategies, and how do you choose the right chunk size? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Chunk size balances precision and context: small chunks (200-400 tokens) match precisely, large chunks keep context. Start with 300-800 tokens with 10-20% overlap, respect document structure, and tune using retrieval metrics on your own questions.</p>
+</blockquote>
+<p class="q" id="RD4"><strong><span class="qid">RD4</span> What is Contextual Retrieval, and how does it improve RAG? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Contextual Retrieval (Anthropic) prepends a short, LLM-generated description of where each chunk sits in its document before embedding and BM25 indexing. This restores lost context ("Q3 revenue of ACME") and cut failed retrievals substantially, especially combined with reranking.</p>
+</blockquote>
+<p class="q" id="RD5"><strong><span class="qid">RD5</span> What are embedding models, and how do they convert text to vectors? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Embedding models (usually Transformer encoders trained contrastively) map text to dense vectors such that semantically similar texts are close. Queries and chunks are embedded with the same model and compared by cosine similarity.</p>
+</blockquote>
+<p class="q" id="RD6"><strong><span class="qid">RD6</span> What is BM25, and how does it work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>BM25 is a keyword ranking function based on TF-IDF: it rewards query terms that appear often in a document (with saturation), rare terms (IDF), and normalizes by document length. It excels at exact terms like IDs and error codes.</p>
+</blockquote>
+<p class="q" id="RD7"><strong><span class="qid">RD7</span> What is hybrid search, and why is it better than pure vector search? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Hybrid search combines keyword (BM25) and vector results, usually merged with Reciprocal Rank Fusion. Vectors capture meaning; keywords capture exact tokens. Together they recall more than either alone.</p>
+<p><strong>Real-world:</strong> Query "error E1042 login failed": BM25 catches E1042, vectors catch the meaning.</p>
+</blockquote>
+<p class="q" id="RD8"><strong><span class="qid">RD8</span> What is re-ranking, and how does it improve RAG retrieval quality? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Reranking takes the top 50-100 retrieved candidates and scores each (query, chunk) pair with a stronger model (cross-encoder), reordering so the best few go to the LLM. It boosts precision at modest latency cost.</p>
+</blockquote>
+<p class="q" id="RD9"><strong><span class="qid">RD9</span> What is ColBERT, and how does late interaction retrieval work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>ColBERT stores a vector per token and scores relevance by summing, for each query token, its maximum similarity to document tokens (MaxSim). This late interaction is more accurate than single-vector search yet precomputable, but needs more storage.</p>
+</blockquote>
+<p class="q" id="RD10"><strong><span class="qid">RD10</span> What is the "lost in the middle" problem in RAG systems? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>LLMs under-use information placed in the middle of long contexts. Retrieve fewer, better chunks, rerank, put the most relevant at the start/end, and compress irrelevant text.</p>
+</blockquote>
+<p class="q" id="RD11"><strong><span class="qid">RD11</span> What is GraphRAG, and when would you use it over traditional RAG? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>GraphRAG builds a knowledge graph (entities and relations) from documents and retrieves via graph traversal and community summaries. Choose it for relationship-heavy or "summarize the whole corpus" questions where chunk similarity fails.</p>
+</blockquote>
+<p class="q" id="RD12"><strong><span class="qid">RD12</span> What is the role of metadata filtering in RAG systems? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Metadata (source, date, department, language, access level, document type) lets you filter before or during retrieval so results are relevant and authorized. It also enables recency boosts and cleaner citations.</p>
+</blockquote>
+<p class="q" id="RD13"><strong><span class="qid">RD13</span> What is query transformation in RAG (HyDE, query decomposition, step-back prompting)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Rewrite the query before retrieval: HyDE generates a hypothetical answer and embeds it; query decomposition splits a complex question into sub-queries; step-back prompting asks a more general question first. These improve recall for vague or complex questions.</p>
+</blockquote>
+<p class="q" id="RD14"><strong><span class="qid">RD14</span> What is parent-child chunking, and how does it improve retrieval? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Parent-child chunking indexes small child chunks for precise matching but returns the larger parent section to the LLM for context. It combines retrieval accuracy with enough surrounding information.</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="RD15"><strong><span class="qid">RD15</span> Explain the architecture of a basic RAG system. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Offline: load documents, chunk, embed, store in a vector DB. Online: embed the user query, retrieve top-k chunks, build a prompt with those chunks, and have the LLM generate an answer with citations.</p>
+</blockquote>
+<p class="q" id="RD16"><strong><span class="qid">RD16</span> Compare fixed-size chunking, semantic chunking, and recursive chunking. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Fixed-size splits by token count (simple, may cut sentences). Recursive splits by separators (paragraph, sentence, word) to keep natural boundaries (good default). Semantic chunking splits where embedding similarity drops, giving coherent topics at higher cost.</p>
+</blockquote>
+<p class="q" id="RD17"><strong><span class="qid">RD17</span> Explain Agentic RAG. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Agentic RAG lets an LLM agent decide whether, what and how often to retrieve: it can rewrite queries, choose among tools/indices, check results, and loop until it has enough evidence. Better for complex questions, but slower and costlier.</p>
+</blockquote>
+<p class="q" id="RD18"><strong><span class="qid">RD18</span> Compare reranker architectures: cross-encoder, ColBERT, and LLM-based rerankers. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Cross-encoders read query and document together (most accurate, slow, cannot precompute). ColBERT precomputes token vectors (good accuracy, fast, more storage). LLM rerankers use prompting for relevance (flexible and strong, highest cost/latency).</p>
+</blockquote>
+<p class="q" id="RD19"><strong><span class="qid">RD19</span> How do you handle multi-document and multi-hop questions in RAG? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Decompose the question into sub-questions, retrieve per step, combine evidence iteratively (agentic loop), use GraphRAG or knowledge graphs for relationships, and merge results with source tracking.</p>
+<p><strong>Real-world:</strong> "Which team owns the service that caused the Tuesday outage?" needs incident -&gt; service -&gt; owner.</p>
+</blockquote>
+<p class="q" id="RD20"><strong><span class="qid">RD20</span> How do you evaluate a RAG system? Explain faithfulness, relevance, and context precision/recall. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Evaluate retrieval (context precision, context recall, hit rate, MRR) and generation (faithfulness: answer supported by context; answer relevance: addresses the question). Use a golden Q&amp;A set plus tools like Ragas or LLM judges.</p>
+</blockquote>
+<p class="q" id="RD21"><strong><span class="qid">RD21</span> Explain Self-RAG. How does the model decide when to retrieve? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Self-RAG trains the model to emit special reflection tokens that decide whether retrieval is needed, whether retrieved passages are relevant, and whether the answer is supported. It retrieves on demand and critiques its own output.</p>
+</blockquote>
+<p class="q" id="RD22"><strong><span class="qid">RD22</span> Vectorless RAG <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Vectorless RAG skips embeddings: it retrieves using document structure and reasoning, e.g., an LLM navigating a table-of-contents tree or using keyword/BM25, SQL or file search. It avoids chunking and vector infrastructure and works well for structured, long documents.</p>
+</blockquote>
+<p class="q" id="RD23"><strong><span class="qid">RD23</span> How do you handle structured data (tables, SQL databases) in a RAG pipeline? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Convert questions to SQL (text-to-SQL) with schema context, run the query read-only, and give results to the LLM; for tables in documents, keep rows with headers as chunks or convert to markdown. Validate generated SQL and restrict permissions.</p>
+</blockquote>
+<p class="q" id="RD24"><strong><span class="qid">RD24</span> How do you handle document updates and maintain freshness in a RAG system? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Re-ingest only changed documents (hashes/timestamps), use incremental upserts and deletes, schedule syncs or event-driven updates, store document versions and metadata, and expire stale chunks.</p>
+</blockquote>
+<p class="q" id="RD25"><strong><span class="qid">RD25</span> Compare RAG vs fine-tuning. When would you use each? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>RAG injects knowledge (fresh, private, citable data). Fine-tuning changes behavior (style, format, skills). Use RAG for facts that change; fine-tune for consistent tone or structure; combine both when needed.</p>
+</blockquote>
+<p class="q" id="RD26"><strong><span class="qid">RD26</span> Long context windows keep getting cheaper. When should you use retrieval (RAG) vs putting everything in the context window? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Long context is fine for small, static sets (one contract). Use RAG when data is large, frequently updated, needs access control, citations, or lower cost and latency. Stuffing everything wastes tokens and suffers "lost in the middle".</p>
+</blockquote>
+<p class="q" id="RD27"><strong><span class="qid">RD27</span> How do you implement citation and source attribution in RAG? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Store source IDs/URLs/page numbers as chunk metadata, ask the model to cite chunk IDs inline, verify that cited text supports the claim, and render links in the UI so users can open the source.</p>
+</blockquote>
+<p class="q" id="RD28"><strong><span class="qid">RD28</span> How do you scale a RAG system to millions of documents? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use sharded/distributed vector DBs with ANN (HNSW/IVF-PQ), metadata partitioning, hybrid retrieval, batch embedding pipelines, caching, tiered storage, incremental indexing and monitoring of recall vs latency.</p>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="RD29"><strong><span class="qid">RD29</span> How do you choose an embedding model for your RAG system? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Check domain fit and language support, MTEB/BEIR scores plus your own eval set, dimension and cost, max input length, latency, hosting (API vs self-hosted), and licensing. Always test on real queries before deciding.</p>
+</blockquote>
+<p class="q" id="RD30"><strong><span class="qid">RD30</span> How do you optimize RAG for latency in production? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Cache embeddings and frequent answers, use ANN indexes, shrink top-k, rerank fewer candidates, run retrieval steps in parallel, stream the answer, use smaller models for rewrite/rerank, and keep the index near the app.</p>
+</blockquote>
+<p class="q" id="RD31"><strong><span class="qid">RD31</span> Your RAG system is hallucinating despite having the right context. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Check that the prompt forces grounding ("use only the context"), reduce noise with reranking and fewer chunks, lower temperature, require citations, add a faithfulness check/NLI, and use a stronger model if reasoning is the issue.</p>
+</blockquote>
+<p class="q" id="RD32"><strong><span class="qid">RD32</span> Your RAG chunk overlap causes redundant results. How do you reduce redundancy? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Reduce overlap, deduplicate near-identical chunks (hash/similarity), use MMR (maximal marginal relevance) for diversity, and merge adjacent retrieved chunks.</p>
+</blockquote>
+<p class="q" id="RD33"><strong><span class="qid">RD33</span> Your RAG retrieval is too slow with a large knowledge base. How do you speed it up? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use ANN indexing (HNSW), reduce dimensions or quantize vectors, shard and cache, pre-filter with metadata, use two-stage retrieval (cheap first, rerank after), and tune index parameters like efSearch.</p>
+</blockquote>
+<p class="q" id="RD34"><strong><span class="qid">RD34</span> Your RAG system returns duplicate results. How do you deduplicate? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Hash and dedupe at ingestion, cluster near-duplicates by similarity, dedupe at query time by document ID, and use MMR so the top-k covers varied sources.</p>
+</blockquote>
+<p class="q" id="RD35"><strong><span class="qid">RD35</span> Your RAG system needs per-user access control on internal documents. How do you implement it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Store ACL metadata (user, group, tenant) with every chunk and filter retrieval by the caller's permissions at query time, never relying on the LLM to hide data. Sync permissions from the source system and audit access.</p>
+</blockquote>
+<p class="q" id="RD36"><strong><span class="qid">RD36</span> Your RAG system fails on domain-specific jargon. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Add domain glossaries and synonyms, use hybrid search (keyword catches jargon), query expansion, fine-tune the embedding model on domain pairs, and give definitions in the prompt.</p>
+</blockquote>
+<p class="q" id="RD37"><strong><span class="qid">RD37</span> Your text-only RAG system now needs to handle images and tables. How do you extend it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Parse images and tables with a layout-aware parser or vision model, generate text captions/summaries for them, or use multimodal embeddings (e.g., CLIP/ColPali). Keep table structure (markdown/HTML) and link back to the original page.</p>
+</blockquote>
+<p class="q" id="RD38"><strong><span class="qid">RD38</span> Your RAG knowledge base gets updated frequently and needs versioning. How do you manage it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Version documents and indexes (snapshots or version metadata), upsert changes with timestamps, keep old versions for audit, filter queries by "latest" version, and support rollback by switching index alias.</p>
+</blockquote>
+<p class="q" id="RD39"><strong><span class="qid">RD39</span> Your RAG system fails on multi-hop questions that require combining multiple facts. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use query decomposition, iterative/agentic retrieval where each step informs the next, graph-based retrieval, and a reasoning prompt that combines the evidence. Evaluate on multi-hop datasets like HotpotQA.</p>
+</blockquote>
+<p class="q" id="RD40"><strong><span class="qid">RD40</span> Your enterprise RAG system returns contradictory answers from different source documents. How do you resolve conflicts? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Detect conflicts by comparing retrieved passages, prefer sources by authority and date via metadata, ask the model to surface the disagreement with citations, and escalate unresolved conflicts rather than guess.</p>
+</blockquote>
+<p class="q" id="RD41"><strong><span class="qid">RD41</span> Your RAG system returns outdated answers from an evolving knowledge base. How do you keep it current? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Set freshness metadata, re-index changed sources on schedule or events, add recency boosting, delete expired chunks, and show document dates in answers so users can judge.</p>
+</blockquote>
+<p class="q" id="RD42"><strong><span class="qid">RD42</span> Your RAG system struggles with PDF documents containing tables and layouts. How do you fix PDF parsing? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use layout-aware parsers (Unstructured, Docling, LlamaParse, Azure Document Intelligence), OCR for scans, extract tables as structured markdown/HTML, preserve headings, and review output on sample pages. Garbage parsing makes every later step fail.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Safety, Ethics, and Responsible AI Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Prompt injection, guardrails, privacy, fairness and red teaming.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">16</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">9</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">21</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/" class="here">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">AI Safety, Ethics, and Responsible AI</h1><p class="subtitle">Prompt injection, guardrails, privacy, fairness and red teaming.</p><p class="intro">46 questions: Beginner 16 &middot; Intermediate 9 &middot; Scenarios and design 21. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="SF1"><strong><span class="qid">SF1</span> What are hallucinations in LLMs, and how do you mitigate them? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Hallucinations are fluent but false or unsupported outputs. Mitigate with RAG grounding, citations, lower temperature, "say I don't know" instructions, verification steps (NLI, tool checks), structured outputs, fine-tuning on faithful data and human review for high-risk cases.</p>
+<pre class="mermaid">flowchart LR
+  I[Input] --&gt; IG[Input guardrails] --&gt; M[Model] --&gt; OG[Output guardrails] --&gt; H{Risky?}
+  H --&gt;|yes| HU[Human review]
+  H --&gt;|no| O[Respond]</pre>
+</blockquote>
+<p class="q" id="SF2"><strong><span class="qid">SF2</span> What is prompt injection, and what are the different types (direct, indirect)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Direct injection: the user types instructions to override rules ("ignore previous instructions"). Indirect injection: malicious instructions hidden in content the model reads (web pages, emails, documents). Indirect is more dangerous for agents because the user never sees it.</p>
+</blockquote>
+<p class="q" id="SF3"><strong><span class="qid">SF3</span> What is AI alignment, and why is it important? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Alignment makes models pursue intended human goals and values (helpful, honest, harmless). It matters because capable models optimizing the wrong objective can cause harm; it's pursued with RLHF, Constitutional AI, red teaming and oversight.</p>
+</blockquote>
+<p class="q" id="SF4"><strong><span class="qid">SF4</span> What are the key data privacy considerations (GDPR, CCPA) when building AI applications? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Lawful basis and consent, data minimization, purpose limitation, user rights (access, deletion, opt-out), data residency, retention limits, vendor agreements (DPAs), security and DPIAs. Don't send personal data to providers without a lawful basis.</p>
+</blockquote>
+<p class="q" id="SF5"><strong><span class="qid">SF5</span> What is explainability in AI, and why does it matter? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Explainability gives understandable reasons for a model's output. It builds trust, supports debugging and compliance (e.g., explaining a loan denial) and helps detect bias.</p>
+</blockquote>
+<p class="q" id="SF6"><strong><span class="qid">SF6</span> What is the difference between interpretability and explainability? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Interpretability is understanding how the model works internally (mechanisms). Explainability is providing human-understandable reasons for specific outputs, which may be post-hoc approximations.</p>
+</blockquote>
+<p class="q" id="SF7"><strong><span class="qid">SF7</span> What is mechanistic interpretability, and why do AI labs invest in it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Mechanistic interpretability reverse-engineers neural networks into understandable circuits and features. Labs invest because it could verify what a model is doing, detect deception or hidden goals and improve safety beyond black-box testing.</p>
+</blockquote>
+<p class="q" id="SF8"><strong><span class="qid">SF8</span> What are sparse autoencoders (SAEs), and how do they help us interpret LLMs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>SAEs learn a sparse, overcomplete dictionary from a model's internal activations so each learned feature corresponds to a human-interpretable concept (e.g., "Golden Gate Bridge"). They help find and steer features inside LLMs.</p>
+</blockquote>
+<p class="q" id="SF9"><strong><span class="qid">SF9</span> What are adversarial attacks on AI systems, and how do you defend against them? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Adversarial attacks use crafted inputs (perturbed images, adversarial suffixes, jailbreaks) to cause errors. Defend with adversarial training, input preprocessing, anomaly detection, ensembles, rate limits and red teaming.</p>
+</blockquote>
+<p class="q" id="SF10"><strong><span class="qid">SF10</span> What is data poisoning, and how can it affect AI models? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Data poisoning injects malicious or biased examples into training/fine-tuning/retrieval data to implant backdoors or degrade behavior. Defend with data provenance, filtering, anomaly detection, access controls and model testing for backdoors.</p>
+</blockquote>
+<p class="q" id="SF11"><strong><span class="qid">SF11</span> What is responsible AI, and what frameworks exist for implementing it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Responsible AI means building AI that's fair, transparent, safe, private and accountable. Frameworks: NIST AI RMF, EU AI Act, OECD principles, ISO/IEC 42001, Microsoft/Google responsible AI standards.</p>
+</blockquote>
+<p class="q" id="SF12"><strong><span class="qid">SF12</span> What is the EU AI Act, and how does it affect AI engineering? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The EU AI Act classifies AI by risk: banned practices, high-risk systems (hiring, credit, health) with strict requirements (risk management, data governance, documentation, logging, human oversight), limited-risk transparency duties and general-purpose model obligations. Engineers must build documentation, logging, testing and oversight into systems.</p>
+</blockquote>
+<p class="q" id="SF13"><strong><span class="qid">SF13</span> What is model card documentation, and why is it important? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A model card documents a model's intended use, training data, performance, limitations, biases, safety tests and risks. It supports transparency, safe use and compliance.</p>
+</blockquote>
+<p class="q" id="SF14"><strong><span class="qid">SF14</span> What is differential privacy, and how can it be applied during model training? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Differential privacy adds calibrated noise (e.g., DP-SGD clips per-example gradients and adds noise) so no single person's data significantly changes the model, giving a measurable privacy guarantee (epsilon) at some accuracy cost.</p>
+</blockquote>
+<p class="q" id="SF15"><strong><span class="qid">SF15</span> What is federated learning, and how does it protect data privacy? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Federated learning trains models on devices or sites where data lives; only model updates are sent to a server and aggregated. Raw data never leaves, often combined with secure aggregation and differential privacy.</p>
+<p><strong>Real-world:</strong> Phone keyboards learn next-word suggestions without uploading your typing.</p>
+</blockquote>
+<p class="q" id="SF16"><strong><span class="qid">SF16</span> What is the NIST AI Risk Management Framework (AI RMF)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>NIST AI RMF is a voluntary US framework with four functions - Govern, Map, Measure, Manage - to identify and reduce AI risks across the lifecycle with trustworthy AI characteristics (valid, safe, secure, explainable, private, fair).</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="SF17"><strong><span class="qid">SF17</span> How do you implement input and output guardrails for AI systems? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Input guardrails: validate length/format, detect injection, PII and off-topic requests. Output guardrails: check schema, toxicity, PII, grounding and policy before returning. Use rules plus classifiers and LLM judges, log blocks and tune false positives.</p>
+</blockquote>
+<p class="q" id="SF18"><strong><span class="qid">SF18</span> How do you detect and mitigate bias in AI systems? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Audit data and outputs across groups, use fairness metrics, counterfactual tests, rebalance or augment data, add debiasing in training or post-processing, set human review and monitor continuously.</p>
+</blockquote>
+<p class="q" id="SF19"><strong><span class="qid">SF19</span> How do you build trust with users in AI-powered applications? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Be transparent that it's AI, show sources and uncertainty, give users control and feedback, set honest limitations, provide consistent behavior, handle errors gracefully, and protect privacy.</p>
+</blockquote>
+<p class="q" id="SF20"><strong><span class="qid">SF20</span> How do you implement content safety filters for AI-generated content? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Run toxicity, hate, sexual, violence and self-harm classifiers (or moderation APIs) on prompts and outputs, apply policy thresholds, add human review for borderline, and monitor false positives and negatives.</p>
+</blockquote>
+<p class="q" id="SF21"><strong><span class="qid">SF21</span> How do you handle copyright and intellectual property concerns with AI-generated content? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Check training data licenses, avoid reproducing protected text/images (filters, similarity checks), offer indemnity or provenance when possible, give attribution, follow local law and have a takedown process. Get legal advice.</p>
+</blockquote>
+<p class="q" id="SF22"><strong><span class="qid">SF22</span> How do you implement audit trails and logging for AI decisions? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Log inputs, model/prompt version, outputs, retrieved sources, decisions, user and timestamps in immutable, access-controlled storage with retention rules and PII protection, so any decision can be reconstructed.</p>
+</blockquote>
+<p class="q" id="SF23"><strong><span class="qid">SF23</span> You removed PII, but users were re-identified from anonymized data. How do you prevent re-identification? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Anonymization alone is weak. Use k-anonymity, l-diversity, differential privacy, aggregation, remove quasi-identifiers (zip, birth date, gender combinations), limit access and test linkage attacks.</p>
+</blockquote>
+<p class="q" id="SF24"><strong><span class="qid">SF24</span> A pre-trained model from an open-source repo may contain a hidden backdoor. How do you detect it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Prefer trusted sources and check hashes/signatures, use safe formats (safetensors, not pickle), scan for malicious code, test for backdoor triggers (neural cleanse, behavioral tests), run in a sandbox and evaluate behavior thoroughly.</p>
+</blockquote>
+<p class="q" id="SF25"><strong><span class="qid">SF25</span> Radiologists agree with AI 98% of the time, even when it is wrong. How do you prevent human over-reliance on AI? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Counter automation bias: show uncertainty and explanations, require independent human assessment before seeing AI output (sometimes), display AI errors in training, audit disagreements, calibrate trust and monitor human override rates.</p>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="SF26"><strong><span class="qid">SF26</span> How do you handle misuse and abuse of AI systems in production? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Rate limit and detect abuse patterns, use moderation, authenticate users, block known bad actors, monitor logs, have usage policies and enforcement, and provide reporting and incident handling.</p>
+</blockquote>
+<p class="q" id="SF27"><strong><span class="qid">SF27</span> How would you design an AI incident response plan? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Define severity levels, roles and on-call, detection and triage, containment (kill switch, rollback), communication (users, regulators), root-cause analysis, fixes, regression tests and blameless post-mortems; rehearse with drills.</p>
+</blockquote>
+<p class="q" id="SF28"><strong><span class="qid">SF28</span> Your healthcare chatbot gives medical diagnoses it should not make. How do you add safety guardrails? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Add scope restrictions (no diagnosis, give general information only), disclaimers, retrieval from vetted sources, red-flag symptom detection with escalation to emergency/clinician, refusal classifiers, clinical review and audit logs.</p>
+</blockquote>
+<p class="q" id="SF29"><strong><span class="qid">SF29</span> Your AI system is reproducing copyrighted material verbatim. How do you prevent this? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use output similarity/duplicate detectors against known works, reduce memorization (dedupe training data), instruct and filter against reproducing copyrighted text, limit long verbatim quoting, and keep takedown processes.</p>
+</blockquote>
+<p class="q" id="SF30"><strong><span class="qid">SF30</span> Your resume screening AI rejects more female candidates for engineering roles. How do you fix gender bias? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Audit the training data and features for bias, remove gender-proxy features, rebalance or reweight, apply fairness constraints, anonymize resumes, evaluate by group, use human oversight and monitor continuously.</p>
+</blockquote>
+<p class="q" id="SF31"><strong><span class="qid">SF31</span> Your AI model passes bias checks by gender and race separately, but fails for intersectional groups. How do you handle it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Evaluate subgroups at intersections (e.g., Black women), ensure enough data per slice, use intersectional metrics and slice-based testing, augment data and mitigate for the worst-off groups.</p>
+</blockquote>
+<p class="q" id="SF32"><strong><span class="qid">SF32</span> Your AI denied a loan, and the customer demands a GDPR explanation. How do you provide one? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Provide a meaningful explanation of the logic and main factors (SHAP/reason codes), human review rights, and a way to contest the decision (GDPR Article 22 and 15). Keep model decisions documented and explainable.</p>
+</blockquote>
+<p class="q" id="SF33"><strong><span class="qid">SF33</span> A user invokes the right to be forgotten, but their data is in your model weights. How do you comply? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Delete the user's data from datasets, indexes and logs; for weights, retrain or fine-tune without it when feasible, use machine unlearning techniques, or architectures that avoid storing personal data in weights (RAG with deletable stores). Document the approach and consult legal.</p>
+</blockquote>
+<p class="q" id="SF34"><strong><span class="qid">SF34</span> The EU AI Act may classify your AI system as high-risk. How do you comply? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Classify the system, implement risk management, data governance, technical documentation, logging, transparency, human oversight, accuracy and robustness testing, conformity assessment and post-market monitoring.</p>
+</blockquote>
+<p class="q" id="SF35"><strong><span class="qid">SF35</span> Your differentially private model lost significant accuracy. How do you balance privacy and utility? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Tune the privacy budget (epsilon), use more data, larger batches, better clipping, pre-train on public data then fine-tune with DP, and pick the privacy-utility point acceptable for the risk.</p>
+</blockquote>
+<p class="q" id="SF36"><strong><span class="qid">SF36</span> One malicious participant is poisoning your federated learning model. How do you defend against it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use robust aggregation (median, trimmed mean, Krum), update clipping and anomaly detection, authenticate participants, reputation scores and secure aggregation with validation of updates.</p>
+</blockquote>
+<p class="q" id="SF37"><strong><span class="qid">SF37</span> Your AI hiring model uses proxy features for protected attributes. How do you eliminate proxy discrimination? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Remove or test proxies (zip code, school), run correlation and fairness audits, use causal analysis, adversarial debiasing or constraints, and validate outcomes by group.</p>
+</blockquote>
+<p class="q" id="SF38"><strong><span class="qid">SF38</span> Your predictive model creates a feedback loop of biased outcomes. How do you break it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Break feedback loops by monitoring outcomes by group, using randomization/exploration, correcting for selection bias, retraining with counterfactual or independent data, and having human oversight and periodic audits.</p>
+</blockquote>
+<p class="q" id="SF39"><strong><span class="qid">SF39</span> Your AI generates fake news images. How do you implement watermarking for AI-generated content? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Embed invisible watermarks (e.g., SynthID), attach C2PA provenance metadata, offer detection tools, label content and restrict harmful prompts. Watermarks can degrade, so combine methods.</p>
+</blockquote>
+<p class="q" id="SF40"><strong><span class="qid">SF40</span> Your AI denies a service, and the user has no way to challenge it. How do you design an appeals process? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Provide clear notice of automated decisions, reason codes, human review channel with SLAs, a way to submit more information, logs of decisions and tracked appeal outcomes that feed model improvement.</p>
+</blockquote>
+<p class="q" id="SF41"><strong><span class="qid">SF41</span> An auditor asks why your AI rejected a request 6 months ago, and you have no logs. How do you build audit trails? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Build immutable audit logs now, capturing model/prompt versions, inputs, outputs, features, decision and timestamps; keep them for the required retention period with access controls and privacy handling.</p>
+</blockquote>
+<p class="q" id="SF42"><strong><span class="qid">SF42</span> Your LLM's training data was deliberately poisoned by an adversary. How do you respond? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Contain by stopping use, identify poisoned data via provenance and anomaly detection, remove it, retrain or fine-tune from clean checkpoints, add data validation, and disclose and monitor per policy.</p>
+</blockquote>
+<p class="q" id="SF43"><strong><span class="qid">SF43</span> Your AI mental health chatbot gave harmful advice to a user in crisis. How do you mitigate harm? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Immediately pause or restrict, add crisis detection with safe responses (crisis resources and human escalation), no medical advice, clinician oversight, red team with vulnerable-user scenarios, review incidents and notify as required.</p>
+</blockquote>
+<p class="q" id="SF44"><strong><span class="qid">SF44</span> Your AI system caused incorrect critical decisions. How do you run a blameless post-mortem? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Reconstruct a timeline using logs, focus on system and process causes not individuals, find contributing factors (data, prompts, controls), define action items with owners, add tests and monitoring, and share learnings.</p>
+</blockquote>
+<p class="q" id="SF45"><strong><span class="qid">SF45</span> Your content moderation flags normal cultural expressions as offensive in other markets. How do you adapt cross-culturally? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use region-specific policies and local-language reviewers, culturally diverse training and evaluation data, context-aware classification, configurable thresholds, appeals, and ongoing feedback from regional experts.</p>
+</blockquote>
+<p class="q" id="SF46"><strong><span class="qid">SF46</span> Your AI training produces massive carbon emissions. How do you reduce environmental impact? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use smaller or distilled models, efficient training (mixed precision, sparse), better data selection, reuse pre-trained models and fine-tune with LoRA, run in regions with clean energy, improve hardware utilization and report emissions.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

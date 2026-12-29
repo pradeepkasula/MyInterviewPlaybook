@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behavioral and Scenario-Based Questions Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Judgment, ownership and communication for AI roles.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#scenarios">Scenarios and design <span class="cnt">22</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/" class="here">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">Behavioral and Scenario-Based Questions</h1><p class="subtitle">Judgment, ownership and communication for AI roles.</p><p class="intro">22 questions: Scenarios and design 22. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="BH1"><strong><span class="qid">BH1</span> What is AI Engineering, and how does it differ from Machine Learning Engineering? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>AI engineering builds products on top of pre-trained foundation models (prompting, RAG, agents, evaluation, serving, safety). ML engineering mostly trains and deploys custom models from data (features, training pipelines, tuning). AI engineers focus on integration, evals and reliability rather than model training.</p>
+<pre class="mermaid">flowchart LR
+  S[Situation] --&gt; T[Task] --&gt; A[Action] --&gt; R[Result] --&gt; L[Lesson]</pre>
+</blockquote>
+<p class="q" id="BH2"><strong><span class="qid">BH2</span> How do you decide whether a problem needs AI or a traditional software solution? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use AI when the task is fuzzy, language-heavy or has too many rules to code (summarizing, classification of free text, extraction, conversation). Use traditional software when rules are clear, outputs must be exact, or errors are costly. Often combine them: AI for understanding, code for decisions.</p>
+</blockquote>
+<p class="q" id="BH3"><strong><span class="qid">BH3</span> How do you measure the ROI of an AI feature? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Compare benefits (time saved, conversion, deflection, revenue) to total cost (tokens, infrastructure, engineering, evaluation, review). Define a baseline, run an A/B test, track task success and cost per outcome, and report payback period.</p>
+<p><strong>Real-world:</strong> Support bot deflects 30% of tickets at $0.10 each vs $5 human handling.</p>
+</blockquote>
+<p class="q" id="BH4"><strong><span class="qid">BH4</span> How do you handle hallucinations when they occur in a production AI system? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Contain it quickly (feature flag, fallback, warning), log the case, find the root cause (retrieval, prompt, model), fix and add it to the regression set, add guardrails or verification, communicate to affected users and monitor.</p>
+</blockquote>
+<p class="q" id="BH5"><strong><span class="qid">BH5</span> How do you decide between using an LLM API vs self-hosting an open-source model? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>API for speed, best quality, low ops and low volume. Self-host for privacy/compliance, high steady volume, customization or latency control. Decide by data sensitivity, cost at scale, quality needs, team skills and vendor risk; start with APIs and move if justified.</p>
+</blockquote>
+<p class="q" id="BH6"><strong><span class="qid">BH6</span> How do you manage stakeholder expectations for AI projects? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Be honest: show demos with real failure cases, define success metrics and acceptable error rates early, deliver in stages, report progress with evals, and explain that AI is probabilistic and needs ongoing tuning.</p>
+</blockquote>
+<p class="q" id="BH7"><strong><span class="qid">BH7</span> Describe your approach to debugging a poor-performing RAG system. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Debug in stages: check whether the answer exists in the corpus, whether it was retrieved, whether it was ranked in the top-k, whether the context was used correctly by the LLM. Fix parsing, chunking, embeddings, hybrid search, reranking and prompts accordingly using a labeled test set.</p>
+</blockquote>
+<p class="q" id="BH8"><strong><span class="qid">BH8</span> How do you stay current with the rapidly evolving AI landscape? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Follow papers, model release notes and engineering blogs, build small prototypes, run my own evals on new models, join communities, and focus on fundamentals so I can judge new tools.</p>
+<p><strong>Real-world:</strong> Reading arXiv summaries, provider changelogs and trying new models on my eval set.</p>
+</blockquote>
+<p class="q" id="BH9"><strong><span class="qid">BH9</span> How do you balance innovation with reliability in AI systems? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Ship new capabilities behind flags and canaries, gate changes with evals, keep fallbacks and monitoring, and limit blast radius. Experiment in low-risk areas first and promote when metrics are stable.</p>
+</blockquote>
+<p class="q" id="BH10"><strong><span class="qid">BH10</span> Tell me about a challenging AI project you worked on. What was the problem? What approach did you take? What trade-offs did you make? What was the outcome? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use the STAR format: Situation (the business problem), Task (my role), Action (design choices, e.g., RAG vs fine-tuning, evals, trade-offs like latency vs quality), Result (measured impact such as accuracy, cost, adoption) and lessons learned. Include numbers and a failure you fixed.</p>
+</blockquote>
+<p class="q" id="BH11"><strong><span class="qid">BH11</span> How would you handle a situation where an AI model produces biased or harmful outputs in production? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Immediately mitigate (disable or filter, rollback), investigate the pattern, add test cases and guardrails, review the data and prompts, retrain or adjust, notify stakeholders and run a post-mortem with monitoring improvements.</p>
+</blockquote>
+<p class="q" id="BH12"><strong><span class="qid">BH12</span> How do you approach cost optimization for an AI system that's exceeding budget? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Analyze cost by feature, model and token usage; route simple tasks to smaller models, cache, shorten prompts, limit outputs, batch, and negotiate pricing or self-host if volume justifies it, validating quality after each change.</p>
+</blockquote>
+<p class="q" id="BH13"><strong><span class="qid">BH13</span> Describe a time when you had to choose between model accuracy and latency. How did you make the decision? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Explain how I measured both on real data, what users needed (e.g., chat needs under 2 s), tried smaller models, caching and streaming, and chose the option meeting the SLA with acceptable quality, with a fallback to the higher-quality path when needed.</p>
+</blockquote>
+<p class="q" id="BH14"><strong><span class="qid">BH14</span> How would you handle a situation where your AI system's quality degrades over time? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Set up monitoring and periodic evals on fresh samples, check for data drift, model/provider updates, prompt changes and knowledge staleness, pin model versions, refresh retrieval data, and retrain or update prompts when metrics fall.</p>
+</blockquote>
+<p class="q" id="BH15"><strong><span class="qid">BH15</span> How do you communicate AI limitations to non-technical stakeholders? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use plain language and examples: it predicts likely text, so it can be wrong; we reduce risk with sources, checks and human review; show measured accuracy and failure cases; and describe what it should and shouldn't be used for.</p>
+</blockquote>
+<p class="q" id="BH16"><strong><span class="qid">BH16</span> How would you approach building an AI feature with limited labeled data? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Start with prompting and RAG, use few-shot examples, generate synthetic data and have experts review it, active learning to label the most informative items, transfer learning with LoRA, and collect production feedback to grow the dataset.</p>
+</blockquote>
+<p class="q" id="BH17"><strong><span class="qid">BH17</span> Describe your experience working with cross-functional teams on AI projects. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Work with product, design, domain experts, data and security teams: align on goals and metrics, share eval results, involve experts in labeling and review, document decisions, and keep regular demos.</p>
+</blockquote>
+<p class="q" id="BH18"><strong><span class="qid">BH18</span> Where do you see AI engineering heading in the next 3-5 years? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>More agents and automation, smaller efficient and on-device models, stronger reasoning, multimodal and voice interfaces, standard protocols like MCP, evaluation and observability maturing, and stricter regulation, shifting the work toward systems, evals and safety.</p>
+</blockquote>
+<p class="q" id="BH19"><strong><span class="qid">BH19</span> Why are you interested in this AI engineering role? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Connect my experience to the company's product: I enjoy shipping reliable AI systems end to end, the team works on problems I find meaningful, and I'm keen to grow in evaluation, agents and production scale. Be specific about the company and role.</p>
+</blockquote>
+<p class="q" id="BH20"><strong><span class="qid">BH20</span> Your PM wants to ship an AI feature with a 15% hallucination rate on edge cases. How do you communicate the risk? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Present data: show failure examples and their impact, estimate the cost (support burden, legal risk, trust), and offer options: limit scope, add human review or verification, lower-risk rollout with a flag, set a target rate and monitoring plan. Let the decision-makers choose with clear risk.</p>
+</blockquote>
+<p class="q" id="BH21"><strong><span class="qid">BH21</span> A non-technical executive asks why your AI feature cannot be 100% accurate. How do you explain LLM limitations? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Explain that LLMs predict likely words rather than look up facts, so some errors are unavoidable; we can reduce them with grounding, checks and review, but never to zero. Compare to a smart new employee who sometimes misremembers, so we add verification where mistakes are costly.</p>
+</blockquote>
+<p class="q" id="BH22"><strong><span class="qid">BH22</span> You need to choose between a complex agentic system that scores 15% better on benchmarks, or a simpler RAG pipeline that is easier to maintain. How do you decide? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Choose the simpler RAG unless the agentic system's gain is meaningful for users: compare maintainability, cost, latency, failure modes and the value of 15% on the real metric (not benchmarks). Start simple, measure, and add complexity only where evals show it pays off.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

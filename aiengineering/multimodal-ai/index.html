@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multimodal AI Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Vision-language models, speech, voice agents and image generation.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">13</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">41</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">7</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/" class="here">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">Multimodal AI</h1><p class="subtitle">Vision-language models, speech, voice agents and image generation.</p><p class="intro">61 questions: Beginner 13 &middot; Intermediate 41 &middot; Scenarios and design 7. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="MM1"><strong><span class="qid">MM1</span> What are Multimodal AI models, and how do they process different types of data? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Multimodal models handle several data types (text, images, audio, video). Each modality is encoded into embeddings, projected into a shared space or token stream, and processed by a Transformer that generates text or other outputs.</p>
+<pre class="mermaid">flowchart LR
+  IMG[Image] --&gt; VE[Vision encoder] --&gt; PJ[Projector] --&gt; TK[Image tokens]
+  TX[Text tokens] --&gt; LLM[LLM]
+  TK --&gt; LLM --&gt; ANS[Answer]</pre>
+</blockquote>
+<p class="q" id="MM2"><strong><span class="qid">MM2</span> What is a Vision-Language-Action (VLA) model, and how does it work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A VLA model takes images plus a language instruction and outputs robot actions (as tokens or continuous controls). A VLM backbone understands the scene and instruction; an action head predicts motor commands (RT-2, OpenVLA).</p>
+<p><strong>Real-world:</strong> "Pick up the red cup" -&gt; camera image + text -&gt; gripper movements.</p>
+</blockquote>
+<p class="q" id="MM3"><strong><span class="qid">MM3</span> What are the key architectures for multi-modal models? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Common designs: (1) encoder + projector + LLM (LLaVA), (2) cross-attention fusion (Flamingo), (3) native multimodal tokens trained end-to-end (Gemini-style), and (4) dual encoders (CLIP).</p>
+</blockquote>
+<p class="q" id="MM4"><strong><span class="qid">MM4</span> What is text-to-speech (TTS), and what models are used for it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>TTS converts text to speech. Modern pipelines: text normalization -&gt; acoustic model (Tacotron, VITS, neural codec LMs) -&gt; vocoder/codec decoder. Examples: ElevenLabs, XTTS, Bark, VITS, Kokoro.</p>
+</blockquote>
+<p class="q" id="MM5"><strong><span class="qid">MM5</span> What is SSML, and how do you use it to control how a voice agent speaks? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>SSML is XML markup for TTS controlling pauses (break), speed (prosody rate), pitch, emphasis, pronunciation (phoneme/sub) and say-as (dates, numbers). It makes speech sound natural and accurate.</p>
+</blockquote>
+<p class="q" id="MM6"><strong><span class="qid">MM6</span> What is the difference between half-duplex and full-duplex voice agents? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Half-duplex: one side talks at a time (turn-based). Full-duplex: both can speak and listen simultaneously, enabling natural overlap and backchannels like "mm-hmm", but is harder to model and engineer.</p>
+</blockquote>
+<p class="q" id="MM7"><strong><span class="qid">MM7</span> What is the difference between SIP and RTP? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>SIP is the signaling protocol that sets up, modifies and ends calls (who calls whom). RTP carries the actual audio media packets once the call is established.</p>
+</blockquote>
+<p class="q" id="MM8"><strong><span class="qid">MM8</span> What is multi-modal RAG, and how does it differ from text-only RAG? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Multi-modal RAG retrieves images, tables, audio or video as well as text, using multimodal embeddings or captions/OCR/transcripts, and feeds them into a multimodal LLM. Text-only RAG can't see visual content.</p>
+</blockquote>
+<p class="q" id="MM9"><strong><span class="qid">MM9</span> What are multi-modal embeddings, and how are they used for cross-modal search? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Multi-modal embeddings place text, images (and audio) in the same vector space (CLIP, SigLIP, ImageBind), so a text query can retrieve images or vice versa by nearest neighbor search.</p>
+</blockquote>
+<p class="q" id="MM10"><strong><span class="qid">MM10</span> What are the challenges of real-time multi-modal AI processing? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Challenges: high bandwidth and compute, synchronization across streams, latency, memory, noisy inputs, model size and costs. Solutions: streaming encoders, frame sampling, smaller models, edge processing and caching.</p>
+</blockquote>
+<p class="q" id="MM11"><strong><span class="qid">MM11</span> What is visual question answering (VQA)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>VQA answers questions about an image ("How many dogs?"). Models combine image and question encoders (or a VLM) to produce a text answer.</p>
+</blockquote>
+<p class="q" id="MM12"><strong><span class="qid">MM12</span> What is document understanding, and how do models parse documents with layouts? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Document understanding extracts structured information from layout-rich documents (invoices, forms, tables) using OCR plus layout-aware models (LayoutLM, Donut, VLMs) that understand text, position and visuals.</p>
+</blockquote>
+<p class="q" id="MM13"><strong><span class="qid">MM13</span> What is text-to-video generation, and what are the current state-of-the-art approaches? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Text-to-video uses latent diffusion transformers (Sora-style, Veo, Kling, Runway) that denoise spatio-temporal latents conditioned on text, keeping temporal consistency across frames. Challenges are physics, long durations and cost.</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="MM14"><strong><span class="qid">MM14</span> How do vision-language models process images? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A vision encoder (ViT) splits the image into patches and converts them to embeddings; a projector maps them into the LLM's embedding space; the LLM attends to image tokens plus text to answer or describe.</p>
+</blockquote>
+<p class="q" id="MM15"><strong><span class="qid">MM15</span> How do LLMs process audio or speech input? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Audio is converted to spectrograms or codec tokens and encoded (Whisper-like encoder) into embeddings fed to the LLM, or transcribed first by ASR. Native audio models consume audio tokens directly and can respond with speech.</p>
+</blockquote>
+<p class="q" id="MM16"><strong><span class="qid">MM16</span> How do Image Embeddings work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Image embeddings are vectors from vision models (CNN/ViT) capturing visual content so similar images are close. Used for similarity search, classification, clustering and as inputs to VLMs.</p>
+</blockquote>
+<p class="q" id="MM17"><strong><span class="qid">MM17</span> How does CLIP work, and why is it important for multi-modal AI? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>CLIP trains an image encoder and a text encoder with contrastive learning on hundreds of millions of image-caption pairs so matching pairs have high similarity. It enables zero-shot classification, text-to-image search and is the base of many multimodal systems.</p>
+</blockquote>
+<p class="q" id="MM18"><strong><span class="qid">MM18</span> How does image generation work with diffusion models (Stable Diffusion, DALL-E, Flux)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Diffusion starts from noise and iteratively denoises it with a network (U-Net or DiT) conditioned on the text embedding, usually in a compressed latent space (Stable Diffusion), guided by classifier-free guidance. A decoder turns the final latent into an image.</p>
+</blockquote>
+<p class="q" id="MM19"><strong><span class="qid">MM19</span> How does speech-to-text (Whisper) work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Whisper is an encoder-decoder Transformer trained on 680K hours of multilingual audio. Audio is converted to log-mel spectrograms, encoded, and the decoder predicts text tokens (with language/task tokens) in 30-second windows.</p>
+</blockquote>
+<p class="q" id="MM20"><strong><span class="qid">MM20</span> How do you make a Transformer-based ASR model work in streaming mode? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use chunked/causal attention windows with limited look-ahead, process audio in small chunks with state caching, use CTC/transducer decoders and endpointing, and emit partial transcripts that are corrected as more audio arrives.</p>
+</blockquote>
+<p class="q" id="MM21"><strong><span class="qid">MM21</span> Budget the end-to-end latency for a real-time voice agent (VAD, ASR, LLM, TTS, network). Where does the time go? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Typical budget: network 50-100 ms, VAD/endpointing 200-500 ms, ASR final 100-300 ms, LLM first token 200-500 ms, TTS first audio 100-200 ms. Most time goes to endpointing wait and LLM first token. Streaming every stage and overlapping them cuts latency.</p>
+</blockquote>
+<p class="q" id="MM22"><strong><span class="qid">MM22</span> What is turn-taking in a voice AI agent, and how does it detect when the user has finished speaking? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Turn-taking decides when the user has finished. Use VAD plus silence thresholds and semantic end-of-turn models (does the sentence sound complete?), prosody cues and adaptive timeouts, to avoid cutting people off or waiting too long.</p>
+</blockquote>
+<p class="q" id="MM23"><strong><span class="qid">MM23</span> How does sentence chunking reduce the latency of a voice agent? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Start TTS as soon as the LLM produces the first complete sentence or clause instead of waiting for the full response. The user hears audio sooner, while later sentences generate in parallel.</p>
+</blockquote>
+<p class="q" id="MM24"><strong><span class="qid">MM24</span> What is speculative (preemptive) LLM generation in a voice agent, and how does it reduce latency? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Speculative generation starts the LLM on the partial transcript before the user finishes (or predicts end of turn) and keeps the result if the final transcript matches, discarding it otherwise. It hides latency in the common case.</p>
+</blockquote>
+<p class="q" id="MM25"><strong><span class="qid">MM25</span> What are filler phrases in a voice agent, and how do they hide the latency of a tool call? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Short phrases like "Let me check that for you" play while a tool call runs, so there's no awkward silence. Keep them natural, varied and only used when a call exceeds a threshold.</p>
+</blockquote>
+<p class="q" id="MM26"><strong><span class="qid">MM26</span> How do you handle a slow or long-running tool call in a voice agent? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Acknowledge verbally, run the tool asynchronously, give progress updates or hold music, keep listening for interruptions, set timeouts, offer a callback, and summarize results briefly when ready.</p>
+</blockquote>
+<p class="q" id="MM27"><strong><span class="qid">MM27</span> How is writing a system prompt for a voice agent different from writing one for a text chatbot? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Voice prompts need short spoken-style sentences, no markdown/lists/emojis, numbers and dates spoken naturally, confirmation of key details, brief turns, and handling of interruptions and misheard words.</p>
+</blockquote>
+<p class="q" id="MM28"><strong><span class="qid">MM28</span> How does function calling (tool calling) work in a voice agent? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The LLM emits a tool call (e.g., check_order(id)) from the transcript; the app runs it, and the result is returned for a spoken answer. Add confirmations before consequential actions and filler speech during the call.</p>
+</blockquote>
+<p class="q" id="MM29"><strong><span class="qid">MM29</span> How do you reliably capture structured inputs like dates, phone numbers, and addresses in a voice agent? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Ask one item at a time, read it back for confirmation ("Is that 9-8-7...?"), use ASR with digit/format hints and normalization, allow corrections, validate (date parser, phone regex), and use DTMF fallback.</p>
+</blockquote>
+<p class="q" id="MM30"><strong><span class="qid">MM30</span> How do you make a TTS model pronounce names, brands, and acronyms correctly? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use pronunciation dictionaries/lexicons, phoneme tags in SSML, respell hard words phonetically, expand acronyms in text normalization, and test with a pronunciation checklist.</p>
+</blockquote>
+<p class="q" id="MM31"><strong><span class="qid">MM31</span> How do you control the emotion, speed, and speaking style of a TTS voice? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use models/voices supporting style tags or parameters, SSML prosody, reference audio prompts or emotion controls, and set the text with cues. Keep a consistent persona and test for naturalness.</p>
+</blockquote>
+<p class="q" id="MM32"><strong><span class="qid">MM32</span> How do you fine-tune a TTS model on a custom voice, and when would you use zero-shot voice cloning instead? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Fine-tune (LoRA or full) on 30 minutes to a few hours of clean, consistent studio audio for the best quality. Zero-shot cloning needs only a few seconds of reference audio and no training, but is less faithful. Use zero-shot for prototypes, fine-tuning for production brand voices (with consent).</p>
+</blockquote>
+<p class="q" id="MM33"><strong><span class="qid">MM33</span> How do you reduce hallucinations like skipped words, repeated words, and strange sounds in a TTS model? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use cleaner and aligned training data, shorter text chunks, lower temperature/repetition penalty, better text normalization, chunk long inputs by sentence, alignment-based or non-autoregressive models, and automated ASR round-trip checks.</p>
+</blockquote>
+<p class="q" id="MM34"><strong><span class="qid">MM34</span> How do you improve ASR accuracy on domain-specific words like product names, medicine names, and people's names? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Add custom vocabulary/boosting or phrase hints, use language-model biasing, post-correct with an LLM and domain lexicon, fine-tune on domain audio, and use fuzzy matching against known entity lists.</p>
+</blockquote>
+<p class="q" id="MM35"><strong><span class="qid">MM35</span> How do you fine-tune an ASR model like Whisper on a new domain or accent? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Collect hours of labeled audio with accents/domain terms, normalize text, fine-tune with LoRA or full fine-tuning (low learning rate), evaluate WER on held-out data, and avoid forgetting by mixing general data.</p>
+</blockquote>
+<p class="q" id="MM36"><strong><span class="qid">MM36</span> How do you make a voice agent work well with different accents and noisy environments? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Train and evaluate with diverse accents and noise augmentation, use noise suppression, accent-robust or multilingual models, domain adaptation, confidence thresholds with confirmation, and let users repeat.</p>
+</blockquote>
+<p class="q" id="MM37"><strong><span class="qid">MM37</span> How do you handle a user who switches languages in the middle of a call in a voice agent? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use language ID on short windows, multilingual ASR/TTS models (code-switching support), update the agent language dynamically, confirm with the user, and keep the LLM prompt language-agnostic.</p>
+</blockquote>
+<p class="q" id="MM38"><strong><span class="qid">MM38</span> How do you detect the user's emotion and make a voice agent respond with the right tone? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use speech emotion recognition (prosody + text sentiment), adjust response style, speed and empathy, escalate frustrated callers to humans, and avoid over-claiming emotion detection accuracy.</p>
+</blockquote>
+<p class="q" id="MM39"><strong><span class="qid">MM39</span> How do you handle speech recognition (ASR) errors in a voice agent? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use confidence scores, confirm critical entities, keep n-best alternatives, ask clarifying questions, apply LLM-based repair with context, and offer alternatives such as spelling or DTMF.</p>
+</blockquote>
+<p class="q" id="MM40"><strong><span class="qid">MM40</span> How do you handle barge-in (user interruptions) in a voice agent? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Detect user speech while the agent speaks (VAD, echo cancellation), immediately stop TTS playback and clear buffered audio, truncate conversation history to what was actually spoken, and start listening.</p>
+</blockquote>
+<p class="q" id="MM41"><strong><span class="qid">MM41</span> Cascaded ASR + LLM + TTS vs native speech-to-speech models: what are the trade-offs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Cascaded (ASR + LLM + TTS): modular, best control, tools and RAG, easier debugging, but higher latency and loses prosody. Speech-to-speech: lower latency, natural prosody and interruptions, but harder control, tooling, auditing and customization.</p>
+</blockquote>
+<p class="q" id="MM42"><strong><span class="qid">MM42</span> WebRTC vs WebSocket for a voice agent: which would you use, and why? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>WebRTC is built for real-time audio: UDP transport, jitter buffering, echo cancellation and NAT traversal, the best for browser/mobile voice. WebSocket (TCP) is simpler and good for server-to-server streaming but suffers head-of-line blocking. Use WebRTC for clients, WebSocket between services.</p>
+</blockquote>
+<p class="q" id="MM43"><strong><span class="qid">MM43</span> Why does speech recognition perform worse on phone calls, and how do you improve it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Phone audio is narrowband (8 kHz), compressed (codecs) and noisy, so ASR degrades. Improve with telephony-trained models, 8 kHz fine-tuning, noise suppression, custom vocabulary and confirmations.</p>
+</blockquote>
+<p class="q" id="MM44"><strong><span class="qid">MM44</span> How do you detect whether an outbound call was answered by a human or a voicemail? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use answering machine detection: audio features (beep/greeting patterns, long uninterrupted speech), ASR keywords ("leave a message"), timing heuristics and classifier models, then hang up or leave a message accordingly.</p>
+</blockquote>
+<p class="q" id="MM45"><strong><span class="qid">MM45</span> How do you evaluate a voice AI agent? What metrics do you track? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Track task success rate, WER, end-to-end latency (p50/p95), interruption handling, turn-taking errors, call completion, escalation rate, user satisfaction, hallucination/policy errors and cost per call. Use simulated callers plus human review.</p>
+</blockquote>
+<p class="q" id="MM46"><strong><span class="qid">MM46</span> How do you implement guardrails in a real-time voice agent without adding latency? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Run guardrails in parallel with generation, use fast classifiers, check streamed sentences before TTS (small buffer), pre-approved responses for risky topics, and only block when necessary.</p>
+</blockquote>
+<p class="q" id="MM47"><strong><span class="qid">MM47</span> How do you scale a voice agent to handle thousands of concurrent calls? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Stateless horizontally scaled media and agent services, autoscaled GPU pools for ASR/TTS with batching, load balancers, connection limits, regional deployment, queueing for bursts, and monitoring per-stage latency.</p>
+</blockquote>
+<p class="q" id="MM48"><strong><span class="qid">MM48</span> What drives the cost per minute of a voice agent, and how do you reduce it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Cost per minute = telephony + ASR + LLM tokens + TTS + infrastructure. Reduce with smaller/cheaper models, shorter prompts and responses, caching common responses, efficient TTS, batching, and avoiding silence/long calls.</p>
+</blockquote>
+<p class="q" id="MM49"><strong><span class="qid">MM49</span> How do you build a system that processes both images and text? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use a VLM/multimodal LLM, add OCR/captioning where needed, process images with text in one prompt, store embeddings for search, and handle large images/resolution and costs.</p>
+</blockquote>
+<p class="q" id="MM50"><strong><span class="qid">MM50</span> How do you evaluate multi-modal AI systems? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use task benchmarks (VQA, captioning, OCR), human evaluation, hallucination checks on grounded objects (POPE), cross-modal retrieval metrics and domain-specific test sets.</p>
+</blockquote>
+<p class="q" id="MM51"><strong><span class="qid">MM51</span> How do you handle video understanding with AI? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Sample frames (keyframes or fixed fps), add audio transcript and timestamps, use video-capable VLMs, summarize in segments hierarchically, and index for retrieval by time.</p>
+</blockquote>
+<p class="q" id="MM52"><strong><span class="qid">MM52</span> How do you fine-tune a vision-language model? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Collect image-text instruction data, choose a base VLM, fine-tune the projector and LoRA on the LLM (optionally the vision encoder), use mixed data to avoid forgetting, and evaluate on domain benchmarks.</p>
+</blockquote>
+<p class="q" id="MM53"><strong><span class="qid">MM53</span> How do you handle multi-modal content moderation? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Run classifiers for each modality (image, audio, text, video frames) and a combined context check, since harm may emerge only from combinations; use human review for borderline and keep latency low with fast first-pass models.</p>
+</blockquote>
+<p class="q" id="MM54"><strong><span class="qid">MM54</span> Explain Multimodal Fusion Techniques: Early Fusion vs Late Fusion. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Early fusion combines modalities at the input/feature level so the model learns joint representations (rich cross-modal interactions, more compute). Late fusion processes each modality separately and combines outputs (decisions or embeddings) later (simpler, modular, less interaction).</p>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="MM55"><strong><span class="qid">MM55</span> What are the latency and cost considerations for multi-modal AI in production? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Images cost many tokens (resolution tiles), increasing latency and cost. Reduce by resizing/cropping, using lower detail modes, caching embeddings, processing only needed frames, and using smaller models for easy tasks.</p>
+</blockquote>
+<p class="q" id="MM56"><strong><span class="qid">MM56</span> Your vision-language model generates factually incorrect image descriptions. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Improve with better and more grounded training data, higher image resolution, region/object grounding, RLHF for factuality, tool use (OCR/detectors), and verification prompts or consistency checks.</p>
+</blockquote>
+<p class="q" id="MM57"><strong><span class="qid">MM57</span> Your VLM answers single-image questions but fails on multi-page documents. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Add page-level processing: split pages, run OCR/layout parsing, retrieve relevant pages, use long-context VLMs, summarize per page and combine, and fine-tune on multi-page data.</p>
+</blockquote>
+<p class="q" id="MM58"><strong><span class="qid">MM58</span> Your multimodal LLM ignores the image and generates descriptions from text alone. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Check that image tokens reach the LLM, fine-tune with image-dependent questions, balance data so text-only shortcuts don't work, use contrastive or grounding loss and test with blind (no image) baselines.</p>
+</blockquote>
+<p class="q" id="MM59"><strong><span class="qid">MM59</span> Your diffusion model ignores precise control requirements in text prompts. How do you improve controllability? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Add control conditioning (ControlNet, depth, pose, edges), IP-Adapter, layout/regional prompts, stronger text encoders (T5), prompt engineering, higher guidance scale, and fine-tuning (LoRA) on specific concepts.</p>
+</blockquote>
+<p class="q" id="MM60"><strong><span class="qid">MM60</span> Your diffusion model generates sharp but repetitive images. How do you balance quality vs diversity? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Lower classifier-free guidance scale or use dynamic guidance, add noise diversity (varied seeds), use diverse sampling, fine-tune with diverse data, and apply techniques that maximize diversity. High guidance gives sharp but similar images.</p>
+</blockquote>
+<p class="q" id="MM61"><strong><span class="qid">MM61</span> Your diffusion model takes too long per image. How do you speed up sampling? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use fewer sampling steps with fast solvers (DPM++, DDIM), distillation (LCM, SDXL Turbo, consistency models), smaller or quantized models, lower resolution plus upscaling, latent diffusion and batching.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

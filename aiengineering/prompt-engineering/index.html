@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Engineering Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Instructions, examples, structure and reliable behavior from a model.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">14</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">8</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">10</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/" class="here">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">Prompt Engineering</h1><p class="subtitle">Instructions, examples, structure and reliable behavior from a model.</p><p class="intro">32 questions: Beginner 14 &middot; Intermediate 8 &middot; Scenarios and design 10. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="PE1"><strong><span class="qid">PE1</span> What is prompt engineering, and why is it critical for AI applications? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Prompt engineering is designing instructions, context and examples so an LLM reliably does the task. It is the cheapest, fastest lever to improve quality before RAG or fine-tuning, and it directly controls accuracy, cost and safety.</p>
+<p><strong>Real-world:</strong> A clear prompt with role, task, format and examples can lift extraction accuracy from 70% to 95% without any training.</p>
+<pre class="mermaid">flowchart LR
+  T[Thought] --&gt; A[Action: tool call] --&gt; O[Observation] --&gt; T</pre>
+</blockquote>
+<p class="q" id="PE2"><strong><span class="qid">PE2</span> What is the difference between prompt engineering and context engineering? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Prompt engineering is wording the instruction. Context engineering is deciding everything that goes into the context window: instructions, retrieved docs, memory, tool results, history and their ordering/size. In agents, context engineering matters far more than clever wording.</p>
+</blockquote>
+<p class="q" id="PE3"><strong><span class="qid">PE3</span> What is in-context learning, and how does it differ from fine-tuning? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>In-context learning is the model adapting to a task from examples placed in the prompt, with no weight updates. Fine-tuning changes the weights permanently. ICL is instant and flexible but uses context tokens every call; fine-tuning bakes behavior in.</p>
+</blockquote>
+<p class="q" id="PE4"><strong><span class="qid">PE4</span> What is chain-of-thought (CoT) prompting, and when should you use it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>CoT asks the model to reason step by step before answering, which improves math, logic and multi-step tasks. Use it for reasoning problems; skip it for simple lookups or when using reasoning models that think internally.</p>
+<p><strong>Real-world:</strong> "Think step by step" before computing a refund amount with several discount rules.</p>
+</blockquote>
+<p class="q" id="PE5"><strong><span class="qid">PE5</span> What is tree-of-thought prompting? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>ToT lets the model explore multiple reasoning branches, evaluate partial thoughts and backtrack (search over thoughts), rather than one linear chain. Good for planning/puzzles; expensive.</p>
+</blockquote>
+<p class="q" id="PE6"><strong><span class="qid">PE6</span> What is ReAct (Reasoning + Acting) prompting, and how does it work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>ReAct interleaves Thought, Action (tool call) and Observation in a loop so the model reasons, uses tools, reads results and continues until it can answer.</p>
+<p><strong>Real-world:</strong> Agent: Thought "need weather", Action search("Pune weather"), Observation "31C", Answer.</p>
+</blockquote>
+<p class="q" id="PE7"><strong><span class="qid">PE7</span> What is a system prompt, and how does it influence model behavior? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The system prompt is a high-priority instruction block setting role, rules, tone, tools and constraints for the whole conversation. It shapes behavior consistently, but is not a security boundary because users can try to override or extract it.</p>
+</blockquote>
+<p class="q" id="PE8"><strong><span class="qid">PE8</span> What is prompt injection, and how do you defend against it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Prompt injection is untrusted text (user input, web pages, emails) that contains instructions the model obeys. Defend with layered controls: separate and label untrusted data, least-privilege tools, input/output filters, human approval for sensitive actions, and never trusting model output as code or commands.</p>
+</blockquote>
+<p class="q" id="PE9"><strong><span class="qid">PE9</span> What is jailbreaking in LLMs, and what are common jailbreak techniques? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Jailbreaking tricks a model into ignoring its safety rules. Common techniques: role-play personas ("DAN"), hypothetical/fiction framing, encoding or translating the request, multi-turn gradual escalation, and prompt-suffix attacks. Defend with safety training, classifiers and red teaming.</p>
+</blockquote>
+<p class="q" id="PE10"><strong><span class="qid">PE10</span> What is the difference between prompt engineering and prompt tuning? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Prompt engineering edits text manually and changes nothing in the model. Prompt tuning learns soft prompt embeddings (continuous vectors) via training while the model weights stay frozen.</p>
+</blockquote>
+<p class="q" id="PE11"><strong><span class="qid">PE11</span> What is role prompting, and when is it effective? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Role prompting assigns a persona ("You are a senior tax accountant") to set tone, depth and vocabulary. It helps with style and domain framing, but does not add real knowledge, so combine with facts and constraints.</p>
+</blockquote>
+<p class="q" id="PE12"><strong><span class="qid">PE12</span> What is prompt chaining, and how do you design a chain of prompts for complex tasks? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Prompt chaining splits a complex task into sequential prompts where each output feeds the next, with validation between steps.</p>
+<p><strong>Real-world:</strong> Contract review: extract clauses, classify risk, then draft a summary. Each step is testable on its own.</p>
+</blockquote>
+<p class="q" id="PE13"><strong><span class="qid">PE13</span> What are meta-prompts, and how can they be used to generate prompts? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A meta-prompt asks an LLM to write or improve prompts (given a task description, examples and failure cases). Useful for bootstrapping, optimizing and generating variants (e.g., DSPy-style optimization), but outputs still need evaluation.</p>
+</blockquote>
+<p class="q" id="PE14"><strong><span class="qid">PE14</span> What is the "lost in the middle" problem in long-context prompting? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Models recall information at the beginning and end of long prompts better than the middle. Put key instructions and critical facts at the start or end, rank retrieved chunks accordingly, and keep the context short.</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="PE15"><strong><span class="qid">PE15</span> Explain zero-shot, one-shot, and few-shot prompting with examples. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Zero-shot gives only the instruction. One-shot adds one example. Few-shot adds several examples to show format and style.</p>
+<p><strong>Real-world:</strong> "Classify sentiment: 'Loved it' -&gt; Positive. 'Terrible' -&gt; Negative. 'It was okay' -&gt; ?" is few-shot.</p>
+</blockquote>
+<p class="q" id="PE16"><strong><span class="qid">PE16</span> Explain self-consistency prompting and how it improves reasoning. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Sample several chain-of-thought answers at higher temperature and take the majority final answer. It reduces random reasoning errors at the price of more tokens.</p>
+</blockquote>
+<p class="q" id="PE17"><strong><span class="qid">PE17</span> How do you structure prompts for consistent structured output (JSON, XML)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Provide an explicit schema and example, use JSON mode/structured outputs or function calling, apply constrained decoding, keep temperature low, validate with a schema (Pydantic/JSON Schema) and retry on failure with the error.</p>
+</blockquote>
+<p class="q" id="PE18"><strong><span class="qid">PE18</span> How do you optimize prompts for cost and latency? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Shorten prompts, remove redundant instructions, use prompt caching for static prefixes, route easy tasks to smaller models, cap output length, batch requests, and stream responses. Measure tokens per request and p95 latency.</p>
+</blockquote>
+<p class="q" id="PE19"><strong><span class="qid">PE19</span> How do you handle multi-turn conversations with LLMs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Send history with each call (or a summary plus recent turns), keep the system prompt pinned, trim old turns by token budget, store long-term facts separately, and handle references like "that one" by passing sufficient prior context.</p>
+</blockquote>
+<p class="q" id="PE20"><strong><span class="qid">PE20</span> How do you evaluate and iterate on prompt quality? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Build a labeled test set, define metrics (accuracy, format validity, rubric/LLM-judge scores), change one thing at a time, compare versions, review failures, and track results. Treat prompts like code with versioning and regression tests.</p>
+</blockquote>
+<p class="q" id="PE21"><strong><span class="qid">PE21</span> How do you handle edge cases and adversarial inputs in prompt design? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>List edge cases (empty, very long, malformed, multilingual, hostile input) in the eval set, add instructions for them, pre-validate inputs, use delimiters around user content, include refusal and fallback paths, and test with red-team prompts.</p>
+</blockquote>
+<p class="q" id="PE22"><strong><span class="qid">PE22</span> How do you handle multi-language prompting effectively? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Write instructions in one language (usually English) and specify the response language, test per language, supply native examples, use multilingual models, and mind tokenization cost for non-English text.</p>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="PE23"><strong><span class="qid">PE23</span> What is a prompt template, and how do you design one for production use? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>A template is a reusable prompt with variables (user input, context, date) and fixed instructions. For production: version it, separate system/user parts, validate inputs, escape untrusted content, include output schema, and test with a regression set.</p>
+</blockquote>
+<p class="q" id="PE24"><strong><span class="qid">PE24</span> What are the common failure modes in prompting, and how do you debug them? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Common failures: ambiguity, ignored constraints, hallucination, wrong format, verbosity, sensitivity to wording, position bias. Debug by simplifying the prompt, inspecting failures, adding examples or explicit constraints, lowering temperature, and testing components in isolation.</p>
+</blockquote>
+<p class="q" id="PE25"><strong><span class="qid">PE25</span> What are output parsers, and why are they needed for production applications? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Output parsers convert free-form LLM text into structured objects (JSON, enums, dates), validate them and trigger retries on failure, so downstream code does not break on unexpected text.</p>
+</blockquote>
+<p class="q" id="PE26"><strong><span class="qid">PE26</span> Your few-shot prompting gives inconsistent results across similar inputs. How do you stabilize it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use fixed, diverse and representative examples, order them consistently, balance classes, include edge cases, retrieve examples dynamically by similarity, lower temperature, and add a clear format instruction.</p>
+</blockquote>
+<p class="q" id="PE27"><strong><span class="qid">PE27</span> Your LLM classification system is too sensitive to prompt wording changes. How do you reduce prompt sensitivity? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use clear label definitions and several examples, evaluate on paraphrased prompts, average across prompt variants (ensembling), calibrate with logprobs, or fine-tune a classifier on labeled data for stability.</p>
+</blockquote>
+<p class="q" id="PE28"><strong><span class="qid">PE28</span> Your chatbot's system prompt containing proprietary business logic is being leaked by users. How do you prevent it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Assume the system prompt can leak: keep secrets and business rules in server-side code, not in the prompt. Add refusal instructions, output filters for prompt text, and monitoring. Never put keys or sensitive logic in prompts.</p>
+</blockquote>
+<p class="q" id="PE29"><strong><span class="qid">PE29</span> Your LLM agent is vulnerable to prompt injection that reveals the system prompt. How do you defend it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Treat the model as untrusted: give tools least privilege, validate and filter outputs, mark external content as data not instructions, require human approval for risky actions, run injection detectors, and red-team regularly.</p>
+</blockquote>
+<p class="q" id="PE30"><strong><span class="qid">PE30</span> Your chain-of-thought prompting is not improving LLM accuracy on reasoning tasks. What do you fix? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Check that the task needs reasoning (not retrieval), the model is capable enough, examples show good reasoning, the final answer is extracted cleanly, and self-consistency or a verifier is used. For reasoning models, remove "think step by step" and let built-in thinking work.</p>
+</blockquote>
+<p class="q" id="PE31"><strong><span class="qid">PE31</span> Your AI system works in English but fails for other languages. How do you add multilingual support? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Evaluate per language, use multilingual models, provide examples in target languages, specify output language, translate with fallback, localize terminology, and check tokenization and retrieval quality per language.</p>
+</blockquote>
+<p class="q" id="PE32"><strong><span class="qid">PE32</span> Your zero-shot cross-lingual transfer from English fails on other languages. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Add few-shot examples in the target language, translate the prompt or instructions, use a model with strong multilingual training, fine-tune on target language data, or translate input to English and back as a fallback.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

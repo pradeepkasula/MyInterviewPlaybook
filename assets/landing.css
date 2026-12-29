@@ -40,6 +40,7 @@ a { color: var(--link); }
 .g-spring { background: linear-gradient(135deg, #e6f7e6, #b9e8b9); }
 .g-boot { background: linear-gradient(135deg, #dcfce7, #86efac); }
 .g-react { background: linear-gradient(135deg, #e0f7ff, #a5e3f5); }
+.g-aieng { background: linear-gradient(135deg, #0f172a, #1d4ed8 55%, #06b6d4); }
 .g-ai { background: linear-gradient(135deg, #4c1d95, #7c3aed 60%, #ec4899); }
 .g-jee { background: linear-gradient(135deg, #fde2e2, #f8b4b4); }
 .g-hib { background: linear-gradient(135deg, #f1e7d0, #dcc595); }
@@ -72,6 +73,6 @@ a { color: var(--link); }
 .g-hib .mono { color: #57400f; }
 .g-gql .mono { color: #831843; }
 .g-react .mono { color: #0c4a6e; }
-.g-ai .mono, .g-sd .mono { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.g-aieng .mono, .g-ai .mono, .g-sd .mono { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .body p.lv { flex: none; font-size: .82rem; }
 .back.light { color: #fff; opacity: .9; margin-bottom: 8px; }

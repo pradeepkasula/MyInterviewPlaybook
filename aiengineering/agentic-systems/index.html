@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agents and Agentic Systems Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Agents, tools, MCP, memory, orchestration and multi-agent systems.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">25</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">23</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">11</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/" class="here">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">AI Agents and Agentic Systems</h1><p class="subtitle">Agents, tools, MCP, memory, orchestration and multi-agent systems.</p><p class="intro">59 questions: Beginner 25 &middot; Intermediate 23 &middot; Scenarios and design 11. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="AG1"><strong><span class="qid">AG1</span> What is an AI agent, and how does it differ from a simple LLM call? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A plain LLM call maps one input to one output. An agent wraps an LLM in a loop with tools, memory and a goal: it plans, acts (calls tools), observes results and repeats until done.</p>
+<p><strong>Real-world:</strong> Plain call: "summarize this text". Agent: "find why checkout failed, query logs, open the PR, and suggest a fix".</p>
+<pre class="mermaid">flowchart LR
+  G[Goal] --&gt; M[LLM plans] --&gt; T[Call tool] --&gt; O[Observe result] --&gt; C{Done?}
+  C --&gt;|no| M
+  C --&gt;|yes| F[Final answer]</pre>
+</blockquote>
+<p class="q" id="AG2"><strong><span class="qid">AG2</span> What is the difference between an AI agent and a chatbot? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A chatbot mainly converses and answers within a session. An agent takes actions in external systems (APIs, files, browsers), pursues multi-step goals with some autonomy, and uses memory and planning.</p>
+</blockquote>
+<p class="q" id="AG3"><strong><span class="qid">AG3</span> What is the difference between an AI agent and Agentic AI? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>An AI agent is a single system that performs a task with tools. Agentic AI is the broader paradigm of autonomous, goal-driven, often multi-agent systems that plan, coordinate and adapt over long workflows.</p>
+</blockquote>
+<p class="q" id="AG4"><strong><span class="qid">AG4</span> What is Agentic AI, and how is it different from Generative AI? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Generative AI produces content in response to a prompt. Agentic AI uses generative models to decide and act toward goals, calling tools, checking results and iterating with limited human input.</p>
+</blockquote>
+<p class="q" id="AG5"><strong><span class="qid">AG5</span> What is the Plan-and-Execute agent pattern? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Plan-and-Execute first creates a full plan, then executes each step (possibly with a cheaper model), replanning if a step fails. It is more predictable and efficient than step-by-step ReAct for long tasks.</p>
+</blockquote>
+<p class="q" id="AG6"><strong><span class="qid">AG6</span> What is tool use (function calling) in LLMs, and how does it enable agents? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Function calling lets the model output a structured request to call a named function with JSON arguments; your code runs it and returns the result. This lets the LLM fetch data and take actions beyond text generation.</p>
+</blockquote>
+<p class="q" id="AG7"><strong><span class="qid">AG7</span> What is the difference between structured output and function calling? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Structured output forces the model's final answer to match a schema. Function calling lets the model choose to invoke external tools mid-conversation with arguments. One shapes the response; the other triggers actions.</p>
+</blockquote>
+<p class="q" id="AG8"><strong><span class="qid">AG8</span> What is the difference between single-agent and multi-agent systems? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A single agent has one loop and context; multi-agent systems use several specialized agents (planner, researcher, coder, reviewer) that communicate. Multi-agent helps with parallel, specialized work but adds cost and coordination complexity.</p>
+</blockquote>
+<p class="q" id="AG9"><strong><span class="qid">AG9</span> When do multi-agent systems break down, and when is a single agent the better choice? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Multi-agent systems break down with high coordination overhead, error compounding, duplicated work, shared-context confusion and cost. Prefer a single agent when the task is sequential, tightly coupled, or fits one context.</p>
+</blockquote>
+<p class="q" id="AG10"><strong><span class="qid">AG10</span> What is Model Context Protocol (MCP), and how does it standardize tool integration? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>MCP (Model Context Protocol) is an open standard where MCP servers expose tools, resources and prompts, and any MCP client (Claude, IDEs) can connect to them. It replaces custom integrations per app with one protocol.</p>
+<p><strong>Real-world:</strong> One Postgres MCP server works in many AI clients without rewriting.</p>
+</blockquote>
+<p class="q" id="AG11"><strong><span class="qid">AG11</span> What is the difference between MCP and an API? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>An API is a specific service interface designed for developers with its own format. MCP is a uniform protocol layer that wraps APIs so AI clients can discover and use them with the same mechanism.</p>
+</blockquote>
+<p class="q" id="AG12"><strong><span class="qid">AG12</span> What is the A2A (Agent-to-Agent) Protocol, and how is it different from MCP? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A2A (Agent-to-Agent, from Google) lets independent agents discover each other (agent cards), delegate tasks and exchange results. MCP connects an agent to tools and data; A2A connects agents to other agents.</p>
+</blockquote>
+<p class="q" id="AG13"><strong><span class="qid">AG13</span> What are AI SubAgents? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>SubAgents are specialized agents spawned by a main agent for focused subtasks, each with its own context, prompt and tools. They keep the main context clean, run in parallel and return only a condensed result.</p>
+<p><strong>Real-world:</strong> A coding agent spawns a research subagent to read 50 files and return a 10-line summary.</p>
+</blockquote>
+<p class="q" id="AG14"><strong><span class="qid">AG14</span> What are the different types of agent memory (short-term, long-term, episodic)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Short-term memory is the active context window. Long-term memory persists across sessions (facts, preferences). Episodic memory stores past events/trajectories and how they went. Semantic memory holds general facts; procedural memory holds how-to skills.</p>
+</blockquote>
+<p class="q" id="AG15"><strong><span class="qid">AG15</span> What is an agent loop, and how does it decide when to stop? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The agent loop: call the model, if it requests tools run them, append results, repeat. It stops when the model returns a final answer, a goal check passes, or limits (max steps, tokens, time, cost) are hit.</p>
+</blockquote>
+<p class="q" id="AG16"><strong><span class="qid">AG16</span> What are Agent Skills? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Agent Skills are packaged folders of instructions, scripts and resources (a SKILL.md plus files) that an agent loads on demand when relevant. They add reusable expertise without bloating the base context.</p>
+<p><strong>Real-world:</strong> A "create-invoice" skill with template and script loaded only when asked.</p>
+</blockquote>
+<p class="q" id="AG17"><strong><span class="qid">AG17</span> What are the security risks of agentic systems, and how do you mitigate them? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Risks: prompt injection, data exfiltration, excessive permissions, destructive actions, tool misuse, runaway cost, supply-chain risk in plugins. Mitigate with least privilege, sandboxing, approvals, allowlists, logging, spend limits and output filtering.</p>
+</blockquote>
+<p class="q" id="AG18"><strong><span class="qid">AG18</span> What is the difference between reactive and proactive agents? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Reactive agents respond to events or user requests. Proactive agents monitor context and initiate actions on their own (alerts, follow-ups), which needs stronger guardrails and user trust.</p>
+</blockquote>
+<p class="q" id="AG19"><strong><span class="qid">AG19</span> What is the human-in-the-loop pattern for agents, and when is it needed? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Human-in-the-loop inserts approval or review before sensitive steps (payments, deletes, external emails) or when confidence is low. Use it for irreversible, high-risk or regulated actions.</p>
+</blockquote>
+<p class="q" id="AG20"><strong><span class="qid">AG20</span> What is agent reflection, and how does it improve agent performance? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Reflection lets an agent critique its own output or trajectory and revise (Reflexion, self-critique). It improves quality on coding, writing and reasoning at the cost of more tokens, and works best when feedback is concrete (tests, errors).</p>
+</blockquote>
+<p class="q" id="AG21"><strong><span class="qid">AG21</span> What is the difference between code-generating agents and tool-calling agents? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Tool-calling agents choose from predefined tools. Code-generating agents write and run code (e.g., Python) to solve tasks, which is more flexible and composable but needs strict sandboxing.</p>
+</blockquote>
+<p class="q" id="AG22"><strong><span class="qid">AG22</span> What is agent orchestration, and how do you implement it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Orchestration coordinates which agent or tool runs when: a supervisor/router agent, a graph/state machine, or a workflow engine, handling handoffs, parallelism, retries and shared state.</p>
+</blockquote>
+<p class="q" id="AG23"><strong><span class="qid">AG23</span> What is Sakana Fugu, and how does it orchestrate a team of AI models? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Sakana Fugu is a multi-agent orchestration system delivered as one OpenAI-compatible model API. Its coordinator LLM breaks a task down, assigns roles (thinker, worker, verifier) to a pool of frontier models, checks their work and synthesizes the final answer, so users get multi-model results from a single endpoint.</p>
+</blockquote>
+<p class="q" id="AG24"><strong><span class="qid">AG24</span> What is the difference between LangChain, LangGraph, and LangSmith? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>LangChain: components and integrations to build LLM apps. LangGraph: orchestration of stateful, cyclic agent workflows. LangSmith: observability, tracing, evaluation and prompt management platform.</p>
+</blockquote>
+<p class="q" id="AG25"><strong><span class="qid">AG25</span> What is OKF (Open Knowledge Format)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>OKF (Open Knowledge Format, from Google Cloud, June 2026) is an open spec for packaging organizational knowledge as a directory of Markdown files with YAML frontmatter, one concept per file and cross-linked like a wiki. Agents can read it from any tool, it can be version-controlled, and it records provenance and freshness. It complements RAG and MCP rather than replacing them.</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="AG26"><strong><span class="qid">AG26</span> AI Agent Memory <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Agent memory covers what the agent keeps: short-term (current context), long-term (vector/DB facts, preferences), episodic (past experiences/trajectories), semantic (knowledge) and procedural (learned skills/instructions). It is written, retrieved and summarized so the agent stays consistent across sessions.</p>
+</blockquote>
+<p class="q" id="AG27"><strong><span class="qid">AG27</span> Harness Engineering in AI <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Harness engineering is designing everything around the model: tools, prompts, context management, permissions, sandbox, hooks, retries, evaluation and feedback loops. A good harness turns a capable model into a dependable system.</p>
+</blockquote>
+<p class="q" id="AG28"><strong><span class="qid">AG28</span> What matters more for an agentic coding tool like Claude Code: the model or the harness? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Both matter, but the harness often decides real-world results. A strong model in a poor harness (bad tools, context bloat, no verification) fails; a well-built harness with good file tools, test runs, planning and context compaction gets far more from the same model.</p>
+<p><strong>Real-world:</strong> Same model scores very differently across coding agents with different scaffolding.</p>
+</blockquote>
+<p class="q" id="AG29"><strong><span class="qid">AG29</span> Explain the ReAct (Reasoning + Acting) agent architecture. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>ReAct agents alternate reasoning and tool actions in a loop (Thought -&gt; Action -&gt; Observation) until they can answer. It is simple, flexible and transparent but can wander or loop without limits.</p>
+</blockquote>
+<p class="q" id="AG30"><strong><span class="qid">AG30</span> How do you design and define tools for an AI agent? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Give each tool a clear name, one purpose, a precise description with when to use/not use it, typed parameters with examples, helpful error messages, and idempotent safe behavior. Keep the tool count small and responses concise.</p>
+</blockquote>
+<p class="q" id="AG31"><strong><span class="qid">AG31</span> How does an agent decide when to call a tool versus answering from its own knowledge? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The model decides from tool descriptions, the question and its confidence. Improve this by clear descriptions, instructions like "use the search tool for anything after 2024", and evals on tool-choice accuracy.</p>
+</blockquote>
+<p class="q" id="AG32"><strong><span class="qid">AG32</span> How does MCP differ from traditional function calling? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Function calling is a model capability inside one app: you define tool schemas per request. MCP is a standard protocol for discovering and invoking tools across processes and vendors, with servers you can reuse and share.</p>
+</blockquote>
+<p class="q" id="AG33"><strong><span class="qid">AG33</span> How do you handle agent failures and implement error recovery? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use retries with backoff, timeouts, validation of tool outputs, fallbacks to alternate tools or models, checkpointing for resume, clear error messages fed back to the model, step limits, and escalation to a human.</p>
+</blockquote>
+<p class="q" id="AG34"><strong><span class="qid">AG34</span> How does context compaction work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>When context nears the limit, the agent summarizes older turns and tool outputs into a compact note, keeps key decisions, file paths and open tasks, drops raw noise, and continues with the summary plus recent messages.</p>
+</blockquote>
+<p class="q" id="AG35"><strong><span class="qid">AG35</span> Loop Engineering <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Loop engineering is designing the agent's iteration cycle: how it plans, acts, verifies and decides to continue or stop, including exit criteria, retry policy, verification steps (tests, linters) and budgets. Reliable agents get most of their quality from a good loop.</p>
+</blockquote>
+<p class="q" id="AG36"><strong><span class="qid">AG36</span> Graph Engineering <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Graph engineering models an agent workflow as a graph of nodes (steps, agents, tools) and edges (conditions), with shared state, branching, loops and checkpoints (as in LangGraph). It makes control flow explicit, debuggable and resumable.</p>
+</blockquote>
+<p class="q" id="AG37"><strong><span class="qid">AG37</span> How AI Agents Communicate? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Agents communicate through shared message threads, handoffs, shared state/memory, tool/API calls, MCP for tools, and A2A or message queues for agent-to-agent tasks. Structured messages (JSON) reduce ambiguity.</p>
+</blockquote>
+<p class="q" id="AG38"><strong><span class="qid">AG38</span> How do you evaluate and test AI agents? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Evaluate task success rate, tool-call correctness, trajectory quality, cost, latency, safety violations and recovery from errors. Use end-to-end scenario tests, simulated environments, LLM judges and human review, and trace every step.</p>
+</blockquote>
+<p class="q" id="AG39"><strong><span class="qid">AG39</span> How do you manage token consumption and cost in long-running agent workflows? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Set token and step budgets, compact context, cache prompts, use smaller models for easy steps, limit tool output size, stop early on success, and track cost per task.</p>
+</blockquote>
+<p class="q" id="AG40"><strong><span class="qid">AG40</span> How do you implement guardrails for AI agents to prevent harmful actions? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Guardrails: input and output classifiers, tool allowlists and argument validation, permission scopes, rate and spend limits, sandboxing, policy checks before actions, and human approval for risky operations.</p>
+</blockquote>
+<p class="q" id="AG41"><strong><span class="qid">AG41</span> How do you handle multi-modal inputs and outputs in agentic systems? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use multimodal models, pass images/audio as inputs, add tools for OCR, transcription or image generation, store media references instead of raw bytes in context, and validate outputs per modality.</p>
+</blockquote>
+<p class="q" id="AG42"><strong><span class="qid">AG42</span> How do you implement state management in complex agent workflows? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Keep an explicit state object (messages, plan, tool results, status) in a store, checkpoint after each step, make steps idempotent, support resume and replay, and separate durable state from the prompt window.</p>
+</blockquote>
+<p class="q" id="AG43"><strong><span class="qid">AG43</span> How do you build a customer support agent with escalation logic? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Classify intent, answer from a knowledge base with RAG, call tools (order lookup, refund), track confidence and sentiment, and escalate to a human on low confidence, policy exceptions, repeated failure or an angry customer, passing the full context.</p>
+</blockquote>
+<p class="q" id="AG44"><strong><span class="qid">AG44</span> How do you build a code execution agent safely using sandboxed environments? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Run generated code in an isolated sandbox (container/microVM like gVisor or Firecracker) with no secrets, restricted network, CPU/memory/time limits, read-only mounts, and capture stdout/stderr to return to the agent.</p>
+</blockquote>
+<p class="q" id="AG45"><strong><span class="qid">AG45</span> How do Computer-Use Agents work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Computer-use agents take screenshots, a vision-language model decides the next action (click coordinates, type, scroll), a harness executes it on a real or virtual desktop, and the loop repeats with a new screenshot. They need sandboxing and approvals.</p>
+</blockquote>
+<p class="q" id="AG46"><strong><span class="qid">AG46</span> How do Browser Agents work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Browser agents read pages through DOM/accessibility trees or screenshots, then act with click/type/navigate commands, looping until the goal is met. They handle logins, forms and research, but must guard against prompt injection on web pages.</p>
+</blockquote>
+<p class="q" id="AG47"><strong><span class="qid">AG47</span> How does LangChain work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>LangChain is a framework of building blocks (models, prompts, chains, tools, retrievers, memory, output parsers) to compose LLM apps and agents with integrations to many providers and vector stores.</p>
+</blockquote>
+<p class="q" id="AG48"><strong><span class="qid">AG48</span> How does LangGraph work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>LangGraph models agent workflows as stateful graphs: nodes (LLM calls, tools), edges (conditional routing), shared state, loops, checkpoints, persistence and human-in-the-loop interrupts. It suits long-running, controllable agents.</p>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="AG49"><strong><span class="qid">AG49</span> Your agent reads untrusted content (emails, web pages, documents) and can call tools. How do you prevent indirect prompt injection and data exfiltration? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Treat all external content as untrusted data. Isolate it from instructions, strip or flag instructions in it, restrict tools after reading untrusted content, block outbound data to unknown domains, require approval for sensitive actions, and monitor for exfiltration patterns.</p>
+<p><strong>Real-world:</strong> Email-reading agent should not be able to send mail to arbitrary addresses after reading an email.</p>
+</blockquote>
+<p class="q" id="AG50"><strong><span class="qid">AG50</span> Your AI agent is stuck in an infinite loop. How do you detect and break the cycle? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Detect repeated identical actions, cycles in state, or no progress; enforce max steps and timeouts; add loop-breaking prompts (try a different approach); escalate to a human; and log traces to find the cause.</p>
+</blockquote>
+<p class="q" id="AG51"><strong><span class="qid">AG51</span> Your AI agent gets conflicting answers from different tools. How does it reconcile them? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Add source reliability and timestamps, ask the agent to compare and explain discrepancies, call a third tool to verify, prefer authoritative systems of record, and surface uncertainty to the user.</p>
+</blockquote>
+<p class="q" id="AG52"><strong><span class="qid">AG52</span> Your AI agent burns too many tokens per task. How do you reduce token consumption? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Reduce prompt size, compact history, return concise tool outputs, cache static context, use cheaper models for subtasks, stop early, and avoid redundant tool calls.</p>
+</blockquote>
+<p class="q" id="AG53"><strong><span class="qid">AG53</span> Your AI agent keeps exceeding its budget per task. How do you enforce budget limits? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Track cost per step, enforce hard token/dollar budgets in the harness, stop or ask for approval when approaching limits, and use cheaper models and caching.</p>
+</blockquote>
+<p class="q" id="AG54"><strong><span class="qid">AG54</span> Your AI agent hallucinates tool capabilities and passes wrong inputs. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Provide exact tool schemas with examples, validate arguments before executing, return clear errors for the model to correct, use constrained decoding, reduce tool count, and add few-shot tool-use examples.</p>
+</blockquote>
+<p class="q" id="AG55"><strong><span class="qid">AG55</span> Your AI agent deleted a production database. How do you prevent irreversible actions? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use least-privilege credentials (read-only by default), require human approval for destructive operations, dry-run/preview modes, soft deletes and backups, separate production access, and sandboxed environments. Never let an agent hold production admin rights.</p>
+<p><strong>Real-world:</strong> A coding agent should get a dev database, not production credentials.</p>
+</blockquote>
+<p class="q" id="AG56"><strong><span class="qid">AG56</span> Your AI agent has many tools, but keeps picking the wrong one. How do you improve tool selection? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Fewer, well-named tools, clearer descriptions with when to use and when not, tool search/retrieval that loads only relevant tools, grouping into sub-agents, routing, and evals measuring tool-selection accuracy.</p>
+</blockquote>
+<p class="q" id="AG57"><strong><span class="qid">AG57</span> Your AI agent takes too long to complete a task. How do you speed it up? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Parallelize independent tool calls and subagents, cache results, use faster models for simple steps, trim context, stream progress, precompute common data, and limit planning overhead.</p>
+</blockquote>
+<p class="q" id="AG58"><strong><span class="qid">AG58</span> Your long-running agent drifts after hours and confidently works on the wrong thing. How do you diagnose and fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Drift comes from context rot, forgotten goals, and compounding errors. Diagnose with traces and goal-alignment checks; fix by restating the goal and plan periodically, using a persistent task list or notes file, compaction with pinned objectives, checkpoint reviews, and verifier steps.</p>
+</blockquote>
+<p class="q" id="AG59"><strong><span class="qid">AG59</span> Your LLM selects the right tool but extracts the wrong parameters. How do you fix parameter extraction? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Improve the parameter schema (types, enums, descriptions, examples), ask for missing parameters instead of guessing, validate and re-prompt on errors, use constrained decoding, and pass needed context explicitly.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

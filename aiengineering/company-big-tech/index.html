@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company-wise: Big Tech AI Organizations Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Reported interview questions from Microsoft, Amazon (AWS), Apple, NVIDIA, Tesla, Consumer-Scale ML Companies.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">2</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">31</span></a>
+<a href="#experienced">Experienced <span class="cnt">8</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">40</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/" class="here">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">Company-wise: Big Tech AI Organizations</h1><p class="subtitle">Reported interview questions from Microsoft, Amazon (AWS), Apple, NVIDIA, Tesla, Consumer-Scale ML Companies.</p><p class="intro">81 questions: Beginner 2 &middot; Intermediate 31 &middot; Experienced 8 &middot; Scenarios and design 40. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="BT1"><strong><span class="qid">BT1</span> What are the differences between L1 and L2 regularization in logistic regression? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (ML and DL Fundamentals)</em></p>
+<p>L1 (lasso) adds absolute weights, producing sparse solutions and built-in feature selection. L2 (ridge) adds squared weights, shrinking all weights smoothly and handling collinearity. L1 is not differentiable at zero; elastic net combines both.</p>
+</blockquote>
+<p class="q" id="BT2"><strong><span class="qid">BT2</span> What is Maximum Likelihood Estimation and how does it differ from Bayesian inference? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (ML and DL Fundamentals)</em></p>
+<p>MLE finds the parameters that maximize the likelihood of the observed data (a point estimate). Bayesian inference combines the likelihood with a prior to get a posterior distribution over parameters; MAP is the posterior mode. With lots of data they converge.</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="BT3"><strong><span class="qid">BT3</span> A Copilot chat feature has a p95 budget of 3 seconds to first useful content. Where does the time go, and how do you cut it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft (Inference, Serving and GPU Performance)</em></p>
+<p>Break the budget into network, auth/retrieval, prompt assembly, prefill, first-token decode and streaming. Cuts: stream partial content early, parallelize retrieval and tool calls, shorten prompts, cache prefixes, use a smaller model for routing or first drafts, warm connections and reduce queueing.</p>
+</blockquote>
+<p class="q" id="BT4"><strong><span class="qid">BT4</span> Estimate the annual serving cost of adding an LLM summary feature for 100 million weekly active users, and how you'd cut it by 10x. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft (Inference, Serving and GPU Performance)</em></p>
+<p>Cost = users x requests per week x tokens x price. Example: 100M users x 2 summaries/week x 2K tokens = 400B tokens/week; at a blended cost per million tokens this is millions per year. 10x savings: route to a small distilled model, cache summaries, summarize only on demand, shorten inputs, batch, quantize and apply prompt caching.</p>
+</blockquote>
+<p class="q" id="BT5"><strong><span class="qid">BT5</span> How would you evaluate a meeting-summarisation feature before shipping it to a hundred million users? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft (Evaluation and Observability)</em></p>
+<p>Offline: a golden set of meetings with human-written summaries, rubric scoring (faithfulness, coverage, action items), LLM judges calibrated with human labels, hallucination checks and speaker attribution tests. Then dogfood, staged rollout with feedback, and monitoring of edits and thumbs.</p>
+</blockquote>
+<p class="q" id="BT6"><strong><span class="qid">BT6</span> What is the closed-form solution of linear regression, and when do you use gradient descent instead? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (ML and DL Fundamentals)</em></p>
+<p>Closed form: w = (X^T X)^{-1} X^T y (the normal equation). Use gradient descent when features are many (matrix inversion is O(d^3)), the data does not fit in memory, X^T X is singular/ill-conditioned or when you need online or regularized updates.</p>
+</blockquote>
+<p class="q" id="BT7"><strong><span class="qid">BT7</span> Write the loss function for logistic regression and prove it has a global minimum. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (ML and DL Fundamentals)</em></p>
+<p>Loss: L = -sum [y log p + (1-y) log(1-p)] with p = sigmoid(w.x). It is convex because the Hessian X^T D X (D = p(1-p)) is positive semi-definite, so any local minimum is global (unique if X has full rank; with separable data the minimum is approached at infinity).</p>
+</blockquote>
+<p class="q" id="BT8"><strong><span class="qid">BT8</span> How is KL divergence loss different from cross-entropy loss? And from contrastive loss? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (ML and DL Fundamentals)</em></p>
+<p>KL(P∥Q) measures divergence between distributions; cross-entropy = entropy + KL, so with fixed P they have the same gradients. Contrastive loss works on pairs/sets of examples, pulling positives together and pushing negatives apart in embedding space, rather than matching label distributions.</p>
+</blockquote>
+<p class="q" id="BT9"><strong><span class="qid">BT9</span> How do bagging and boosting differ? What is the computational difference between XGBoost and Random Forest? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (ML and DL Fundamentals)</em></p>
+<p>Bagging trains models independently on bootstrap samples and averages them (reduces variance, parallelizable). Boosting trains models sequentially to fix prior errors (reduces bias, more sensitive to noise). Random Forest is parallel bagging of deep trees; XGBoost builds shallow trees sequentially with gradient and regularization.</p>
+</blockquote>
+<p class="q" id="BT10"><strong><span class="qid">BT10</span> Explain the bias-variance trade-off, cross-validation, and the curse of dimensionality. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (ML and DL Fundamentals)</em></p>
+<p>Bias-variance: bias is systematic error and variance is sensitivity to data; tune complexity to balance. Cross-validation splits data into folds to estimate generalization. Curse of dimensionality: in high dimensions data becomes sparse and distances less meaningful, so models need more data or dimensionality reduction.</p>
+</blockquote>
+<p class="q" id="BT11"><strong><span class="qid">BT11</span> How do GRU cells work, and how do they address the vanishing gradient problem? How does a BiLSTM work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (ML and DL Fundamentals)</em></p>
+<p>A GRU has an update gate and a reset gate, letting it keep or overwrite memory; the additive path lets gradients flow, reducing vanishing gradients. A BiLSTM runs two LSTMs (forward and backward) and concatenates states to use past and future context.</p>
+</blockquote>
+<p class="q" id="BT12"><strong><span class="qid">BT12</span> What is Attention in machine learning models? What happens in a neural network if you remove all the hidden layers? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (ML and DL Fundamentals)</em></p>
+<p>Attention lets a model weigh parts of the input by relevance to each output. Removing hidden layers turns the network into a linear (or generalized linear) model, which cannot learn nonlinear relationships.</p>
+</blockquote>
+<p class="q" id="BT13"><strong><span class="qid">BT13</span> Discuss precision, recall and F1: when would you prioritise one over the others? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (ML and DL Fundamentals)</em></p>
+<p>Precision = TP/(TP+FP), recall = TP/(TP+FN), F1 is their harmonic mean. Prioritize precision when false positives are costly (spam filter), recall when misses are costly (disease screening, fraud), and F1 when you need balance on imbalanced data.</p>
+</blockquote>
+<p class="q" id="BT14"><strong><span class="qid">BT14</span> How do you handle data imbalance, collinearity, feature selection and regularization? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (ML and DL Fundamentals)</em></p>
+<p>Imbalance: resampling, class weights, focal loss, threshold tuning, appropriate metrics (PR-AUC). Collinearity: remove or combine correlated features, use PCA or ridge. Feature selection: filters, L1, tree importance, recursive elimination. Regularization: L1/L2, dropout, early stopping.</p>
+</blockquote>
+<p class="q" id="BT15"><strong><span class="qid">BT15</span> Explain how you would design and evaluate an A/B test. What is a p-value and how do you interpret it here? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (ML and DL Fundamentals)</em></p>
+<p>Define a hypothesis and one primary metric, compute sample size from effect size, power and variance, randomize users, run for full cycles, check guardrails and test with a t-test or z-test. A p-value is the probability of data at least this extreme if there is no true effect; it is not the probability the hypothesis is true.</p>
+</blockquote>
+<p class="q" id="BT16"><strong><span class="qid">BT16</span> Why did transformers displace RNNs for language modelling, and what exactly does the KV cache buy you at inference time? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (LLM Internals and Architecture)</em></p>
+<p>Transformers train in parallel, capture long-range dependencies with attention and scale better, while RNNs are sequential and forget. The KV cache stores past keys/values so each new token needs only one attention step instead of recomputing the whole sequence.</p>
+</blockquote>
+<p class="q" id="BT17"><strong><span class="qid">BT17</span> A customer's Bedrock-hosted workload costs too much. Cut inference cost dramatically without unacceptable quality loss. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (Inference, Serving and GPU Performance)</em></p>
+<p>Route simple requests to smaller models, enable prompt caching, shorten prompts and outputs, use batch inference for offline work, provisioned throughput for steady traffic, distill/fine-tune a smaller model, and cache repeated answers. Verify quality with evals before and after.</p>
+</blockquote>
+<p class="q" id="BT18"><strong><span class="qid">BT18</span> How would you decide an LLM-powered assistant is ready to launch to millions of customers? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (Evaluation and Observability)</em></p>
+<p>Defined launch criteria: eval suites passing thresholds on quality, safety and latency, red-team results, load tests, monitoring and rollback, staged rollout with guardrail metrics, human escalation, and legal and privacy sign-off.</p>
+</blockquote>
+<p class="q" id="BT19"><strong><span class="qid">BT19</span> You need to run a ~3B-parameter language model on a phone with tight memory and power budgets. What changes versus serving the same model in a datacenter? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Apple (Inference, Serving and GPU Performance)</em></p>
+<p>Small memory and power force quantization (4-bit), small context, efficient runtimes on the NPU, KV cache reductions, short prompts, adapters instead of many models, thermal-aware scheduling, and fallback to the cloud for hard requests.</p>
+</blockquote>
+<p class="q" id="BT20"><strong><span class="qid">BT20</span> Estimate the KV-cache memory for a 3B on-device model at 4k context, and name the levers that shrink it. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Apple (Inference, Serving and GPU Performance)</em></p>
+<p>KV bytes per token = 2 x layers x kv_heads x head_dim x bytes. Example 3B: 28 layers, 8 KV heads, 128 dim, FP16: ~115 KB/token, so 4K tokens is ~0.47 GB. Levers: INT8/INT4 KV, GQA/MLA, shorter context, sliding window and eviction.</p>
+</blockquote>
+<p class="q" id="BT21"><strong><span class="qid">BT21</span> How would you improve an on-device model using signals from user devices without collecting user content? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Apple (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Use on-device training or federated learning with secure aggregation and differential privacy, collect only aggregated feedback (accept/reject signals), use synthetic data and opt-in programs, and never upload raw content.</p>
+</blockquote>
+<p class="q" id="BT22"><strong><span class="qid">BT22</span> Here's a CUDA kernel that's 10x slower than expected. Without running it, what are the usual suspects, and how do you confirm each? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (Coding and Data Structures)</em></p>
+<p>Suspects: uncoalesced global memory accesses, bank conflicts, low occupancy, thread divergence, register spilling, excessive synchronization, poor data reuse, and launch overhead. Confirm with Nsight Compute (memory throughput, occupancy, warp stalls) and the roofline model.</p>
+</blockquote>
+<p class="q" id="BT23"><strong><span class="qid">BT23</span> Explain strategies to combat overfitting in tree-based classification models. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (ML and DL Fundamentals)</em></p>
+<p>Limit depth, minimum samples per leaf, pruning, ensembling (random forest with bagging), subsampling features and rows, early stopping in boosting, lower learning rate, regularization terms and cross-validation.</p>
+</blockquote>
+<p class="q" id="BT24"><strong><span class="qid">BT24</span> Summarize the differences and benefits of the Adam optimizer compared with other methods for neural-network image classification. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (ML and DL Fundamentals)</em></p>
+<p>Adam combines momentum with per-parameter adaptive learning rates (running averages of gradient and squared gradient with bias correction). It converges fast and needs little tuning, unlike SGD which can generalize better with careful tuning; AdamW fixes weight decay.</p>
+</blockquote>
+<p class="q" id="BT25"><strong><span class="qid">BT25</span> A network confuses pugs and pit bulls and some training labels are wrong. How do you modify the model and the data? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (ML and DL Fundamentals)</em></p>
+<p>Clean or relabel noisy labels (confident learning), use robust losses (label smoothing), gather more discriminative examples, increase resolution or fine-grained features, use class-weighting and augmentation, and evaluate with a clean validation set.</p>
+</blockquote>
+<p class="q" id="BT26"><strong><span class="qid">BT26</span> How do you evaluate a clustering model's effectiveness without pre-labelled groups? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (ML and DL Fundamentals)</em></p>
+<p>Use internal metrics: silhouette score, Davies-Bouldin and Calinski-Harabasz, stability under resampling, elbow method for k, and downstream task performance and human inspection of clusters.</p>
+</blockquote>
+<p class="q" id="BT27"><strong><span class="qid">BT27</span> What does TensorRT / TensorRT-LLM actually do to a model to make it faster, and when will it not help? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (Inference, Serving and GPU Performance)</em></p>
+<p>TensorRT-LLM compiles the model into an optimized engine: kernel fusion, FP8/INT4 quantization, optimized attention, in-flight batching, paged KV cache and tensor parallelism. It will not help when you are bottlenecked on network, tokenization, CPU preprocessing or unsupported ops, or the model is tiny.</p>
+</blockquote>
+<p class="q" id="BT28"><strong><span class="qid">BT28</span> How do you handle extreme class imbalance in rare-event detection (e.g. a child running into the road)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Tesla (ML and DL Fundamentals)</em></p>
+<p>Oversample or synthesize rare events (simulation), mine hard cases from the fleet, use focal loss or class weights, evaluate with recall at fixed false-positive rates, and use scenario-based testing.</p>
+</blockquote>
+<p class="q" id="BT29"><strong><span class="qid">BT29</span> Explain how you would auto-label a fleet dataset and what quality controls you would put on it. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Tesla (ML and DL Fundamentals)</em></p>
+<p>Run a large offline model (multi-frame, future context) to generate labels, then verify with consistency checks across cameras/time, human review of uncertain samples, active learning, and measure label quality against a gold set.</p>
+</blockquote>
+<p class="q" id="BT30"><strong><span class="qid">BT30</span> Disengagement rate is a weak proxy. How would you actually measure whether an autonomy release is safer than the last one? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Tesla (Evaluation and Observability)</em></p>
+<p>Use miles per intervention at scale, scenario-based benchmarks, simulation with replay of fleet logs, shadow-mode comparison with human drivers, collision/near-miss rates normalized by exposure, and statistical tests with confidence intervals.</p>
+</blockquote>
+<p class="q" id="BT31"><strong><span class="qid">BT31</span> How would you fuse camera, radar and IMU inputs into a single perception stack, and where would you fuse them? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Tesla (Multimodal, Speech and Voice AI)</em></p>
+<p>Fuse at feature level where possible: camera gives semantics, radar gives velocity/range robust in weather, IMU gives ego-motion. Use timestamp synchronization, calibration, a BEV representation, and late fusion fallback for redundancy.</p>
+</blockquote>
+<p class="q" id="BT32"><strong><span class="qid">BT32</span> Explain position bias in ranking data and how you would debias training. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (ML and DL Fundamentals)</em></p>
+<p>Items shown higher get more clicks regardless of relevance. Debias by logging position, using inverse propensity weighting, position as a feature at training (set to default at serving), randomization experiments and click models.</p>
+</blockquote>
+<p class="q" id="BT33"><strong><span class="qid">BT33</span> How do you design a feature store, and what causes training/serving skew? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (ML and DL Fundamentals)</em></p>
+<p>A feature store holds one definition of features with an offline store (training, point-in-time correct) and online store (low-latency serving). Training/serving skew arises from different code paths, time leakage, stale features and missing values; avoid with shared transformations and monitoring.</p>
+</blockquote>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="BT34"><strong><span class="qid">BT34</span> Implement “top-k most frequent search queries” over a large query log, then tell me what breaks when the log becomes an unbounded stream across many machines. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft (Coding and Data Structures)</em></p>
+<p>Count queries in a hash map and use a min-heap of size k, or Counter.most_common(k) for the log. At unbounded scale exact counts do not fit: use a Count-Min Sketch or Space-Saving per machine, shard by key hash, merge sketches centrally, and use time windows for recency.</p>
+<pre><code class="language-python">import heapq
+from collections import Counter
+def topk(queries, k):
+    c = Counter(queries)
+    return heapq.nlargest(k, c.items(), key=lambda x: x[1])</code></pre>
+</blockquote>
+<p class="q" id="BT35"><strong><span class="qid">BT35</span> Low-level design: sketch the classes and interfaces for the tool-calling layer of an agent host, where tools can come from native code, an OpenAPI spec, or an MCP server. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft (Coding and Data Structures)</em></p>
+<p>Define a Tool interface (name, description, JSON schema, invoke) with adapters: NativeTool (wraps a function), OpenApiTool (generates tools from the spec and makes HTTP calls) and McpTool (talks to an MCP server). A ToolRegistry handles discovery, validation, permissions, timeouts and error mapping; the agent loop only sees the interface.</p>
+<pre><code class="language-python">class Tool(ABC):
+    name: str; schema: dict
+    @abstractmethod
+    def invoke(self, args): ...
+class Registry:
+    def __init__(self): self.t = {}
+    def add(self, tool): self.t[tool.name] = tool
+    def call(self, name, args): validate(args, self.t[name].schema); return self.t[name].invoke(args)</code></pre>
+</blockquote>
+<p class="q" id="BT36"><strong><span class="qid">BT36</span> Find the top-K most frequent items in a high-volume event stream with bounded memory. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (Coding and Data Structures)</em></p>
+<p>Use a Count-Min Sketch or Space-Saving algorithm with a heap of the top K; update per event in O(1), merge across shards, and trade accuracy for memory.</p>
+<pre><code class="language-python">class SpaceSaving:
+    def __init__(self, k): self.k, self.c = k, {}
+    def add(self, x):
+        if x in self.c or len(self.c) &lt; self.k: self.c[x] = self.c.get(x, 0) + 1
+        else:
+            m = min(self.c, key=self.c.get); n = self.c.pop(m); self.c[x] = n + 1</code></pre>
+</blockquote>
+<p class="q" id="BT37"><strong><span class="qid">BT37</span> Divide two integers without using multiplication, division or modulo. Find the number of connected components in a graph. Check balanced parentheses. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (Coding and Data Structures)</em></p>
+<p>Divide: repeated doubling with shifts and subtraction. Components: DFS/BFS or union-find. Balanced parentheses: stack with matching pairs.</p>
+<pre><code class="language-python">def balanced(s):
+    pair, st = {")": "(", "]": "[", "}": "{"}, []
+    for ch in s:
+        if ch in "([{": st.append(ch)
+        elif ch in pair:
+            if not st or st.pop() != pair[ch]: return False
+    return not st</code></pre>
+</blockquote>
+<p class="q" id="BT38"><strong><span class="qid">BT38</span> Implement the block manager for a paged KV cache: allocate, append, free, and copy-on-write prefix sharing. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (Coding and Data Structures)</em></p>
+<p>Fixed-size blocks in a pool, a free list, and a block table mapping sequences to blocks. Allocate on demand, append tokens filling the last block, free by decrementing ref counts, and copy-on-write when a shared prefix block is modified.</p>
+<pre><code class="language-python">class BlockMgr:
+    def __init__(self, n): self.free, self.ref, self.table = list(range(n)), {}, {}
+    def alloc(self, seq):
+        b = self.free.pop(); self.ref[b] = 1; self.table.setdefault(seq, []).append(b); return b
+    def fork(self, src, dst):
+        self.table[dst] = list(self.table[src])
+        for b in self.table[dst]: self.ref[b] += 1
+    def cow(self, seq, i):
+        b = self.table[seq][i]
+        if self.ref[b] &gt; 1:
+            self.ref[b] -= 1; nb = self.free.pop(); self.ref[nb] = 1; self.table[seq][i] = nb; return nb
+        return b
+    def release(self, seq):
+        for b in self.table.pop(seq):
+            self.ref[b] -= 1
+            if self.ref[b] == 0: self.free.append(b)</code></pre>
+</blockquote>
+<p class="q" id="BT39"><strong><span class="qid">BT39</span> Implement non-maximum suppression. Then vectorise it. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Tesla (Coding and Data Structures)</em></p>
+<p>Sort boxes by score, repeatedly keep the best and remove boxes with IoU above a threshold. Vectorize IoU computation with numpy so each iteration compares one box with all remaining boxes.</p>
+<pre><code class="language-python">import numpy as np
+def nms(b, s, thr=0.5):
+    x1, y1, x2, y2 = b.T; area = (x2-x1)*(y2-y1); o = s.argsort()[::-1]; keep = []
+    while o.size:
+        i = o[0]; keep.append(i)
+        xx1 = np.maximum(x1[i], x1[o[1:]]); yy1 = np.maximum(y1[i], y1[o[1:]])
+        xx2 = np.minimum(x2[i], x2[o[1:]]); yy2 = np.minimum(y2[i], y2[o[1:]])
+        inter = np.clip(xx2-xx1, 0, None) * np.clip(yy2-yy1, 0, None)
+        iou = inter / (area[i] + area[o[1:]] - inter)
+        o = o[1:][iou &lt;= thr]
+    return keep</code></pre>
+</blockquote>
+<p class="q" id="BT40"><strong><span class="qid">BT40</span> Write an efficient ring buffer for high-rate sensor data with a fixed memory budget. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Tesla (Coding and Data Structures)</em></p>
+<p>Preallocate a fixed array with head and tail indexes, overwrite the oldest data when full, use power-of-two size with bit masks, and for single-producer/single-consumer use lock-free atomics.</p>
+<pre><code class="language-python">class Ring:
+    def __init__(self, n): self.b, self.n, self.h, self.sz = [None]*n, n, 0, 0
+    def push(self, x):
+        self.b[(self.h + self.sz) % self.n] = x
+        if self.sz &lt; self.n: self.sz += 1
+        else: self.h = (self.h + 1) % self.n</code></pre>
+</blockquote>
+<p class="q" id="BT41"><strong><span class="qid">BT41</span> Implement a streaming top-k with a bounded-memory sketch; implement a sliding-window rate counter. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (Coding and Data Structures)</em></p>
+<p>Use a Count-Min Sketch with a size-k heap for top-k, and a circular buffer of counts (or a deque of timestamps) for a sliding-window rate counter.</p>
+<pre><code class="language-python">from collections import deque
+class Window:
+    def __init__(self, sec): self.q, self.sec = deque(), sec
+    def hit(self, t):
+        self.q.append(t)
+        while self.q and self.q[0] &lt;= t - self.sec: self.q.popleft()
+        return len(self.q)</code></pre>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="BT42"><strong><span class="qid">BT42</span> Design a Copilot feature that answers questions over a user's work email, documents and meetings, without ever leaking content the user can't access. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft (AI System Design)</em></p>
+<p>Retrieval must respect the user's ACLs: index permissions with every chunk, filter at query time with the caller's identity (never trust the LLM), use per-tenant isolation and audit logs, redact sensitive data, and evaluate with leak tests (red-team queries for forbidden content).</p>
+</blockquote>
+<p class="q" id="BT43"><strong><span class="qid">BT43</span> Design an agent that can take actions in a spreadsheet (“insert a pivot table of Q3 sales by region”): orchestration, tools and failure handling. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft (AI System Design)</em></p>
+<p>Agent plans steps, calls tools (read range, create pivot, format) via the spreadsheet API, validates results by reading the sheet back, and supports undo. Failure handling: dry-run preview, schema validation, retries, snapshots, user confirmation and clear error messages.</p>
+</blockquote>
+<p class="q" id="BT44"><strong><span class="qid">BT44</span> Your Copilot summarises incoming email. An attacker emails a target user with hidden instructions addressed to the model. Walk me through the attack and your defence. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft (Safety, Security and Responsible AI)</em></p>
+<p>Attack: hidden text in the email tells the model to exfiltrate data or take actions. Defense: treat email content as untrusted data, isolate and label it, strip hidden text, no tool use triggered by email content without user confirmation, output filters, least-privilege and injection classifiers.</p>
+</blockquote>
+<p class="q" id="BT45"><strong><span class="qid">BT45</span> A shipped Copilot feature that summarises job applicants for recruiters is accused of working worse for some groups. How do you establish whether that's true, and what do you do about it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft (Safety, Security and Responsible AI)</em></p>
+<p>Test with matched resumes differing in group attributes and compare outcomes, measure disparity metrics on real data, audit features and prompts, and review with HR/legal. Fix by removing proxies, standardizing inputs, re-evaluating by group, adding human oversight and publishing documentation.</p>
+</blockquote>
+<p class="q" id="BT46"><strong><span class="qid">BT46</span> Tell me about a time a technical decision you championed turned out to be wrong. What happened, and what did you change afterward? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft (Behavioral and Culture)</em></p>
+<p>Use STAR: the decision, why you championed it, signals that it was wrong, how you owned it, the cost, how you corrected course, and the process change (earlier validation, written decision records).</p>
+</blockquote>
+<p class="q" id="BT47"><strong><span class="qid">BT47</span> Design an agent that operates a web browser to complete multi-step tasks. How do you make it reliable enough to ship? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (Agents and Tool Use)</em></p>
+<p>Observe the page via DOM/accessibility tree or screenshots, act with click/type/navigate, verify each step, handle popups and login with approvals, add retries and replanning, sandbox the browser, restrict domains, and evaluate on a task suite with success rate and cost.</p>
+</blockquote>
+<p class="q" id="BT48"><strong><span class="qid">BT48</span> Design a multi-tenant inference platform that serves many foundation models to thousands of customers (Bedrock-shaped). <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (AI System Design)</em></p>
+<p>Gateway with auth and per-tenant quotas, model router, inference fleets per model with autoscaling, shared GPU pools with isolation, usage metering and billing, guardrails per tenant, private networking (VPC endpoints), observability and regional redundancy.</p>
+</blockquote>
+<p class="q" id="BT49"><strong><span class="qid">BT49</span> How would you design a recommendation system to suggest books to users? How would you model a warehouse inventory problem? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (AI System Design)</em></p>
+<p>Books: collaborative filtering and content embeddings (genre, author, text), two-stage retrieval and ranking, cold-start via metadata, diversity and offline/online evaluation. Warehouse inventory: forecast demand per item, set reorder points and safety stock (newsvendor or stochastic optimization), consider lead times and costs.</p>
+</blockquote>
+<p class="q" id="BT50"><strong><span class="qid">BT50</span> Tell me about a time you disagreed with your team's technical direction. What did you do? (Have Backbone; Disagree and Commit) <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (Behavioral and Culture)</em></p>
+<p>Use STAR: you voiced your concern with data and alternatives, listened to the other side, then committed fully to the decision when the team chose differently, and what the outcome was.</p>
+</blockquote>
+<p class="q" id="BT51"><strong><span class="qid">BT51</span> Tell me about your most significant failure. What happened, and what did you change afterward? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (Behavioral and Culture)</em></p>
+<p>Choose a real failure with real impact, take ownership, explain root cause, fix, and the mechanism you added so it cannot recur (tests, reviews, monitoring).</p>
+</blockquote>
+<p class="q" id="BT52"><strong><span class="qid">BT52</span> Tell me about a time you saw an opportunity to do something bigger than the initial scope. (Think Big) <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Amazon (AWS) (Behavioral and Culture)</em></p>
+<p>Describe how you noticed a larger opportunity beyond the assignment, validated it (data, customer interviews), proposed it, delivered incrementally and measured the larger impact.</p>
+</blockquote>
+<p class="q" id="BT53"><strong><span class="qid">BT53</span> Time-to-first-token for your on-device feature is 1.8 s. Walk me through diagnosing and fixing it. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Apple (Inference, Serving and GPU Performance)</em></p>
+<p>Break down TTFT: model load, prompt tokenization, prefill compute, memory bandwidth, scheduler delays. Fixes: keep the model resident and warm, shorten prompts, prefix cache, quantize, use the NPU, chunk prefill, reduce context and precompute static prompt state.</p>
+</blockquote>
+<p class="q" id="BT54"><strong><span class="qid">BT54</span> Your on-device model must emit valid, schema-conforming tool calls. How do you guarantee validity rather than hope for it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Apple (Agents and Tool Use)</em></p>
+<p>Use constrained decoding (grammar or JSON schema) so only valid tokens are allowed, validate and repair outputs, give the schema in the prompt, fine-tune for the format and fall back to retry.</p>
+</blockquote>
+<p class="q" id="BT55"><strong><span class="qid">BT55</span> You have one on-device base model but a dozen features: summarization, rewriting, reply suggestions, tone adjustment. How do you specialise without shipping a dozen models? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Apple (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Use LoRA adapters per feature on a shared base model, loaded dynamically at runtime, with small adapter sizes (MBs). Quantize adapters too and share common prompts and evals per feature.</p>
+</blockquote>
+<p class="q" id="BT56"><strong><span class="qid">BT56</span> Design the routing layer that decides whether a user request is handled on-device, by a first-party server model, or by a third-party model. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Apple (AI System Design)</em></p>
+<p>A router classifies the request by complexity, privacy sensitivity and capability needs: simple/private tasks go on-device, heavy tasks go to first-party private cloud, and open-ended world-knowledge tasks to third-party models with explicit user consent. Use a fast classifier, fallbacks and logging without content.</p>
+</blockquote>
+<p class="q" id="BT57"><strong><span class="qid">BT57</span> A user says “send Maya the photos from Saturday's hike.” Design the on-device path from that utterance to a structured app action with resolved parameters. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Apple (AI System Design)</em></p>
+<p>ASR text -&gt; intent classification -&gt; entity extraction (Maya, photos, Saturday, hike) -&gt; resolve contacts and date to a photo query (on-device photo index with date and scene) -&gt; create structured action (share photos with Maya) -&gt; confirm with the user -&gt; execute via app intents.</p>
+</blockquote>
+<p class="q" id="BT58"><strong><span class="qid">BT58</span> You're shipping notification summarization to hundreds of millions of users in 30+ locales, and you cannot log user content. Design the evaluation and regression-detection story. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Apple (Evaluation and Observability)</em></p>
+<p>Use synthetic and consented test sets per locale, human rater evaluation on opt-in data, LLM judges, on-device privacy-preserving metrics (aggregate counts, edit/dismiss rates with differential privacy), canary releases and regression tests with fixed prompts.</p>
+</blockquote>
+<p class="q" id="BT59"><strong><span class="qid">BT59</span> Tell me about a time you had to make progress with incomplete information: you couldn't be told the full context of what you were building. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Apple (Behavioral and Culture)</em></p>
+<p>Use STAR: you made assumptions explicit, asked precise questions within allowed limits, built flexible interfaces, validated early with small deliverables and adapted when more context arrived.</p>
+</blockquote>
+<p class="q" id="BT60"><strong><span class="qid">BT60</span> A model runs fine in FP32 but produces garbage after conversion to FP16. Debug it. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (Coding and Data Structures)</em></p>
+<p>Likely overflow/underflow (values above 65504, tiny gradients), unstable ops (softmax, layer norm, large activations). Debug by comparing layer outputs FP32 vs FP16, finding where NaN/Inf first appear, keeping sensitive ops in FP32, using BF16, scaling inputs and enabling mixed precision with loss scaling.</p>
+</blockquote>
+<p class="q" id="BT61"><strong><span class="qid">BT61</span> You want to serve a 70B-parameter model on a single 80 GB GPU. Walk me through whether it fits and what single-stream tokens/sec you'd expect. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (Inference, Serving and GPU Performance)</em></p>
+<p>70B at FP16 needs ~140 GB, INT8 ~70 GB, INT4 ~35 GB. INT8 barely fits 80 GB with almost no room for KV cache, so INT4 is realistic. Decode is bandwidth-bound: H100 with 3.35 TB/s reading ~35 GB per token gives at most ~95 tokens/s theoretical, in practice 40-70 tokens/s single-stream.</p>
+</blockquote>
+<p class="q" id="BT62"><strong><span class="qid">BT62</span> Design the parallelism strategy for serving a 405B-parameter dense model. TP, PP, EP: what goes where and why? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (Inference, Serving and GPU Performance)</em></p>
+<p>405B needs ~810 GB in FP16 (more than 8x80GB), so use FP8 (~405 GB) on 8xH100/H200 with tensor parallelism inside a node (fast NVLink), pipeline parallelism across nodes if more is needed (less communication), and expert parallelism only for MoE (not applicable to dense models).</p>
+</blockquote>
+<p class="q" id="BT63"><strong><span class="qid">BT63</span> Design a podcast search engine with transcript indexing. / Design a recommendation algorithm for type-ahead search. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (AI System Design)</em></p>
+<p>Podcast search: audio -&gt; ASR with speaker diarization -&gt; chunk by topic with timestamps -&gt; index in BM25 and embedding stores -&gt; hybrid search and rerank -&gt; jump to the timestamp. Type-ahead: prefix trie or n-gram index of popular queries with ML ranking on popularity, personalization and recency, served in under 50 ms.</p>
+</blockquote>
+<p class="q" id="BT64"><strong><span class="qid">BT64</span> A customer's LLM chatbot on 8 GPUs is “too slow and too expensive.” You have one week with them. What do you do? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (Applied and Forward-Deployed Scenarios)</em></p>
+<p>Week plan: profile (GPU utilization, batching, latency breakdown), measure workload, apply quick wins (TensorRT-LLM or vLLM, continuous batching, FP8 quantization, prefix caching, shorter prompts), consider smaller or distilled models, add autoscaling, and re-measure cost per request.</p>
+</blockquote>
+<p class="q" id="BT65"><strong><span class="qid">BT65</span> Describe a time you dealt with conflicting priorities or stakeholder feedback. What would your current manager say about you? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA (Behavioral and Culture)</em></p>
+<p>Use STAR: how you clarified priorities with stakeholders, traded off scope, communicated clearly, and delivered. For the manager question, give an honest, specific strength and growth area.</p>
+</blockquote>
+<p class="q" id="BT66"><strong><span class="qid">BT66</span> How would you design the neural network architecture for multi-camera 3D object detection without lidar? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Tesla (ML and DL Fundamentals)</em></p>
+<p>Shared backbone per camera, lift features to bird's-eye-view (BEV) with transformer cross-attention and camera geometry (BEVFormer-style), fuse across time for motion and occupancy, and use multi-task heads (3D boxes, depth, lanes). Train with auto-labeled data and depth supervision.</p>
+</blockquote>
+<p class="q" id="BT67"><strong><span class="qid">BT67</span> How would you detect and handle distribution shift between fleet data and your training set? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Tesla (ML and DL Fundamentals)</em></p>
+<p>Compare fleet and training feature distributions (embeddings, KL/MMD), monitor model confidence and error rates by scenario, trigger data collection for novel conditions, retrain on new slices, and use shadow-mode evaluation.</p>
+</blockquote>
+<p class="q" id="BT68"><strong><span class="qid">BT68</span> The onboard compute budget is fixed. Walk me through quantizing and pruning a vision model without losing recall on small objects. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Tesla (Inference, Serving and GPU Performance)</em></p>
+<p>Use QAT or calibrated INT8, structured pruning with fine-tuning, distillation from a larger model, and keep high-resolution features or specialized heads for small objects. Evaluate recall by object size and run latency tests on the actual chip.</p>
+</blockquote>
+<p class="q" id="BT69"><strong><span class="qid">BT69</span> Design the data engine: fleet triggers → upload → labelling → retraining → shadow-mode validation → release. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Tesla (AI System Design)</em></p>
+<p>Fleet triggers identify interesting events -&gt; upload to the cloud -&gt; auto-labeling plus human review -&gt; dataset versioning -&gt; retraining -&gt; offline evaluation on regression suites -&gt; shadow mode in cars -&gt; staged rollout -&gt; monitoring and new triggers.</p>
+</blockquote>
+<p class="q" id="BT70"><strong><span class="qid">BT70</span> Tell me about the most technically demanding thing you have shipped, and what you would do differently. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Tesla (Behavioral and Culture)</em></p>
+<p>Pick a real project, explain the constraints, key technical decisions, results, what failed, and what you would do differently (earlier testing, simpler design, better monitoring).</p>
+</blockquote>
+<p class="q" id="BT71"><strong><span class="qid">BT71</span> Your offline metric improved but the online A/B did not. Enumerate the reasons this happens and how you would tell them apart. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (ML and DL Fundamentals)</em></p>
+<p>Reasons: offline-online mismatch (training/serving skew), distribution shift, position bias and feedback loops, metrics not tied to business value, novelty effects, interference, insufficient power, bugs in logging or features. Distinguish by checking feature parity, counterfactual replay, segment analysis and A/A tests.</p>
+</blockquote>
+<p class="q" id="BT72"><strong><span class="qid">BT72</span> Design the ETA prediction system for a ride-hailing marketplace. What features, what model, how do you serve it in &lt;100 ms? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (AI System Design)</em></p>
+<p>Features: distance, route, time, traffic, weather, driver history, real-time speed. Model: gradient boosting or deep model predicting residual over a routing engine, trained on historical trips, served with cached routes, precomputed features and low-latency feature store in under 100 ms. Monitor error by segment.</p>
+</blockquote>
+<p class="q" id="BT73"><strong><span class="qid">BT73</span> Design a personalised feed ranking system with a two-stage candidate generation and ranking architecture. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (AI System Design)</em></p>
+<p>Candidate generation retrieves hundreds from large pools (embeddings, follows, trending), then a ranking model scores them with rich features and multi-objective predictions, followed by re-ranking for diversity and rules. Serve with caching and run A/B tests.</p>
+</blockquote>
+<p class="q" id="BT74"><strong><span class="qid">BT74</span> Design a content recommendation system for a streaming catalogue, including cold-start for new titles and new users. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (AI System Design)</em></p>
+<p>Hybrid: collaborative filtering and embeddings for known users, content-based features (genre, cast, text) for new titles, popularity and exploration (bandits) for cold-start, onboarding preferences for new users, and evaluation with watch time and retention.</p>
+</blockquote>
+<p class="q" id="BT75"><strong><span class="qid">BT75</span> Design “people you may know” / job-recommendation ranking at a professional network's scale. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (AI System Design)</em></p>
+<p>Graph-based candidate generation (mutual connections, embeddings), two-stage ranking predicting accept/apply probability, trust and spam filters, diversity, fairness considerations, precomputation and online serving at scale.</p>
+</blockquote>
+<p class="q" id="BT76"><strong><span class="qid">BT76</span> Design dynamic pricing / surge for a two-sided marketplace and describe the feedback loops that can go wrong. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (AI System Design)</em></p>
+<p>Forecast supply and demand per area/time, set prices via optimization with elasticity estimates and caps, smooth changes. Failure loops: price spikes causing demand drop and supply chasing, gaming by drivers, fairness complaints and oscillation.</p>
+</blockquote>
+<p class="q" id="BT77"><strong><span class="qid">BT77</span> Design a visual search system: user uploads an image, you return visually similar in-catalogue items. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (AI System Design)</em></p>
+<p>Image embeddings with a CNN/ViT (CLIP-style), store in an ANN index (HNSW/IVF), retrieve nearest neighbors, rerank with attributes and visuals (color, category), add object detection for cropping and evaluate with click-through and relevance judgments.</p>
+</blockquote>
+<p class="q" id="BT78"><strong><span class="qid">BT78</span> Design a fraud-detection system with heavy class imbalance and an adversarial opponent. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (AI System Design)</em></p>
+<p>Use features from transactions, graph and device signals, gradient boosting plus anomaly detection, handle imbalance with weights and sampling, use precision at fixed recall and review capacity, update quickly because attackers adapt, and keep humans and rules in the loop.</p>
+</blockquote>
+<p class="q" id="BT79"><strong><span class="qid">BT79</span> Design an LLM-powered customer-support assistant on top of an existing help centre, with escalation to humans. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (AI System Design)</em></p>
+<p>Retrieve from the help center with hybrid search, answer with citations, classify intent and confidence, escalate to a human on low confidence or sensitive topics (billing, complaints) with context, measure deflection and CSAT, and keep guardrails.</p>
+</blockquote>
+<p class="q" id="BT80"><strong><span class="qid">BT80</span> How do you monitor a deployed ranking model for drift, and what triggers a retrain? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (Evaluation and Observability)</em></p>
+<p>Monitor input feature distributions (PSI/KS), prediction distribution, calibration and business metrics, delayed ground truth metrics, and alerts. Trigger retraining on sustained drift, performance drops, or scheduled refresh; validate before deployment.</p>
+</blockquote>
+<p class="q" id="BT81"><strong><span class="qid">BT81</span> Tell me about a model you shipped that made a measurable business difference, and one that did not. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies (Behavioral and Culture)</em></p>
+<p>Tell one success with a metric (revenue, retention) and your role, and one failure with root cause (data issue, wrong metric, product mismatch) and the lesson learned.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

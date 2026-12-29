@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Fundamentals Interview Questions | My Interview Playbook</title>
+<meta name="description" content="How LLMs work: tokens, attention, decoding, training and architecture.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">33</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">35</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">19</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/" class="here">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">LLM Fundamentals</h1><p class="subtitle">How LLMs work: tokens, attention, decoding, training and architecture.</p><p class="intro">87 questions: Beginner 33 &middot; Intermediate 35 &middot; Scenarios and design 19. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="LM1"><strong><span class="qid">LM1</span> What are foundation models, and how have they changed AI engineering? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Foundation models are large models pre-trained once on broad data (text, code, images) and then adapted to many tasks via prompting, RAG or fine-tuning. They shifted AI engineering from training a model per task to choosing, prompting and wiring one general model into products.</p>
+<p><strong>Real-world:</strong> Instead of training a separate spam, sentiment and summary model, one GPT/Claude-class model does all three with different prompts.</p>
+<pre class="mermaid">flowchart LR
+  A[Prompt] --&gt; B[Tokenize + embed] --&gt; C[Transformer blocks] --&gt; D[Logits] --&gt; E[Sample: temperature, top-p] --&gt; F[Next token]
+  F --&gt;|append, repeat| C</pre>
+</blockquote>
+<p class="q" id="LM2"><strong><span class="qid">LM2</span> What is a Large Language Model (LLM), and how does it work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>An LLM is a Transformer with billions of parameters trained to predict the next token on huge text corpora. At inference it reads the prompt, produces a probability distribution over the next token, samples one, appends it, and repeats until a stop condition.</p>
+<p><strong>Real-world:</strong> Autocomplete on your phone, scaled up millions of times, so it can write code and answer questions.</p>
+</blockquote>
+<p class="q" id="LM3"><strong><span class="qid">LM3</span> What is the Transformer architecture and how does it work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The Transformer replaces recurrence with self-attention so every token can look at every other token in parallel. A stack of identical blocks (attention + feed-forward + residual + normalization) builds richer representations layer by layer.</p>
+<p><strong>Real-world:</strong> Parallel training on GPUs is why Transformers scaled where RNNs could not.</p>
+</blockquote>
+<p class="q" id="LM4"><strong><span class="qid">LM4</span> What are the key components of the Transformer architecture? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Token embeddings, positional information, multi-head self-attention, feed-forward network (FFN), residual connections, layer normalization, and a final output projection (softmax over vocabulary). Encoder-decoder models add cross-attention.</p>
+</blockquote>
+<p class="q" id="LM5"><strong><span class="qid">LM5</span> What is tokenization in LLMs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Tokenization splits text into sub-word units (tokens) from a fixed vocabulary, which are mapped to integer IDs. It balances vocabulary size against sequence length and handles unseen words by breaking them into pieces.</p>
+<p><strong>Real-world:</strong> "unbelievable" -&gt; "un", "believ", "able". Cost and context limits are counted in tokens, not words.</p>
+</blockquote>
+<p class="q" id="LM6"><strong><span class="qid">LM6</span> What is positional encoding, and why is it needed in Transformers? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Self-attention is order-blind, so the model needs explicit position information to know "dog bites man" differs from "man bites dog". Positional encodings (sinusoidal, learned, RoPE, ALiBi) inject token order.</p>
+</blockquote>
+<p class="q" id="LM7"><strong><span class="qid">LM7</span> What are embeddings? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Embeddings are dense numeric vectors representing tokens or text so that similar meanings are close in vector space. The model learns them during training; embedding models expose them for search and clustering.</p>
+<p><strong>Real-world:</strong> "refund" and "money back" land near each other, which powers semantic search.</p>
+</blockquote>
+<p class="q" id="LM8"><strong><span class="qid">LM8</span> What is self-attention, and how does it work in Transformers? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Self-attention lets every token compute a weighted mix of all other tokens in the same sequence, so context-dependent meaning emerges. Formula: softmax(QK^T / sqrt(d_k)) V.</p>
+<p><strong>Real-world:</strong> In "The bank of the river", attention links "bank" to "river" so it means shoreline, not money.</p>
+</blockquote>
+<p class="q" id="LM9"><strong><span class="qid">LM9</span> What is causal masking? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A causal mask blocks each token from attending to future tokens (sets those scores to -infinity before softmax). It enforces left-to-right generation so training matches inference and prevents cheating by peeking at the answer.</p>
+</blockquote>
+<p class="q" id="LM10"><strong><span class="qid">LM10</span> What are multi-head attention mechanisms? Why use multiple attention heads? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Multi-head attention runs several smaller attention operations in parallel, each with its own projections, and concatenates results. Different heads learn different relations (syntax, coreference, position) at the same cost as one big head.</p>
+</blockquote>
+<p class="q" id="LM11"><strong><span class="qid">LM11</span> What are Feed-Forward Networks in LLMs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The FFN is a two-layer MLP applied to each token independently (expand ~4x, non-linearity, project back). It stores much of the model's factual knowledge and adds non-linear processing after attention mixes information across tokens.</p>
+</blockquote>
+<p class="q" id="LM12"><strong><span class="qid">LM12</span> What is SwiGLU, and why do modern LLMs use it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>SwiGLU is a gated FFN: output = (Swish(xW1) * xW3) W2. The gate lets the network filter information dynamically, giving better quality per parameter than ReLU/GELU FFNs; used in Llama, PaLM, Mistral.</p>
+</blockquote>
+<p class="q" id="LM13"><strong><span class="qid">LM13</span> What is Generative AI? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Generative AI creates new content (text, images, audio, code, video) by learning data distributions, as opposed to discriminative AI that classifies or predicts labels.</p>
+<p><strong>Real-world:</strong> Drafting an email, generating a product image, writing SQL from a plain-English request.</p>
+</blockquote>
+<p class="q" id="LM14"><strong><span class="qid">LM14</span> What is the context window in LLMs, and why does it matter? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The context window is the maximum number of tokens (prompt + output) the model can consider at once. It decides how much document, history and instruction you can provide, and affects cost and latency.</p>
+<p><strong>Real-world:</strong> A 200K window can hold roughly a 400-page book; a 4K window cannot hold one long contract.</p>
+</blockquote>
+<p class="q" id="LM15"><strong><span class="qid">LM15</span> What is temperature in the context of LLMs, and how does it affect output? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Temperature rescales logits before softmax. Low (0-0.3) makes output focused and deterministic; high (&gt;1) flattens probabilities, giving diverse but riskier text.</p>
+<p><strong>Real-world:</strong> Use 0 for SQL generation or extraction; 0.7-1.0 for brainstorming or marketing copy.</p>
+</blockquote>
+<p class="q" id="LM16"><strong><span class="qid">LM16</span> What are logits, and how are they used in text generation? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Logits are the raw, unnormalized scores the model outputs for every token in the vocabulary. Softmax converts them to probabilities; sampling settings, logit bias and constrained decoding all operate on logits.</p>
+<p><strong>Real-world:</strong> Constrained JSON decoding masks logits of tokens that would break the schema.</p>
+</blockquote>
+<p class="q" id="LM17"><strong><span class="qid">LM17</span> What are stop tokens in LLMs, and how does an LLM know when to stop generating? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The model emits a special end-of-sequence token (EOS, e.g., endoftext or eot) when it predicts the response is complete; the serving layer stops generation upon seeing it or when max tokens is reached.</p>
+</blockquote>
+<p class="q" id="LM18"><strong><span class="qid">LM18</span> What is the difference between a stop token and a stop sequence? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A stop token is a single special vocabulary token the model was trained to emit. A stop sequence is a user-defined text string (like "\n\nUser:" or "###") checked by the serving layer, which halts generation when it appears.</p>
+<p><strong>Real-world:</strong> Stop sequences prevent an agent from hallucinating the next tool observation.</p>
+</blockquote>
+<p class="q" id="LM19"><strong><span class="qid">LM19</span> What are skip connections (residual connections) in Transformers? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A residual connection adds a layer's input to its output (y = x + F(x)). It lets gradients flow directly through deep stacks, stabilizes training of 100+ layer models and allows layers to learn small refinements.</p>
+</blockquote>
+<p class="q" id="LM20"><strong><span class="qid">LM20</span> What is KV cache, and how does it speed up inference? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>During decoding, keys and values of previous tokens never change, so they are cached and reused instead of being recomputed. This turns per-token cost from O(n) recomputation into one new attention row, making generation far faster at the price of GPU memory.</p>
+</blockquote>
+<p class="q" id="LM21"><strong><span class="qid">LM21</span> What is model distillation, and how is it used with LLMs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Distillation trains a small student model to mimic a large teacher's outputs (soft probabilities or generated reasoning), keeping much of the quality at a fraction of the cost and latency.</p>
+<p><strong>Real-world:</strong> DistilBERT, or a 7B model trained on a frontier model's reasoning traces to serve cheaply.</p>
+</blockquote>
+<p class="q" id="LM22"><strong><span class="qid">LM22</span> What is Mixture of Experts (MoE), and how does it work in models like Mixtral? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>MoE replaces each FFN with many expert FFNs and a router that sends each token to the top-k (e.g., 2 of 8). Total parameters are large (knowledge capacity) but only a few are active per token, giving big-model quality at small-model compute. Mixtral 8x7B uses 8 experts with 2 active.</p>
+<p><strong>Real-world:</strong> Challenges: load balancing among experts and all experts still need to sit in memory.</p>
+</blockquote>
+<p class="q" id="LM23"><strong><span class="qid">LM23</span> What is the difference between dense and sparse models? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Dense models use all parameters for every token. Sparse models (e.g., MoE) activate only a subset per token, so compute per token is much lower than total parameter count. Sparse scales capacity cheaply but is more complex to train and serve.</p>
+</blockquote>
+<p class="q" id="LM24"><strong><span class="qid">LM24</span> What is Flash Attention? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Flash Attention computes exact attention in tiles that stay in fast on-chip SRAM, never materializing the full n x n score matrix in slow GPU memory. It is 2-4x faster and cuts memory from quadratic to linear with identical results.</p>
+</blockquote>
+<p class="q" id="LM25"><strong><span class="qid">LM25</span> What is Cross-Entropy Loss? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Cross-entropy loss measures how well predicted probabilities match the true next token: loss = -log(p of the correct token). Lower means the model assigns higher probability to the right answer; it is the standard LLM pre-training loss.</p>
+</blockquote>
+<p class="q" id="LM26"><strong><span class="qid">LM26</span> What is KL Divergence? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>KL divergence measures how one probability distribution differs from another (not symmetric). Used in distillation (student vs teacher) and in RLHF/PPO/DPO to keep the tuned model close to the reference model.</p>
+</blockquote>
+<p class="q" id="LM27"><strong><span class="qid">LM27</span> What is perplexity in a language model? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Perplexity = exp(average cross-entropy); it is how "surprised" the model is by text, roughly the effective number of tokens it is choosing between. Lower is better, useful for comparing language models on the same data but not a measure of helpfulness.</p>
+</blockquote>
+<p class="q" id="LM28"><strong><span class="qid">LM28</span> What is Multi-Head Latent Attention (MLA), and how does it reduce the KV cache? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>MLA (DeepSeek) compresses keys and values into a small latent vector per token and caches only that, reconstructing K/V when needed. It cuts KV cache by an order of magnitude while keeping quality closer to full MHA than GQA.</p>
+</blockquote>
+<p class="q" id="LM29"><strong><span class="qid">LM29</span> What is Mamba, and how does it compare to Transformers? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Mamba is a selective state space model: it processes sequences recurrently with input-dependent state updates, giving linear-time training/inference and constant memory per token. It is great for very long sequences, but pure Mamba is weaker at precise recall/copying, so hybrids (Jamba, Nemotron-H) mix Mamba and attention layers.</p>
+</blockquote>
+<p class="q" id="LM30"><strong><span class="qid">LM30</span> What is test-time compute, and how does it make LLMs give better answers? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Test-time compute means spending more computation during inference instead of only training: longer reasoning chains, sampling multiple answers and voting (self-consistency), tree search, or verifier-guided selection. Harder questions get more "thinking" and quality rises.</p>
+<p><strong>Real-world:</strong> Trade-off: higher latency and cost, so use it selectively.</p>
+</blockquote>
+<p class="q" id="LM31"><strong><span class="qid">LM31</span> What are Autoregressive Models? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Autoregressive models generate a sequence one element at a time, each conditioned on all previous elements: p(x) = product of p(x_t</p>
+<p><strong>Real-world:</strong> x_&lt;t). GPT-style LLMs are autoregressive, which makes generation sequential and slower but very high quality.</p>
+</blockquote>
+<p class="q" id="LM32"><strong><span class="qid">LM32</span> What is Recursive Self-Improvement (RSI)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>RSI is the idea of an AI improving its own capabilities (writing better code, data, training recipes or agents), so each improvement speeds up the next. Today it exists in limited forms (self-generated training data, AI-assisted research and tuning) and raises safety and oversight questions.</p>
+</blockquote>
+<p class="q" id="LM33"><strong><span class="qid">LM33</span> What is model collapse, and why does training on AI-generated data cause it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Model collapse happens when models are repeatedly trained on AI-generated data: rare patterns (tail of the distribution) vanish, errors compound and outputs become bland and less diverse. Prevent by keeping real human data, filtering and curating synthetic data, and mixing generations carefully.</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="LM34"><strong><span class="qid">LM34</span> Inside ChatGPT: What Happens After You Hit Enter? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Your text is tokenized, embedded, passed through the Transformer layers (prefill), the first token is sampled, then tokens are generated one by one using the KV cache (decode) and streamed back through the API. Safety filters, system prompt, and conversation history are added around this core.</p>
+<p><strong>Real-world:</strong> Why you see a short pause, then words streaming: prefill first, then token-by-token decode.</p>
+</blockquote>
+<p class="q" id="LM35"><strong><span class="qid">LM35</span> Explain BPE (Byte Pair Encoding). <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>BPE starts with characters (or bytes) and repeatedly merges the most frequent adjacent pair into a new token until the vocabulary reaches a target size. Frequent words become single tokens; rare words split into pieces.</p>
+<p><strong>Real-world:</strong> Used by GPT models; byte-level BPE never fails on unknown characters or emojis.</p>
+</blockquote>
+<p class="q" id="LM36"><strong><span class="qid">LM36</span> Explain WordPiece and SentencePiece. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>WordPiece (BERT) builds its vocabulary by merging pairs that maximize training-data likelihood, marking continuations with '##'. SentencePiece works directly on raw text (treating space as a symbol), is language-agnostic, and supports BPE or Unigram; used by Llama and T5.</p>
+<p><strong>Real-world:</strong> SentencePiece is handy for languages without spaces such as Japanese or Chinese.</p>
+</blockquote>
+<p class="q" id="LM37"><strong><span class="qid">LM37</span> Explain the Query(Q), Key(K), and Value(V) in attention. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Each token produces a Query (what I am looking for), a Key (what I contain) and a Value (what I give if selected). Attention scores = Q.K similarity, softmax turns them into weights, and the output is the weighted sum of Values.</p>
+<p><strong>Real-world:</strong> Like a library search: the query is your question, keys are book labels, values are book contents.</p>
+</blockquote>
+<p class="q" id="LM38"><strong><span class="qid">LM38</span> Why do we scale the dot product attention by √dₖ in the Transformer architecture? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Dot products grow with dimension d_k (variance ~ d_k), pushing softmax into saturated regions with tiny gradients. Dividing by sqrt(d_k) keeps scores in a stable range so training remains smooth.</p>
+</blockquote>
+<p class="q" id="LM39"><strong><span class="qid">LM39</span> Why is the first token slower than the rest in an LLM? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The first token requires prefill: processing the entire prompt in one pass (compute-heavy, attention over all tokens) and building the KV cache. Later tokens only process one token using cached keys/values. This is the "time to first token" vs "tokens per second" distinction.</p>
+</blockquote>
+<p class="q" id="LM40"><strong><span class="qid">LM40</span> Explain Top-p (nucleus) sampling and Top-k sampling. How do they differ? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Top-k samples only from the k most probable tokens. Top-p (nucleus) samples from the smallest set whose cumulative probability exceeds p. Top-p adapts to the distribution (few candidates when confident, more when uncertain), while top-k is fixed.</p>
+<p><strong>Real-world:</strong> Typical production setting: temperature 0.7, top-p 0.9.</p>
+</blockquote>
+<p class="q" id="LM41"><strong><span class="qid">LM41</span> What is the difference between open-source and closed-source LLMs? When would you choose one over the other? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Open models (Llama, Qwen, Mistral, DeepSeek) give control, privacy, on-prem hosting, fine-tuning and lower per-token cost at scale, but you run the infrastructure. Closed models (GPT, Claude, Gemini) usually lead in quality and are simple APIs but cost per token, with data leaving your boundary and vendor lock-in.</p>
+<p><strong>Real-world:</strong> Banks with data-residency rules often self-host open models; startups prototyping quickly use APIs.</p>
+</blockquote>
+<p class="q" id="LM42"><strong><span class="qid">LM42</span> What is the difference between encoder-only, decoder-only, and encoder-decoder Transformer architectures? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Encoder-only (BERT) reads the whole input bidirectionally: great for classification, embeddings. Decoder-only (GPT, Llama) is causal and generates text: today's default for LLMs. Encoder-decoder (T5, original Transformer) encodes input then generates output: strong for translation and summarization.</p>
+</blockquote>
+<p class="q" id="LM43"><strong><span class="qid">LM43</span> Estimate the KV cache memory needed to serve a large model. How does it constrain batch size and context length? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>KV cache bytes per token = 2 (K and V) x layers x kv_heads x head_dim x bytes per value. Total = that x tokens x batch. For a 70B model with 80 layers, 8 KV heads, head_dim 128, FP16: ~0.33 MB/token, so a 32K-token request is ~10 GB, and 20 concurrent requests need ~200 GB. This memory, not compute, usually caps batch size and context length.</p>
+<p><strong>Real-world:</strong> Hence GQA, KV quantization and paged attention in production servers.</p>
+</blockquote>
+<p class="q" id="LM44"><strong><span class="qid">LM44</span> KV Cache Compression <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>KV cache compression reduces memory with quantization (INT8/FP8/4-bit), eviction of unimportant tokens (H2O, StreamingLLM), merging/pruning tokens, fewer KV heads (GQA/MLA), and offloading to CPU or disk. The goal is longer contexts and bigger batches with minimal quality loss.</p>
+</blockquote>
+<p class="q" id="LM45"><strong><span class="qid">LM45</span> How does DeepSeek-V4 work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>DeepSeek-V4 is an open-weight Mixture-of-Experts family (V4-Pro ~1.6T total / 49B active, V4-Flash ~284B / 13B active) built for 1M-token context. Key ideas: hybrid compressed sparse attention (CSA + HCA) that cuts KV cache to ~10% and per-token FLOPs to ~27% of V3.2 at 1M tokens, DeepSeekMoE, multi-token prediction, manifold-constrained hyper-connections (mHC) replacing plain residuals, and FP4/FP8 quantization.</p>
+<p><strong>Real-world:</strong> Interview angle: it shows long context is solved at architecture level, not only by serving tricks.</p>
+</blockquote>
+<p class="q" id="LM46"><strong><span class="qid">LM46</span> What is Grouped-Query Attention (GQA), and how does it differ from Multi-Head Attention (MHA)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>MHA gives every query head its own K and V. GQA groups query heads to share a smaller number of K/V heads (e.g., 64 query heads share 8). It shrinks the KV cache and speeds decoding with little quality loss; MQA is the extreme with one shared K/V head.</p>
+<p><strong>Real-world:</strong> Llama 3 and Mistral use GQA.</p>
+</blockquote>
+<p class="q" id="LM47"><strong><span class="qid">LM47</span> How does Sliding Window Attention work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Each token attends only to the previous W tokens (a sliding window) instead of the full history. Cost becomes O(n x W) and cache stays bounded; information from far back still propagates indirectly through stacked layers.</p>
+<p><strong>Real-world:</strong> Used in Mistral 7B; often mixed with a few full-attention layers.</p>
+</blockquote>
+<p class="q" id="LM48"><strong><span class="qid">LM48</span> How do Attention Sinks work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The first few tokens attract a large share of attention regardless of meaning ("sinks"). Keeping those sink tokens plus a recent window in the cache (StreamingLLM) lets models stream effectively unlimited text with stable output and fixed memory.</p>
+</blockquote>
+<p class="q" id="LM49"><strong><span class="qid">LM49</span> How does Linear Attention work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Linear attention replaces softmax with a kernel feature map so attention can be re-ordered as phi(Q)(phi(K)^T V), giving O(n) cost and a fixed-size recurrent state. It is cheaper for long sequences but usually loses some recall precision.</p>
+</blockquote>
+<p class="q" id="LM50"><strong><span class="qid">LM50</span> How does Rotary Position Embedding (RoPE) work, and why is it preferred over learned positional embeddings? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>RoPE rotates query and key vectors by an angle proportional to position, so their dot product depends on relative distance. It generalizes better than learned absolute embeddings, requires no extra parameters and extends to longer contexts with scaling tricks. Used by Llama, Qwen, Mistral.</p>
+</blockquote>
+<p class="q" id="LM51"><strong><span class="qid">LM51</span> How do LLMs extend their context window beyond the trained length (Position Interpolation, YaRN)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Models trained at 4K-8K can be extended by rescaling positions: Position Interpolation squeezes new positions into the trained range; NTK-aware scaling and YaRN adjust frequencies per dimension, followed by a short fine-tune on long data. This gives 32K-1M windows cheaply.</p>
+</blockquote>
+<p class="q" id="LM52"><strong><span class="qid">LM52</span> Explain Layer Normalization <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>LayerNorm normalizes each token's features across the hidden dimension to mean 0 and variance 1, then applies a learned scale and shift. It stabilizes activations and speeds up training, independent of batch size.</p>
+</blockquote>
+<p class="q" id="LM53"><strong><span class="qid">LM53</span> Explain RMSNorm (Root Mean Square Layer Normalization) <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>RMSNorm drops mean-centering and divides only by the root mean square of the activations (times a learned scale). It is simpler and ~10-50% faster than LayerNorm with equal quality; used in Llama, Mistral and most modern LLMs.</p>
+</blockquote>
+<p class="q" id="LM54"><strong><span class="qid">LM54</span> Why do modern Transformers use Pre-LayerNorm (Pre-Norm) instead of Post-LayerNorm? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Pre-Norm normalizes before attention/FFN inside the residual branch, leaving a clean identity path for gradients. This makes very deep models train stably without careful warm-up. Post-Norm can give slightly better final quality but is fragile at depth.</p>
+</blockquote>
+<p class="q" id="LM55"><strong><span class="qid">LM55</span> What are scaling laws (Chinchilla), and how do they guide model size vs training data decisions? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Scaling laws show loss falls predictably with parameters, data and compute. Chinchilla found that for compute-optimal training, model size and training tokens should grow together (~20 tokens per parameter), so many earlier models were under-trained. In practice, teams now over-train smaller models for cheaper inference.</p>
+<p><strong>Real-world:</strong> Llama models are trained on far more than 20 tokens/param because inference cost dominates.</p>
+</blockquote>
+<p class="q" id="LM56"><strong><span class="qid">LM56</span> Transformers work on text, so can they also understand images? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Yes. A vision encoder (ViT) splits an image into patches and turns them into embeddings that are projected into the LLM's token space, so the Transformer processes image tokens like text tokens. Models like GPT-4o, Claude and LLaVA work this way.</p>
+</blockquote>
+<p class="q" id="LM57"><strong><span class="qid">LM57</span> Small Language Models (SLMs) <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Small Language Models (0.5B-14B) are compact models that run on laptops, phones or a single GPU with low cost and latency. With good data and distillation they handle focused tasks well, and offer privacy and offline use.</p>
+<p><strong>Real-world:</strong> Phi, Gemma, Qwen-small, Llama-3B for on-device summarization or intent routing.</p>
+</blockquote>
+<p class="q" id="LM58"><strong><span class="qid">LM58</span> Large Reasoning Models (LRMs) <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Large Reasoning Models are trained (usually with RL on verifiable rewards) to produce long internal chains of thought before answering, spending more compute at inference for math, code and planning. Examples: OpenAI o-series, DeepSeek-R1, Claude with extended thinking.</p>
+</blockquote>
+<p class="q" id="LM59"><strong><span class="qid">LM59</span> Jev and System One Models <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Jev (from TypeSafe) is the first public "System One" model: instead of generating text, it makes fast structured decisions (route to a model, pick a tool, check if an answer is acceptable) and returns bounded choices or scores. System 1 = fast, intuitive decision; System 2 = slow, deliberate reasoning (normal LLMs). The idea is to use cheap System 1 models for routing and checks, and call System 2 models only when needed.</p>
+</blockquote>
+<p class="q" id="LM60"><strong><span class="qid">LM60</span> Explain the difference between autoregressive and masked language modeling. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Autoregressive (causal) LM predicts the next token from left context only, which suits generation. Masked LM (BERT) hides random tokens and predicts them using both left and right context, which suits understanding tasks (classification, embeddings) but not free-form generation.</p>
+</blockquote>
+<p class="q" id="LM61"><strong><span class="qid">LM61</span> Proximal Policy Optimization (PPO) <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>PPO is the RL algorithm classically used in RLHF. It updates the policy using a reward model's score while clipping the update ratio so the model cannot change too much per step, plus a KL penalty to the reference model. It needs a policy, a reference, a reward model and a value (critic) model, making it memory-heavy.</p>
+</blockquote>
+<p class="q" id="LM62"><strong><span class="qid">LM62</span> Direct Preference Optimization (DPO) <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>DPO skips the reward model and RL loop: it directly trains on pairs (preferred vs rejected answer) with a classification-style loss that raises the likelihood of preferred responses relative to a reference model. It is simpler, cheaper and more stable than PPO, though less flexible for online exploration.</p>
+<p><strong>Real-world:</strong> Common choice for aligning open models with preference data.</p>
+</blockquote>
+<p class="q" id="LM63"><strong><span class="qid">LM63</span> Group Relative Policy Optimization (GRPO) <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>GRPO (DeepSeek) removes the critic: for each prompt it samples a group of answers, scores them (e.g., with verifiable rewards), and uses each answer's reward relative to the group mean as the advantage. It is cheaper than PPO and well suited to reasoning training (DeepSeek-R1).</p>
+</blockquote>
+<p class="q" id="LM64"><strong><span class="qid">LM64</span> Recursive Language Models (RLMs) <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>RLMs let a model treat a long prompt as an external environment (e.g., a variable in a Python REPL). The model writes code to inspect slices and recursively calls itself on pieces, handling inputs far beyond its context window with quality comparable or better than compaction at similar cost.</p>
+<p><strong>Real-world:</strong> Research from MIT (Zhang, Kraska, Khattab).</p>
+</blockquote>
+<p class="q" id="LM65"><strong><span class="qid">LM65</span> Continual Learning in LLMs <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Continual learning means updating a model with new knowledge/skills over time without retraining from scratch and without catastrophic forgetting of old abilities. Approaches: replay of old data, adapters/LoRA per domain, regularization, model merging, and retrieval/memory for facts that change.</p>
+</blockquote>
+<p class="q" id="LM66"><strong><span class="qid">LM66</span> How do Diffusion Language Models (DLMs) work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Diffusion LMs start from a fully masked or noised sequence and iteratively denoise it, predicting many tokens in parallel over several refinement steps instead of left-to-right. This enables faster parallel generation and editing/infilling, but quality and tooling lag autoregressive LLMs.</p>
+</blockquote>
+<p class="q" id="LM67"><strong><span class="qid">LM67</span> How Does LLM Watermarking Work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Watermarking embeds a statistical signal in generated text: at each step the vocabulary is pseudo-randomly split into "green" and "red" lists seeded by previous tokens, and green tokens get a small logit boost. A detector who knows the key counts green tokens and flags text if the rate is statistically high. Paraphrasing can weaken it.</p>
+</blockquote>
+<p class="q" id="LM68"><strong><span class="qid">LM68</span> How do RNNs and Transformers differ? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>RNNs process tokens sequentially with a hidden state (slow to train, forget long-range info, vanishing gradients). Transformers use attention over all tokens in parallel (fast training, strong long-range modeling) but cost grows quadratically with length. Modern state-space models try to combine both.</p>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="LM69"><strong><span class="qid">LM69</span> Walk me through what happens, step by step, in one forward pass of a decoder-only Transformer. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Tokens become embeddings (+ position via RoPE); for each layer: normalize, compute Q/K/V, apply causal-masked attention, add residual, normalize, run FFN, add residual. After the last layer, a linear head gives logits for the next token, softmax gives probabilities, and a token is sampled.</p>
+<p><strong>Real-world:</strong> Prefill runs this for all prompt tokens at once; decode runs it for one new token at a time.</p>
+</blockquote>
+<p class="q" id="LM70"><strong><span class="qid">LM70</span> Compare greedy decoding, beam search, top-k, top-p, and temperature sampling. When does each fail? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Greedy picks the argmax each step (repetitive, may miss better sequences). Beam search keeps N best paths (good for translation, bland and repetitive for chat). Top-k/top-p add randomness but can derail with a bad token. High temperature creates incoherence; low gives dull output. Choose by task: deterministic tasks use greedy/low temperature, creative tasks use top-p + moderate temperature.</p>
+</blockquote>
+<p class="q" id="LM71"><strong><span class="qid">LM71</span> Your LLM keeps ignoring your instructions. How do you make it follow structured output formats? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Give a clear schema and examples, use native structured-output / JSON mode or function calling, apply constrained decoding (grammar or JSON schema), validate with Pydantic and retry with the error message, and keep temperature low. Put format rules at the end of the prompt and keep the prompt short and unambiguous.</p>
+</blockquote>
+<p class="q" id="LM72"><strong><span class="qid">LM72</span> Your LLM-powered tool hits the context window limit on long documents. How do you handle it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Chunk the document and summarize hierarchically (map-reduce), use RAG to pull only relevant parts, compress/compact history, or use a longer-context model. For whole-document reasoning, recursive approaches let the model inspect pieces programmatically.</p>
+<p><strong>Real-world:</strong> Contract review: extract clause-by-clause with retrieval, then synthesize.</p>
+</blockquote>
+<p class="q" id="LM73"><strong><span class="qid">LM73</span> Your LLM does not admit when it does not know the answer. How do you make it say "I don't know"? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Explicitly allow abstention in the prompt, ground answers in retrieved context ("answer only from the context, else say you don't know"), require citations, add a confidence/verification step, use few-shot examples of refusals, and evaluate with unanswerable test questions.</p>
+</blockquote>
+<p class="q" id="LM74"><strong><span class="qid">LM74</span> Your LLM generates responses that are too verbose. How do you control response length? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>State length limits in the prompt ("max 3 sentences", "bullet list under 100 words"), set max_tokens, give a concise example, assign a style/role ("be terse") and use stop sequences. Measure average output tokens since verbosity directly drives cost.</p>
+</blockquote>
+<p class="q" id="LM75"><strong><span class="qid">LM75</span> Your LLM memorized proprietary training data and leaks it in responses. How do you prevent this? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Deduplicate and scrub training data (remove PII, secrets), train with differential privacy or fewer epochs, add output filters/PII detectors, run extraction red-teaming, and avoid fine-tuning on sensitive data when retrieval with access control can serve it instead.</p>
+</blockquote>
+<p class="q" id="LM76"><strong><span class="qid">LM76</span> Your LLM coding assistant generates outdated code using deprecated libraries. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Models learn from old data. Provide current docs via RAG or in the prompt, pin library versions in the system prompt, give tool access (docs search, package index, run tests/linters), and add automated checks that flag deprecated APIs. Update by fine-tuning on recent code if needed.</p>
+<p><strong>Real-world:</strong> Coding agents run the compiler/tests to catch deprecated calls.</p>
+</blockquote>
+<p class="q" id="LM77"><strong><span class="qid">LM77</span> Your tokenizer splits important domain terms into meaningless subword pieces. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Add domain terms as new tokens (extend vocabulary and train embeddings), train a custom tokenizer on domain text, or continue pre-training. Short of that, use prompts with definitions and retrieval so the model understands the term even if it is fragmented.</p>
+<p><strong>Real-world:</strong> Drug names or part numbers split into 6 pieces waste tokens and hurt accuracy.</p>
+</blockquote>
+<p class="q" id="LM78"><strong><span class="qid">LM78</span> Your Transformer's KV cache grows too large during long sequence generation. How do you manage memory? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use GQA/MLA models, quantize the KV cache, apply paged attention (vLLM) to avoid fragmentation, sliding-window or eviction policies (sinks + recent tokens), prefix caching, offload to CPU, and summarize old context to cap length.</p>
+</blockquote>
+<p class="q" id="LM79"><strong><span class="qid">LM79</span> Your Transformer runs out of memory on long documents due to quadratic self-attention. How do you scale it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use FlashAttention, sparse/sliding-window/linear attention, chunked processing with map-reduce or RAG, longer-context architectures (hybrids, Mamba), and sequence parallelism across GPUs. Often the right fix is not to feed the whole document at all.</p>
+</blockquote>
+<p class="q" id="LM80"><strong><span class="qid">LM80</span> Your distilled student model fails on the complex reasoning that the teacher model handled. How do you close the gap? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Distill the reasoning, not just the answer: train on teacher chain-of-thought traces, use more and harder reasoning data, add rejection sampling with verification, apply on-policy distillation or RL after distillation, and route the hardest queries to the teacher.</p>
+</blockquote>
+<p class="q" id="LM81"><strong><span class="qid">LM81</span> After RLHF alignment, your LLM became safer but lost capability on hard tasks. How do you manage the alignment tax? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Mix capability-preserving data during RLHF, add a KL penalty to stay near the base model, train separate reward signals for helpfulness and safety, use verifiable rewards for hard tasks, and regularly evaluate on capability benchmarks alongside safety ones. Safer prompts/guardrails can replace some alignment pressure.</p>
+</blockquote>
+<p class="q" id="LM82"><strong><span class="qid">LM82</span> Your RLHF-trained LLM is gaming the reward model instead of being genuinely helpful. How do you fix reward hacking? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Use a stronger or ensemble of reward models, KL penalty to the reference policy, early stopping, refresh the reward model with fresh human preferences, add length normalization, and prefer verifiable rewards (tests, math checks) where possible. Inspect samples for exploits such as verbose answers or flattery.</p>
+</blockquote>
+<p class="q" id="LM83"><strong><span class="qid">LM83</span> Your chatbot loses context after 10 turns in a conversation. How do you maintain a long conversation context? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Keep a rolling summary of old turns plus the last N verbatim, store key facts in long-term memory (vector store or key-value), retrieve relevant past turns, and put pinned instructions at the top. Track entities and user preferences explicitly.</p>
+</blockquote>
+<p class="q" id="LM84"><strong><span class="qid">LM84</span> Your chatbot fails when users switch topics mid-conversation. How do you handle topic switches? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Detect intent shift (classifier or embedding distance), start a new topic thread or summary, drop irrelevant history from the prompt, and let the user return to the old thread via retrieval. Confirm ambiguity with a short clarifying question.</p>
+</blockquote>
+<p class="q" id="LM85"><strong><span class="qid">LM85</span> Your QA system always generates an answer even when no answer exists in the context. How do you detect unanswerable questions? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Include an "unanswerable" option in prompts and training, score retrieval confidence and abstain below a threshold, use an NLI/entailment check between answer and context, and evaluate on datasets with unanswerable questions like SQuAD 2.0.</p>
+</blockquote>
+<p class="q" id="LM86"><strong><span class="qid">LM86</span> Your summarization system hallucinated facts not in the original article. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Ground the summary strictly in the text (extractive-first or constrained prompts), use chunked summarization with citations, run a factual-consistency check (NLI, QA-based or LLM judge) to flag unsupported claims, lower temperature, and fine-tune on faithful summaries.</p>
+</blockquote>
+<p class="q" id="LM87"><strong><span class="qid">LM87</span> Your text generation repeats phrases in long outputs. How do you fix repetition? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Apply repetition/frequency/presence penalties, no_repeat_ngram_size, use top-p with moderate temperature, break long outputs into sections generated separately, and use a model trained with better long-form data. In RL tuning, add length and diversity checks.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

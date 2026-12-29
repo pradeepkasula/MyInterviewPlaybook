@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fine-Tuning and Model Adaptation Interview Questions | My Interview Playbook</title>
+<meta name="description" content="SFT, LoRA, RLHF, DPO, distillation and when to fine-tune.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">16</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">15</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">4</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/" class="here">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">Fine-Tuning and Model Adaptation</h1><p class="subtitle">SFT, LoRA, RLHF, DPO, distillation and when to fine-tune.</p><p class="intro">35 questions: Beginner 16 &middot; Intermediate 15 &middot; Scenarios and design 4. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="FT1"><strong><span class="qid">FT1</span> What is fine-tuning, and when should you fine-tune an LLM? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Fine-tuning continues training a pre-trained model on your task data to change its behavior, style or skills. Fine-tune when prompting and RAG can't deliver consistent format/tone, you need a smaller cheaper model, or you have lots of quality examples.</p>
+<p><strong>Real-world:</strong> Training a small model to always output your company's ticket-classification JSON.</p>
+<pre class="mermaid">flowchart LR
+  B[Base model] --&gt; S[SFT] --&gt; P[Preference tuning: DPO or RLHF] --&gt; A[Aligned model]
+  B -.-&gt;|LoRA adapters| S</pre>
+</blockquote>
+<p class="q" id="FT2"><strong><span class="qid">FT2</span> What is LoRA (Low-Rank Adaptation), and how does it work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>LoRA freezes the base weights and learns two small low-rank matrices A and B so the update is W + BA (rank r, e.g., 8-64). Only A and B train, so memory is tiny and adapters (MBs) can be swapped per task or customer.</p>
+</blockquote>
+<p class="q" id="FT3"><strong><span class="qid">FT3</span> What is QLoRA, and how does it enable fine-tuning on consumer hardware? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>QLoRA loads the base model in 4-bit (NF4), keeps LoRA adapters in higher precision, and uses paged optimizers and double quantization. A 65B model can then be fine-tuned on a single 48GB GPU and a 7B on a consumer 12-24GB card.</p>
+</blockquote>
+<p class="q" id="FT4"><strong><span class="qid">FT4</span> What is adapter-based fine-tuning? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Adapters insert small bottleneck layers (down-project, non-linearity, up-project) inside each Transformer block and train only them. They are modular and swappable but add a little inference latency, unlike LoRA which can be merged into the weights.</p>
+</blockquote>
+<p class="q" id="FT5"><strong><span class="qid">FT5</span> What is a reward model, and how is it trained? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A reward model is an LLM with a scalar head trained on human preference pairs (chosen vs rejected) using a Bradley-Terry loss so the chosen answer scores higher. It then scores new responses during RL.</p>
+</blockquote>
+<p class="q" id="FT6"><strong><span class="qid">FT6</span> What is Deep RL from Human Preferences, the paper that started RLHF? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Christiano et al. (2017, OpenAI/DeepMind) showed that an agent can learn complex behaviors from human comparisons of trajectory pairs instead of a handwritten reward function. That idea, applied to language models, became RLHF.</p>
+</blockquote>
+<p class="q" id="FT7"><strong><span class="qid">FT7</span> What is instruction tuning, and why is it important for chat models? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Instruction tuning fine-tunes the model on (instruction, response) pairs across many tasks so it follows natural-language requests rather than just continuing text. It turns a base model into a usable chat assistant.</p>
+</blockquote>
+<p class="q" id="FT8"><strong><span class="qid">FT8</span> What is catastrophic forgetting, and how do you prevent it during fine-tuning? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Catastrophic forgetting is losing old abilities when training on new data. Reduce it with LoRA/PEFT, low learning rates, fewer epochs, replay (mix general data), regularization (KL, EWC), or model merging.</p>
+</blockquote>
+<p class="q" id="FT9"><strong><span class="qid">FT9</span> When should you choose fine-tuning over RAG over prompt engineering? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Start with prompt engineering (cheapest). Add RAG when the model needs fresh/private knowledge. Fine-tune when you need consistent style, format or behavior, lower latency/cost via a smaller model, or domain skills that prompts can't deliver. They often combine.</p>
+</blockquote>
+<p class="q" id="FT10"><strong><span class="qid">FT10</span> What is synthetic data generation, and how do you use it for fine-tuning? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use a strong LLM to generate or augment training examples (instructions, answers, reasoning), then filter with rules, verifiers and human spot checks. It helps when real data is scarce, but watch for bias, errors, license terms and model collapse.</p>
+</blockquote>
+<p class="q" id="FT11"><strong><span class="qid">FT11</span> What is continual pre-training, and when would you use it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Continual pre-training further trains a base model on large unlabeled domain or language data (medical papers, legal texts, a new language) before SFT. Use it when the domain differs a lot from general web text.</p>
+</blockquote>
+<p class="q" id="FT12"><strong><span class="qid">FT12</span> What is model merging, and how do methods like SLERP, TIES, and DARE work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Model merging combines several fine-tuned models' weights without training. SLERP interpolates two models along a sphere; TIES trims small changes, aligns signs and merges only agreeing parameters; DARE randomly drops delta weights and rescales before merging to reduce interference.</p>
+</blockquote>
+<p class="q" id="FT13"><strong><span class="qid">FT13</span> What is the difference between SFT (Supervised Fine-Tuning) and alignment training? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>SFT teaches the model what to say by imitating examples. Alignment training (RLHF, DPO, RLAIF) teaches preferences about better vs worse answers (helpful, harmless, honest) using comparison signals.</p>
+</blockquote>
+<p class="q" id="FT14"><strong><span class="qid">FT14</span> What is RLAIF (RL from AI Feedback), and how does it differ from RLHF? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>RLAIF uses an AI model (guided by principles or a rubric) to generate preference labels instead of humans. It scales cheaply and consistently but inherits the labeler model's biases, so it's usually validated with human samples.</p>
+</blockquote>
+<p class="q" id="FT15"><strong><span class="qid">FT15</span> What is Constitutional AI, and how does it differ from RLHF? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Constitutional AI (Anthropic) has the model critique and revise its own outputs using a written set of principles (the constitution), then trains on AI-generated preferences (RLAIF). It reduces reliance on human labelers for harmlessness.</p>
+</blockquote>
+<p class="q" id="FT16"><strong><span class="qid">FT16</span> What is knowledge distillation for fine-tuning, and what are the legal considerations? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Distillation fine-tunes a small model on outputs of a larger one. Check provider terms of service (many forbid training competing models on their outputs), dataset licenses, and privacy of the data in prompts before using it commercially.</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="FT17"><strong><span class="qid">FT17</span> Explain the difference between full fine-tuning and parameter-efficient fine-tuning (PEFT). <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Full fine-tuning updates all weights (best quality, huge memory, one full copy per task). PEFT updates a tiny set of added parameters (LoRA, adapters, prompt tuning), cutting memory and storage by 10-1000x with near-equal quality.</p>
+</blockquote>
+<p class="q" id="FT18"><strong><span class="qid">FT18</span> How does fine-tuning work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Feed input-output examples, compute loss (cross-entropy on target tokens), backpropagate gradients and update weights with an optimizer like AdamW at a small learning rate, repeating over epochs while validating on held-out data.</p>
+</blockquote>
+<p class="q" id="FT19"><strong><span class="qid">FT19</span> Explain Prefix Tuning and Prompt Tuning. How are they different from LoRA? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Prompt/prefix tuning learn "virtual tokens" (continuous vectors) prepended to the input (prompt tuning) or to every layer's keys/values (prefix tuning); the model stays frozen. They are very small but often weaker than LoRA, which modifies the weight matrices themselves.</p>
+</blockquote>
+<p class="q" id="FT20"><strong><span class="qid">FT20</span> Explain the difference between pre-training, supervised fine-tuning (SFT), and preference optimization (RLHF/DPO). <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Pre-training learns language from trillions of tokens (next-token prediction). SFT teaches following instructions from curated examples. Preference optimization (RLHF/DPO) aligns outputs with human preferences such as helpfulness and safety.</p>
+</blockquote>
+<p class="q" id="FT21"><strong><span class="qid">FT21</span> What is RLHF (Reinforcement Learning from Human Feedback), and how is it used to align LLMs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>RLHF: collect human rankings of model answers, train a reward model, then optimize the LLM with RL (PPO) to maximize reward while a KL penalty keeps it close to the SFT model. It made models like ChatGPT helpful and safer.</p>
+</blockquote>
+<p class="q" id="FT22"><strong><span class="qid">FT22</span> What is the difference between a Process Reward Model (PRM) and an Outcome Reward Model (ORM)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>An ORM scores only the final answer (right or wrong). A PRM scores each reasoning step, giving denser feedback that finds where reasoning went wrong and helps search/verification, but needs costly step-level labels.</p>
+</blockquote>
+<p class="q" id="FT23"><strong><span class="qid">FT23</span> Why did DPO displace PPO-based RLHF at many labs? When is online RL still better? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>DPO needs no reward model, RL loop or sampling, so it's simpler, cheaper and stable. Online RL (PPO/GRPO) is still better when you need exploration, verifiable rewards (math, code), or continually improving from fresh on-policy samples.</p>
+</blockquote>
+<p class="q" id="FT24"><strong><span class="qid">FT24</span> How do you prepare a dataset for fine-tuning an LLM? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Collect task-relevant data, clean and deduplicate, remove PII, format into consistent prompt/response (chat template), balance and diversify, split train/validation/test, and review a sample manually. Quality beats quantity: 1,000 great examples often beat 100,000 noisy ones.</p>
+</blockquote>
+<p class="q" id="FT25"><strong><span class="qid">FT25</span> How do you evaluate a fine-tuned model's performance? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use held-out test sets with task metrics (accuracy, F1, exact match), LLM-judge or human review for quality, regression checks on general benchmarks, safety tests, and A/B tests against the base model with prompting.</p>
+</blockquote>
+<p class="q" id="FT26"><strong><span class="qid">FT26</span> What are the key hyperparameters for fine-tuning (learning rate, epochs, batch size, LoRA rank)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Typical: learning rate 1e-5 to 2e-5 (full) or 1e-4 to 3e-4 (LoRA), 1-3 epochs, effective batch size 16-128 via gradient accumulation, LoRA rank 8-64 with alpha about 2x rank, warm-up and cosine decay. Tune using validation loss.</p>
+</blockquote>
+<p class="q" id="FT27"><strong><span class="qid">FT27</span> Do the GPU memory math for full fine-tuning a 7B model in bf16 with Adam. Now with LoRA and QLoRA. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Full FT 7B in bf16 with Adam: weights 14 GB + gradients 14 GB + Adam states (two FP32 copies, ~56 GB) + master weights ~28 GB = roughly 100+ GB plus activations, so multiple GPUs. LoRA: frozen weights 14 GB + tiny adapter and optimizer states (~1 GB) + activations = ~16-24 GB. QLoRA: 4-bit weights ~4 GB + adapters + activations = ~6-12 GB.</p>
+</blockquote>
+<p class="q" id="FT28"><strong><span class="qid">FT28</span> How do you fine-tune a model for a specific domain (legal, medical, finance)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Continue pre-training on domain text if vocabulary is specialized, run SFT on expert-written Q&amp;A, add RAG for sources, use domain evals with experts, add safety rules (e.g., no diagnosis), and keep a human review loop. Evaluate on domain benchmarks.</p>
+</blockquote>
+<p class="q" id="FT29"><strong><span class="qid">FT29</span> How do you merge multiple LoRA adapters? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Merge adapters by adding their scaled deltas into the base weights (weighted average), or use TIES/DARE to resolve conflicts, or serve multiple adapters dynamically (multi-LoRA serving). Test the merged model since interference can occur.</p>
+</blockquote>
+<p class="q" id="FT30"><strong><span class="qid">FT30</span> What is RLVR (Reinforcement Learning with Verifiable Rewards), and when does it beat a learned reward model? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>RLVR trains with rewards computed automatically by checkers (unit tests, math answer match, format). It beats learned reward models where correctness is verifiable because it can't be easily gamed and scales without human labels (used for reasoning models).</p>
+</blockquote>
+<p class="q" id="FT31"><strong><span class="qid">FT31</span> You must choose between LoRA and full fine-tuning for a domain-specific assistant. How do you decide? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Choose LoRA by default: cheaper, fast, swappable, less forgetting. Choose full fine-tuning when you have lots of high-quality data, need deep shifts (new language/domain), and have the compute. Compare both on your eval set.</p>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="FT32"><strong><span class="qid">FT32</span> Your fine-tuned LLM produces factually wrong outputs due to training data quality issues. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Audit and clean the data (dedupe, verify facts, remove contradictions), add source-verified examples, filter with an LLM judge/rules, use RAG for facts, retrain with smaller high-quality sets, and test with a fact-checking eval. Fine-tuning teaches style better than facts.</p>
+</blockquote>
+<p class="q" id="FT33"><strong><span class="qid">FT33</span> Your fine-tuned model memorized training data verbatim instead of learning patterns. How do you fix overfitting? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Reduce epochs and learning rate, add more diverse data and deduplicate, use LoRA with lower rank or dropout, add weight decay, early stop on validation loss, and test for extraction of training text.</p>
+</blockquote>
+<p class="q" id="FT34"><strong><span class="qid">FT34</span> Your fine-tuned LLM forgot its general capabilities after domain-specific fine-tuning. How do you fix catastrophic forgetting? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Mix general instruction data into training (replay), use LoRA, lower learning rate, fewer epochs, regularize toward the base model (KL), or merge the fine-tuned model with the base. Track general benchmarks during training.</p>
+</blockquote>
+<p class="q" id="FT35"><strong><span class="qid">FT35</span> Your RLHF preference data has low annotator agreement. How do you ensure data quality? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Write clearer guidelines with examples, train and calibrate annotators, use multiple raters and measure agreement (Cohen's/Fleiss' kappa), adjudicate disagreements, drop ambiguous pairs, spot-check with experts and use gold questions. Low agreement often means the criteria are unclear.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

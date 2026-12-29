@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector Databases and Embeddings Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Embeddings, ANN indexes and vector search at scale.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">10</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">10</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">8</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/" class="here">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">Vector Databases and Embeddings</h1><p class="subtitle">Embeddings, ANN indexes and vector search at scale.</p><p class="intro">28 questions: Beginner 10 &middot; Intermediate 10 &middot; Scenarios and design 8. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="VD1"><strong><span class="qid">VD1</span> What are embeddings in the context of AI engineering? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Embeddings are numeric vectors representing the meaning of text, images or audio so that similar items are close together. They power semantic search, RAG, recommendation and clustering.</p>
+<pre class="mermaid">flowchart LR
+  T[Text or image] --&gt; E[Embedding model] --&gt; V[(ANN index: HNSW or IVF)]
+  Q[Query] --&gt; E2[Embed] --&gt; V --&gt; TOP[Top-k neighbours]</pre>
+</blockquote>
+<p class="q" id="VD2"><strong><span class="qid">VD2</span> What is Contrastive Learning, and how is it used to train embedding models? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Contrastive learning pulls positive pairs (query and relevant passage) together and pushes negatives apart using a loss like InfoNCE. Hard negatives (similar but wrong) sharpen the model.</p>
+</blockquote>
+<p class="q" id="VD3"><strong><span class="qid">VD3</span> What is the difference between sparse and dense embeddings? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Dense embeddings are short, mostly non-zero vectors capturing meaning (e.g., 768 dims). Sparse embeddings are very high-dimensional with mostly zeros, each dimension a term (BM25, SPLADE), good for exact keywords. Hybrid uses both.</p>
+</blockquote>
+<p class="q" id="VD4"><strong><span class="qid">VD4</span> What are Matryoshka embeddings, and how does Matryoshka Representation Learning work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Matryoshka embeddings train so that the first d dimensions of a vector are a good embedding by themselves; you can truncate 1024 dims to 256 with small quality loss. It lets you trade accuracy for storage and speed after training.</p>
+</blockquote>
+<p class="q" id="VD5"><strong><span class="qid">VD5</span> What is a vector database, and how does it differ from a traditional database? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A vector database stores embeddings with metadata and finds nearest neighbors quickly using ANN indexes. Traditional databases match exact values or ranges; vector DBs rank by semantic similarity.</p>
+</blockquote>
+<p class="q" id="VD6"><strong><span class="qid">VD6</span> What is embedding dimensionality, and how does it affect performance and cost? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Dimensionality is the vector length (384-3072). Higher dims can capture more nuance but cost more memory, storage and latency. Matryoshka truncation or PCA helps cut cost; often 512-1024 dims is enough.</p>
+</blockquote>
+<p class="q" id="VD7"><strong><span class="qid">VD7</span> What are multi-modal embeddings, and how are they generated? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Multi-modal embeddings map different modalities (text, images, audio) into one shared space, usually trained with contrastive learning on paired data (CLIP). That lets a text query retrieve images and vice versa.</p>
+</blockquote>
+<p class="q" id="VD8"><strong><span class="qid">VD8</span> What is quantization of embeddings, and how does it reduce storage costs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Embedding quantization stores vectors in lower precision: float32 to int8 (4x smaller), or binary (32x smaller) with rescoring on full vectors for top results. It saves memory and speeds search with small recall loss.</p>
+</blockquote>
+<p class="q" id="VD9"><strong><span class="qid">VD9</span> What is the role of metadata in vector databases? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Metadata (source, date, tenant, type, ACL) enables filtering, access control, freshness ranking, grouping and citations. It makes retrieval precise and secure beyond pure similarity.</p>
+</blockquote>
+<p class="q" id="VD10"><strong><span class="qid">VD10</span> What is hybrid search (combining keyword search with vector search)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Hybrid search combines BM25 keyword scores with vector similarity (merged with RRF or weighted scores), capturing both exact terms and meaning.</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="VD11"><strong><span class="qid">VD11</span> Explain cosine similarity, dot product, and Euclidean distance for vector search. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Cosine similarity compares direction (ignores length), the standard for text. Dot product is cosine when vectors are normalized and is fastest. Euclidean measures straight-line distance. Use the metric the model was trained for.</p>
+</blockquote>
+<p class="q" id="VD12"><strong><span class="qid">VD12</span> How does Approximate Nearest Neighbor (ANN) search work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>ANN search trades a little accuracy for big speed gains by avoiding comparison to every vector: graph indexes (HNSW), clustering (IVF), hashing (LSH) or compression (PQ) narrow the search to promising candidates.</p>
+</blockquote>
+<p class="q" id="VD13"><strong><span class="qid">VD13</span> How does HNSW work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>HNSW builds a multi-layer graph of vectors: upper layers are sparse long-range links, lower layers dense. Search starts at the top, greedily hops toward the query, drops a layer, and refines at the bottom. Very fast with high recall but memory-hungry.</p>
+</blockquote>
+<p class="q" id="VD14"><strong><span class="qid">VD14</span> How does Product Quantization (PQ) work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>PQ splits each vector into sub-vectors, clusters each sub-space into 256 centroids, and stores only the centroid IDs (1 byte each). Distances are estimated using lookup tables, shrinking memory 10-60x with some accuracy loss.</p>
+</blockquote>
+<p class="q" id="VD15"><strong><span class="qid">VD15</span> Compare HNSW, IVF, and flat indexes. How do you pick one, and what does recall@k cost in latency? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Flat: exact brute force, best recall, slow at scale (use under ~1M). IVF: clusters, probes nearest clusters (fast, tunable, needs training). HNSW: best speed/recall, more RAM. Raising recall@k (efSearch/nprobe) increases latency; tune on your data to the recall target.</p>
+</blockquote>
+<p class="q" id="VD16"><strong><span class="qid">VD16</span> How does an Embedding Cache work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>An embedding cache stores embeddings for repeated texts (keyed by text hash and model version) so you skip recomputation. It saves cost and latency for frequent queries and re-ingestion.</p>
+</blockquote>
+<p class="q" id="VD17"><strong><span class="qid">VD17</span> How do you index and query multi-tenant data in a vector database? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use a tenant ID in metadata with filtered search, separate namespaces/collections per tenant, or separate indexes for large tenants. Enforce filters server-side and test for cross-tenant leaks.</p>
+</blockquote>
+<p class="q" id="VD18"><strong><span class="qid">VD18</span> How do you benchmark and evaluate embedding model quality? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use retrieval benchmarks (MTEB, BEIR) and your own labeled query-document set measuring recall@k, MRR and nDCG, plus latency and cost, and compare with downstream RAG answer quality.</p>
+</blockquote>
+<p class="q" id="VD19"><strong><span class="qid">VD19</span> How do you handle large-scale vector search with billions of vectors? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Shard across nodes, use IVF-PQ or DiskANN to keep most data on SSD, quantize, use hierarchical/two-stage retrieval, partition by metadata, and add caching and replicas. Monitor recall vs latency and cost.</p>
+</blockquote>
+<p class="q" id="VD20"><strong><span class="qid">VD20</span> How do you fine-tune an embedding model for a specific domain? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Build (query, positive passage) pairs from your data (clicks or LLM-generated questions), mine hard negatives, fine-tune with contrastive loss (e.g., sentence-transformers), and evaluate on held-out domain queries vs the base model.</p>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="VD21"><strong><span class="qid">VD21</span> How do you choose the right embedding model for your use case? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Test candidates on your own queries with recall@k/nDCG, check MTEB for reference, weigh dimension, cost, latency, language and domain coverage, and licensing/hosting. Your own evaluation set decides.</p>
+</blockquote>
+<p class="q" id="VD22"><strong><span class="qid">VD22</span> How do you handle embedding drift when the embedding model is updated? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Vectors from different model versions are incompatible. Re-embed everything with the new model into a new index, run both side by side, shadow-test, then switch via alias; keep versions in metadata.</p>
+</blockquote>
+<p class="q" id="VD23"><strong><span class="qid">VD23</span> Your vector database for RAG is consuming too much memory. How do you reduce it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Quantize vectors (int8/binary/PQ), use Matryoshka or lower dimensions, move vectors to disk (DiskANN), choose less memory-hungry indexes, remove duplicates and stale chunks, and shard.</p>
+</blockquote>
+<p class="q" id="VD24"><strong><span class="qid">VD24</span> Your vector database cannot scale to millions of embeddings. How do you fix the bottleneck? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Shard and add replicas, use an index suited for scale (HNSW with tuned parameters, IVF-PQ), batch ingestion, add caching, use pre-filtering, scale hardware, or move to a managed distributed vector DB.</p>
+</blockquote>
+<p class="q" id="VD25"><strong><span class="qid">VD25</span> Your new embedding model has different dimensions from the existing vectors in production. How do you handle the mismatch? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>You can't mix dimensions in one index. Build a new index with the new model, re-embed all documents (batch job), run dual-write/shadow traffic, compare quality, switch over and retire the old. Matryoshka-capable models can be truncated to match dimensions only if trained for it.</p>
+</blockquote>
+<p class="q" id="VD26"><strong><span class="qid">VD26</span> Your vector search returns irrelevant results despite high similarity scores. How do you fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>High cosine similarity doesn't equal relevance. Add reranking, hybrid search, better chunking, metadata filters, fine-tune the embedding model, normalize and clean text, and calibrate score thresholds.</p>
+</blockquote>
+<p class="q" id="VD27"><strong><span class="qid">VD27</span> You deployed a new embedding model, and search quality crashed overnight. How do you handle embedding drift? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Immediately roll back via index alias, compare old vs new on a golden query set, check that queries and documents use the same model and preprocessing, re-embed the corpus, and gate model changes behind offline eval and canary tests.</p>
+</blockquote>
+<p class="q" id="VD28"><strong><span class="qid">VD28</span> Your semantic search fails for short queries. How do you improve it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Short queries lack context. Use query expansion or rewriting with an LLM, HyDE, hybrid search with keywords, ask clarifying questions, add synonyms, and use embedding models trained for short queries.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

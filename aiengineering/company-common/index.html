@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company-wise: Common Questions Interview Questions | My Interview Playbook</title>
+<meta name="description" content="119 questions that many companies ask, tagged with where they were reported.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">7</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">41</span></a>
+<a href="#experienced">Experienced <span class="cnt">4</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">30</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/" class="here">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">Company-wise: Common Questions</h1><p class="subtitle">119 questions that many companies ask, tagged with where they were reported.</p><p class="intro">82 questions: Beginner 7 &middot; Intermediate 41 &middot; Experienced 4 &middot; Scenarios and design 30. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="CM1"><strong><span class="qid">CM1</span> What is the KV cache, and what are its memory implications at scale? Derive the formula. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI, xAI, Mistral AI, Amazon, Apple, NVIDIA, Together AI, Character.AI</em></p>
+<p>The KV cache stores each layer's keys and values for past tokens so decode computes only the new token. Size per sequence = 2 x layers x kv_heads x head_dim x seq_len x bytes. Example: Llama-3 70B (80 layers, 8 KV heads, 128 dim, FP16) is ~0.33 MB per token, so 8K tokens is ~2.6 GB per request; it often exceeds weights at high concurrency.</p>
+</blockquote>
+<p class="q" id="CM2"><strong><span class="qid">CM2</span> What is Multi-head Latent Attention (MLA) and why did DeepSeek introduce it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: DeepSeek, Moonshot AI</em></p>
+<p>MLA compresses keys and values into a low-rank latent vector per token and re-expands them at attention time (absorbing the up-projection into the query/output matrices). It cuts KV cache by roughly 5-10x versus MHA while keeping quality close to MHA; DeepSeek introduced it to make long-context serving cheap.</p>
+</blockquote>
+<p class="q" id="CM3"><strong><span class="qid">CM3</span> What is continuous (in-flight) batching and why did it replace static batching? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic, xAI, Mistral AI, NVIDIA, Together AI</em></p>
+<p>Static batching waits for the whole batch and wastes slots on finished sequences. Continuous batching schedules at the iteration level: finished sequences leave and new ones join every step, so the GPU stays full and throughput rises 2-20x with lower queueing latency.</p>
+</blockquote>
+<p class="q" id="CM4"><strong><span class="qid">CM4</span> What is speculative decoding? Why is output quality preserved, and when does it not help? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA, Together AI</em></p>
+<p>A small draft model proposes several tokens; the target verifies them in one forward pass and accepts the longest prefix using rejection sampling that preserves the target distribution exactly. It gives 2-3x lower latency when acceptance is high and batch is small; it does not help at large batch sizes, with poor drafts or high-entropy sampling.</p>
+</blockquote>
+<p class="q" id="CM5"><strong><span class="qid">CM5</span> What is a reranker, when should you use one, and what does a cross-encoder cost you? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere, Microsoft, Perplexity</em></p>
+<p>A reranker rescores the top 50-100 candidates with a model that reads query and document together (cross-encoder), giving large precision gains. Cost: extra latency (tens to hundreds of ms) and compute that scales with candidate count; no precomputation is possible.</p>
+</blockquote>
+<p class="q" id="CM6"><strong><span class="qid">CM6</span> What is distillation, and how do you build a strong small model from a large one? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Alibaba</em></p>
+<p>Distillation trains a small student to imitate a larger teacher via soft logits (KL loss) or teacher-generated data (including reasoning traces). Build strong small models with high-quality diverse synthetic data, filtering by quality or verification, multi-stage training and evals against the teacher.</p>
+</blockquote>
+<p class="q" id="CM7"><strong><span class="qid">CM7</span> What is the difference between jailbreaking and adversarial prompting? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Jailbreaking aims to bypass the model's safety training to produce prohibited content (role-play, encoding tricks). Adversarial prompting is broader: any crafted input that causes failures, including prompt injection, confusion, data extraction or robustness failures.</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="CM8"><strong><span class="qid">CM8</span> What are Multi-Query Attention (MQA) and Grouped-Query Attention (GQA), and what do they trade away? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta, Mistral AI</em></p>
+<p>MQA shares one K/V head across all query heads; GQA shares K/V among groups of query heads. Both shrink the KV cache and decode bandwidth by the group factor. The trade is a small quality loss (MQA more than GQA) and reduced capacity for head-specific attention patterns.</p>
+</blockquote>
+<p class="q" id="CM9"><strong><span class="qid">CM9</span> Explain FlashAttention. It does not reduce FLOPs, so why is it faster? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Together AI</em></p>
+<p>FlashAttention computes exact attention in tiles that stay in on-chip SRAM, using an online softmax so the NxN score matrix is never written to HBM. FLOPs stay the same, but attention is memory-bound, so cutting HBM reads/writes gives 2-4x speedups and O(N) memory.</p>
+</blockquote>
+<p class="q" id="CM10"><strong><span class="qid">CM10</span> How does Byte Pair Encoding work, and what are its failure modes (numbers, code, non-Latin scripts)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Alibaba, Sarvam AI, Hugging Face</em></p>
+<p>BPE starts from bytes/characters and repeatedly merges the most frequent adjacent pair into a new token until the vocabulary is full; encoding applies the merges in order. Failure modes: numbers split inconsistently (hurts arithmetic), code whitespace, rare scripts exploding into many tokens (higher cost and worse quality), and glitch tokens never seen in training.</p>
+</blockquote>
+<p class="q" id="CM11"><strong><span class="qid">CM11</span> What is positional encoding in transformers, and how has it evolved (sinusoidal → learned → RoPE → ALiBi)? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Attention is permutation-invariant, so position must be injected. Sinusoidal: fixed absolute. Learned: trainable absolute (limited to trained length). RoPE: rotates Q/K by position-dependent angles so dot products depend on relative distance. ALiBi: adds a linear distance penalty to attention scores, extrapolating well.</p>
+</blockquote>
+<p class="q" id="CM12"><strong><span class="qid">CM12</span> What do the Chinchilla scaling laws say, and how do they differ from earlier scaling intuitions? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic</em></p>
+<p>Chinchilla found that for a fixed compute budget, model size and training tokens should scale roughly equally (~20 tokens per parameter), so earlier models like GPT-3 were undertrained. Today labs often overtrain smaller models far beyond that to lower inference cost.</p>
+</blockquote>
+<p class="q" id="CM13"><strong><span class="qid">CM13</span> What is a mixture-of-experts architecture and how does it scale capacity without scaling FLOPs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Mistral AI, Cohere, DeepSeek, Moonshot AI, Zhipu AI, Alibaba</em></p>
+<p>MoE replaces the MLP with many expert MLPs and a router that sends each token to the top-k experts. Total parameters (capacity) grow with expert count, but active parameters and FLOPs per token stay near the dense cost. Costs: memory for all experts, load balancing, and all-to-all communication.</p>
+</blockquote>
+<p class="q" id="CM14"><strong><span class="qid">CM14</span> Why is LayerNorm placed pre-block in modern transformers, and what is RMSNorm? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Pre-LN normalizes inputs of each sublayer, keeping the residual path clean so gradients flow and deep models train stably without warmup tricks. RMSNorm drops mean-centering and only divides by the root-mean-square times a learned scale, which is cheaper and works equally well.</p>
+</blockquote>
+<p class="q" id="CM15"><strong><span class="qid">CM15</span> Explain SwiGLU and why gated activations replaced ReLU/GELU in modern LLM MLP blocks. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta</em></p>
+<p>SwiGLU computes (Swish(xW1) * xV) W2: a gate multiplies a linear branch. The gating gives richer, input-dependent feature selection and consistently lower loss than ReLU/GELU at equal compute (the hidden size is reduced to ~8/3 d to match parameters).</p>
+</blockquote>
+<p class="q" id="CM16"><strong><span class="qid">CM16</span> How does PagedAttention work, and what problem of KV-cache fragmentation does it solve? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: NVIDIA, Together AI</em></p>
+<p>PagedAttention stores the KV cache in fixed-size blocks (like OS pages) with a per-sequence block table instead of one contiguous buffer. This removes fragmentation and over-reservation (waste drops from 60-80% to under 4%), enables sharing prefixes via copy-on-write, and allows bigger batches.</p>
+</blockquote>
+<p class="q" id="CM17"><strong><span class="qid">CM17</span> Explain prefix caching / prompt caching. When should you use it, and what invalidates a cached prefix? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI, Character.AI</em></p>
+<p>Prefix caching reuses the KV cache of an identical leading portion of the prompt across requests, skipping prefill (lower cost and TTFT). Use it for long system prompts, few-shot examples, documents and multi-turn chats. Any change to a token in the prefix, tool list or ordering invalidates everything after it; so put static content first.</p>
+</blockquote>
+<p class="q" id="CM18"><strong><span class="qid">CM18</span> Compare FP16, BF16, FP8, INT8, INT4 and FP4 for serving. What breaks at each step down? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Mistral AI, Apple, NVIDIA, Together AI, Character.AI</em></p>
+<p>FP16/BF16: baseline (BF16 has more range). FP8: ~2x memory and speed with minor loss, needs scaling. INT8: weights/activations need outlier handling (SmoothQuant). INT4: weight-only (AWQ/GPTQ) works well; accuracy drops on reasoning and long contexts. FP4: hardware-supported on newest GPUs but needs fine-grained scaling and calibration.</p>
+</blockquote>
+<p class="q" id="CM19"><strong><span class="qid">CM19</span> Compare tensor, pipeline, data, sequence and expert parallelism. When do you combine them? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind, Meta, Amazon, NVIDIA</em></p>
+<p>Tensor parallelism splits matrices across GPUs (needs fast NVLink, inside a node). Pipeline parallelism splits layers into stages (low communication, bubbles). Data parallelism replicates the model across batches. Sequence/context parallelism splits long sequences. Expert parallelism places experts on different GPUs. Combine TP within node, PP/EP across nodes, DP on top.</p>
+</blockquote>
+<p class="q" id="CM20"><strong><span class="qid">CM20</span> How would you cut LLM serving cost by 10x? Enumerate every lever and rank them. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft, Amazon, NVIDIA, Cursor</em></p>
+<p>Levers ranked by typical impact: route to smaller models; quantize (FP8/INT4); prompt/prefix caching and response caching; continuous batching with good utilization; shorter prompts and outputs; speculative decoding; distillation; batch APIs for offline work; autoscaling and spot GPUs; better hardware choice.</p>
+</blockquote>
+<p class="q" id="CM21"><strong><span class="qid">CM21</span> Explain disaggregated prefill/decode serving and when it pays for itself. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI, Groq</em></p>
+<p>Disaggregation runs prefill and decode on separate GPU pools and transfers the KV cache between them. Each pool is tuned (compute-optimized vs bandwidth-optimized, different parallelism and batch sizes), removing interference. It pays off at large scale with long prompts and strict TTFT/TPOT SLOs; the KV transfer cost needs fast interconnect.</p>
+</blockquote>
+<p class="q" id="CM22"><strong><span class="qid">CM22</span> What chunking strategy would you use for a large technical documentation corpus, and why? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Glean</em></p>
+<p>Split by document structure (headings, code blocks, tables), keep chunks about 300-800 tokens with small overlap, prepend breadcrumb context (title, section path, version), keep code with its explanation, and store metadata for filtering. Evaluate chunk size with recall@k on real questions.</p>
+</blockquote>
+<p class="q" id="CM23"><strong><span class="qid">CM23</span> How do you choose between a sparse retriever (BM25) and a dense retriever? When do you need both? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft, Perplexity, Glean</em></p>
+<p>BM25 is great for exact terms, IDs, rare names and code; dense retrieval captures meaning and paraphrase. Use both (hybrid with reciprocal rank fusion) when queries mix keywords and semantics, which is most production search.</p>
+</blockquote>
+<p class="q" id="CM24"><strong><span class="qid">CM24</span> How would you evaluate the quality of a RAG pipeline: retrieval and generation separately? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere</em></p>
+<p>Evaluate retrieval separately (recall@k, MRR, nDCG against labeled relevant chunks) and generation separately (faithfulness to context, answer relevance, correctness, citation accuracy) using LLM judges plus human spot checks. Then end-to-end task success.</p>
+</blockquote>
+<p class="q" id="CM25"><strong><span class="qid">CM25</span> What is HyDE (hypothetical document embeddings) and when does it outperform standard dense retrieval? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>HyDE asks an LLM to write a hypothetical answer and embeds that instead of the short query, bridging the query-document style gap. It helps for short or vague queries and zero-shot domains; it hurts when the LLM hallucinates misleading content or latency is tight.</p>
+</blockquote>
+<p class="q" id="CM26"><strong><span class="qid">CM26</span> How does agentic RAG differ from standard RAG, and when is the extra complexity justified? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Agentic RAG lets an LLM plan: decompose questions, choose sources/tools, retrieve iteratively, check sufficiency and re-query. It is justified for multi-hop questions, multiple data sources, and ambiguous queries, but adds latency, cost and failure modes versus a single retrieve-and-answer pass.</p>
+</blockquote>
+<p class="q" id="CM27"><strong><span class="qid">CM27</span> How do you handle tables, figures and multi-column PDFs in a retrieval pipeline? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use layout-aware parsing (OCR, table detectors), extract tables as structured text (markdown/CSV with captions), describe figures with a vision model, handle columns in reading order, keep tables whole in a chunk, and store page and bbox for citations.</p>
+</blockquote>
+<p class="q" id="CM28"><strong><span class="qid">CM28</span> How do you keep an index fresh when the underlying corpus changes continuously? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity, Cursor</em></p>
+<p>Use change data capture or webhooks to detect updates, re-chunk and re-embed only changed documents, upsert and delete by document ID, version embeddings, process via queues, monitor index lag, and run periodic reconciliation.</p>
+</blockquote>
+<p class="q" id="CM29"><strong><span class="qid">CM29</span> How do you attribute every claim in a generated answer to a specific retrieved span? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity, Harvey, Abridge</em></p>
+<p>Retrieve spans with IDs, ask the model to emit citations next to each claim, then verify each claim with an NLI/LLM check against the cited span, remove unsupported claims and show highlighted source spans. Track the unsupported-claim rate.</p>
+</blockquote>
+<p class="q" id="CM30"><strong><span class="qid">CM30</span> Explain the ReAct pattern and what it solves over chain-of-thought alone. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>ReAct interleaves reasoning ("Thought") with tool calls ("Action") and results ("Observation") in a loop. Compared with chain-of-thought alone, it grounds reasoning in real data, reduces hallucination and lets the model adapt its plan as it learns.</p>
+</blockquote>
+<p class="q" id="CM31"><strong><span class="qid">CM31</span> How do you handle tool-call errors, timeouts and retries in an agentic loop? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI, Cognition</em></p>
+<p>Validate arguments, set per-call timeouts, retry transient errors with exponential backoff and jitter, return structured errors to the model so it can adjust, cap retries, use idempotency keys for writes, and escalate or stop with a clear message when failing repeatedly.</p>
+</blockquote>
+<p class="q" id="CM32"><strong><span class="qid">CM32</span> How many tools is too many? How do you design tool schemas an LLM can actually use correctly? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic, Cognition</em></p>
+<p>Accuracy drops as tool count rises (typically beyond ~20-30). Use clear names, short descriptions with examples, tight schemas with enums, few overlapping tools, grouped namespaces, and dynamic tool selection by retrieval when there are many.</p>
+</blockquote>
+<p class="q" id="CM33"><strong><span class="qid">CM33</span> How does multi-agent orchestration work, and when does it break down? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cognition</em></p>
+<p>An orchestrator delegates to specialized agents (or peers) and merges results. It breaks down when agents share partial context and make conflicting decisions, communication costs grow, errors compound, and debugging becomes hard; prefer a single agent with read-only sub-agents unless parallelism clearly helps.</p>
+</blockquote>
+<p class="q" id="CM34"><strong><span class="qid">CM34</span> Explain GRPO and why dropping the value network matters at scale. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: DeepSeek</em></p>
+<p>GRPO samples a group of answers per prompt and uses the group-normalized reward as the advantage (reward minus group mean, divided by std), so no value network is needed. This halves memory and removes critic training instability, which matters for large models.</p>
+</blockquote>
+<p class="q" id="CM35"><strong><span class="qid">CM35</span> Explain the LoRA decomposition mathematically. Why does it work, and how do you choose the rank r? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>LoRA freezes W and learns a low-rank update delta W = B A (A: r x k, B: d x r), scaled by alpha/r. Fine-tuning updates have low intrinsic rank, so few parameters suffice. Choose r by task difficulty (8-16 for style, 64+ for hard domains), tuning with validation.</p>
+</blockquote>
+<p class="q" id="CM36"><strong><span class="qid">CM36</span> How does QLoRA achieve its memory reduction, and what are the quantization trade-offs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Hugging Face</em></p>
+<p>QLoRA stores the frozen base in 4-bit NormalFloat with double quantization and trains LoRA adapters in bf16 with paged optimizers, letting a 65B model fine-tune on one 48 GB GPU. Trade-offs: slower steps due to dequantization and small accuracy differences from quantization noise.</p>
+</blockquote>
+<p class="q" id="CM37"><strong><span class="qid">CM37</span> Compare LoRA, prefix tuning, prompt tuning and full fine-tuning. When would you choose each? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI, Apple</em></p>
+<p>Full fine-tuning: best quality, most memory. LoRA: cheap, swappable adapters, near full quality. Prefix tuning: learned prefix vectors in each layer. Prompt tuning: learned soft tokens only at the input (lightest, weaker on small models). Choose by budget, task difficulty and serving needs.</p>
+</blockquote>
+<p class="q" id="CM38"><strong><span class="qid">CM38</span> Explain reward hacking in RLHF and how labs address it. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI</em></p>
+<p>Reward hacking is when the policy exploits flaws in the reward model (length bias, flattery, formatting tricks) to get high reward without real quality. Labs counter with KL penalties, ensembles of reward models, regular refresh with new comparisons, adversarial data, length-controlled rewards, and human audits.</p>
+</blockquote>
+<p class="q" id="CM39"><strong><span class="qid">CM39</span> Why do benchmark scores improve while users say the system got worse? Enumerate the reasons. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cognition</em></p>
+<p>Reasons: benchmarks are saturated or contaminated, they don't reflect your users' tasks, overfitting to the metric, regression in untested areas (latency, tone, safety), judge bias, distribution shift and changes in refusal behavior. Fix with product-specific evals and online metrics.</p>
+</blockquote>
+<p class="q" id="CM40"><strong><span class="qid">CM40</span> How would you evaluate an agent, as opposed to a single model response? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI, Zhipu AI, Scale AI, Cognition</em></p>
+<p>Evaluate trajectories and outcomes: task success, correct tool choices and arguments, steps and cost, recovery from errors, safety constraint violations and consistency across runs. Use sandboxed environments with state checks and multiple trials for variance.</p>
+</blockquote>
+<p class="q" id="CM41"><strong><span class="qid">CM41</span> How do you prevent an agent with tool access from exfiltrating data via a malicious web page? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI</em></p>
+<p>Treat web content as untrusted data, block or sanitize instructions in it, restrict tool permissions and network egress (allowlists), disable automatic link rendering that leaks data in URLs, require user approval for actions that send data out, separate sessions with sensitive data from browsing, and monitor for exfiltration patterns.</p>
+</blockquote>
+<p class="q" id="CM42"><strong><span class="qid">CM42</span> How do you handle PII in prompts, logs and training data? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Abridge</em></p>
+<p>Detect and redact PII before storage or sending to third parties, minimize what goes into prompts, encrypt and restrict logs, set retention limits, pseudonymize, use zero-retention vendor agreements, exclude PII from training unless consented, and support deletion requests.</p>
+</blockquote>
+<p class="q" id="CM43"><strong><span class="qid">CM43</span> How would you audit a deployed model for differential performance across user groups? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft</em></p>
+<p>Define groups, build evaluation sets with demographic or dialect coverage, measure metrics per group (accuracy, refusal rates, toxicity, error), test statistical significance, analyze causes, mitigate with data and prompt changes and re-evaluate, with ongoing monitoring.</p>
+</blockquote>
+<p class="q" id="CM44"><strong><span class="qid">CM44</span> How do vision-language models get images into an LLM: projector, cross-attention, or native tokens? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta, Alibaba</em></p>
+<p>Common approach: a vision encoder (ViT) produces patch embeddings, a projector (MLP or Q-Former) maps them into the LLM's embedding space as image tokens that are concatenated with text. Alternatives: cross-attention layers (Flamingo style) or native multimodal tokens trained from scratch.</p>
+</blockquote>
+<p class="q" id="CM45"><strong><span class="qid">CM45</span> What changes when you move from images to video? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta</em></p>
+<p>Video adds time: many frames increase token count dramatically, so sample frames, compress with pooling or token merging, add temporal position encoding, handle audio, and need temporal reasoning and much more compute/data.</p>
+</blockquote>
+<p class="q" id="CM46"><strong><span class="qid">CM46</span> Cascaded ASR+LLM+TTS versus native speech-to-speech: argue both sides. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: ElevenLabs</em></p>
+<p>Cascaded: modular, controllable, easy to debug and swap models, supports tools and text logging; adds latency and loses prosody. Speech-to-speech: lower latency, preserves emotion and enables natural overlap; harder to control, evaluate, call tools and guarantee safety.</p>
+</blockquote>
+<p class="q" id="CM47"><strong><span class="qid">CM47</span> How do you evaluate ASR quality beyond WER, and TTS quality when there is no single correct output? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: ElevenLabs</em></p>
+<p>For ASR, use WER by domain, entity/term accuracy (drug names, numbers), diarization error and robustness by accent/noise. For TTS, use MOS listening tests, A/B preference, intelligibility (ASR round-trip WER), speaker similarity and pronunciation error rates.</p>
+</blockquote>
+<p class="q" id="CM48"><strong><span class="qid">CM48</span> Explain streaming TTS chunking and jitter-buffer sizing. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: ElevenLabs</em></p>
+<p>Stream audio in small chunks (e.g., 20-100 ms) as the model generates, start playback after a minimal buffer, and size the jitter buffer to the network jitter (typically 40-120 ms): too small causes glitches, too large adds latency. Adapt dynamically using measured jitter.</p>
+</blockquote>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="CM49"><strong><span class="qid">CM49</span> Explain scaled dot-product attention and why the 1/sqrt(d_k) scaling factor matters. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p>Attention = softmax(QK^T / sqrt(d_k)) V: each token's query is compared with all keys, the scores become weights, and the weights mix the values. Without scaling, dot products grow with variance d_k, pushing softmax into saturated regions with near-zero gradients; dividing by sqrt(d_k) keeps the variance near 1.</p>
+<pre><code class="language-python">def attn(Q, K, V, mask=None):
+    s = Q @ K.T / np.sqrt(Q.shape[-1])
+    if mask is not None: s = np.where(mask, s, -1e9)
+    w = np.exp(s - s.max(-1, keepdims=True)); w /= w.sum(-1, keepdims=True)
+    return w @ V</code></pre>
+</blockquote>
+<p class="q" id="CM50"><strong><span class="qid">CM50</span> What makes an agent loop terminate correctly? How do you bound cost and steps? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p>Define explicit stop conditions (goal reached, final answer tool), step and time budgets, token/cost limits, loop detection (repeated identical actions), and a fallback to ask for help or return partial results.</p>
+<pre><code class="language-python">def run(task, max_steps=10):
+    msgs = [task]
+    for _ in range(max_steps):
+        r = llm(msgs)
+        if r.final: return r.text
+        msgs.append(tool(r.call))
+    return "step budget exceeded"</code></pre>
+</blockquote>
+<p class="q" id="CM51"><strong><span class="qid">CM51</span> Implement a text chunker with overlap that never splits a semantic unit. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Harvey</em></p>
+<p>Split into sentences or paragraphs (semantic units), pack them into chunks up to a token limit, and carry the last unit(s) as overlap into the next chunk; never cut inside a unit.</p>
+<pre><code class="language-python">def chunk(units, max_tok=300, overlap=1):
+    out, cur = [], []
+    for u in units:
+        if cur and sum(map(tok, cur)) + tok(u) &gt; max_tok:
+            out.append(" ".join(cur)); cur = cur[-overlap:]
+        cur.append(u)
+    if cur: out.append(" ".join(cur))
+    return out</code></pre>
+</blockquote>
+<p class="q" id="CM52"><strong><span class="qid">CM52</span> Implement cosine similarity search over embeddings, then explain why you would not ship it. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p>Normalize vectors and compute dot products, then take the top k with argpartition. Do not ship it because brute force is O(N d) per query and cannot meet latency at millions of vectors; use ANN indexes (HNSW/IVF), filtering, sharding and updates.</p>
+<pre><code class="language-python">def search(q, M, k=5):
+    q = q / np.linalg.norm(q); M = M / np.linalg.norm(M, axis=1, keepdims=True)
+    s = M @ q; i = np.argpartition(-s, k)[:k]
+    return i[np.argsort(-s[i])]</code></pre>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="CM53"><strong><span class="qid">CM53</span> Your p99 latency doubled after a deploy with no model change. Walk through the diagnosis. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI, Amazon, Databricks, Perplexity</em></p>
+<p>Compare traces before and after: check GPU utilization, queue time, batch size, KV cache pressure and preemptions, cache hit rate, request mix (longer prompts), network or load balancer changes, noisy neighbors, library/driver updates and retry storms. Bisect the deploy diff and roll back if needed.</p>
+</blockquote>
+<p class="q" id="CM54"><strong><span class="qid">CM54</span> What causes semantic drift in embedding search and how do you detect it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere</em></p>
+<p>Semantic drift appears when new content, terminology or model/embedding updates shift the vector space so old queries retrieve poorer results. Detect by tracking retrieval metrics on a fixed golden query set, monitoring embedding distribution shift and similarity score distributions, and re-embedding on model changes.</p>
+</blockquote>
+<p class="q" id="CM55"><strong><span class="qid">CM55</span> Design permission-aware retrieval: users must never see content they can't access in the source system. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft, Databricks, Glean, Palantir</em></p>
+<p>Store ACLs with each chunk, resolve the caller's identity and groups at query time, and apply the filter inside the vector/keyword query (pre-filtering) so unauthorized items are never retrieved. Sync permission changes quickly, never rely on the LLM to enforce access, and test with leak probes.</p>
+</blockquote>
+<p class="q" id="CM56"><strong><span class="qid">CM56</span> Design memory for a long-running agent: what do you store, where, and how do you retrieve it? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic</em></p>
+<p>Use short-term memory (conversation context), working notes/scratchpad, long-term episodic and semantic memory in a vector/relational store with metadata, summaries of old interactions, and retrieval by relevance, recency and importance. Add forgetting/expiry and privacy controls.</p>
+</blockquote>
+<p class="q" id="CM57"><strong><span class="qid">CM57</span> How do you make an agent's actions reversible, or at least auditable, in a production system? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Palantir</em></p>
+<p>Prefer reversible operations (soft delete, drafts, staging), log every action with inputs, outputs and identity, keep checkpoints/snapshots and compensating actions (undo), use idempotency keys, require approval for irreversible steps and allow audit trails to be replayed.</p>
+</blockquote>
+<p class="q" id="CM58"><strong><span class="qid">CM58</span> Design human-in-the-loop approval for an agent that takes consequential actions. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI, Palantir</em></p>
+<p>Classify actions by risk, auto-run low-risk, request approval for consequential ones with a clear preview (what, why, effect), allow edit/approve/reject, timeouts and delegated approvers, record the decision, and execute only the approved payload.</p>
+</blockquote>
+<p class="q" id="CM59"><strong><span class="qid">CM59</span> Walk me through RLHF end to end: reward model, policy optimisation, KL penalty. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Steps: SFT model; collect human preference comparisons; train a reward model (Bradley-Terry) to score responses; optimize the policy with PPO to maximize reward minus a KL penalty to the reference model (prevents reward hacking and drift); iterate with fresh data.</p>
+</blockquote>
+<p class="q" id="CM60"><strong><span class="qid">CM60</span> Prompting, RAG or fine-tuning: give me your decision framework with cost and latency attached. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI, Mistral AI, Cohere, Microsoft, Databricks, Glean</em></p>
+<p>Start with prompting (cheapest, fastest). Add RAG for fresh, private or large knowledge with citations. Fine-tune for consistent style/format, specialized skills, latency/cost savings with smaller models. Cost: prompting has token costs per call; RAG adds retrieval and longer prompts; fine-tuning has upfront training and ops cost but cheaper inference.</p>
+</blockquote>
+<p class="q" id="CM61"><strong><span class="qid">CM61</span> Design an LLM-as-judge evaluation. What are its known biases and how do you correct for them? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity</em></p>
+<p>Write rubrics, use pairwise comparison with randomized order, require reasoning before the score, calibrate with human labels, and use strong judge models. Biases: position, verbosity, self-preference, formatting. Correct by swapping order, length normalization, multiple judges and measuring agreement with humans.</p>
+</blockquote>
+<p class="q" id="CM62"><strong><span class="qid">CM62</span> How do you detect and measure hallucinations in a production RAG system? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic, OpenAI, Cursor</em></p>
+<p>Use groundedness checks (claim-by-claim entailment against retrieved context), citation validation, LLM judges, sampling of production traffic for human review, user feedback signals, and metrics like unsupported-claim rate. Track by topic and set alert thresholds.</p>
+</blockquote>
+<p class="q" id="CM63"><strong><span class="qid">CM63</span> Design the regression gate that decides whether a prompt or model change ships. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic</em></p>
+<p>Maintain a versioned golden dataset and rubric; on each change run offline evals comparing to baseline with thresholds for quality, safety, latency and cost, check regressions per slice, then shadow or canary in production. Block the release if any critical gate fails.</p>
+</blockquote>
+<p class="q" id="CM64"><strong><span class="qid">CM64</span> What observability does a production LLM system need: traces, spans, costs, feedback? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Capture end-to-end traces with spans per step (retrieval, prompts, model calls, tools), token counts and cost, latency by stage, model and prompt versions, user feedback, error rates, guardrail triggers, and sampled inputs/outputs with PII controls. Add dashboards and alerts.</p>
+</blockquote>
+<p class="q" id="CM65"><strong><span class="qid">CM65</span> How do you manage prompt versioning and rollbacks in production? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Store prompts in version control or a registry with IDs, tie each release to eval results, deploy via config flags, canary new versions, log the prompt version in each trace, and keep one-click rollback to the last good version.</p>
+</blockquote>
+<p class="q" id="CM66"><strong><span class="qid">CM66</span> Design online evaluation: what do you log, what do you sample, and what do you A/B? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity</em></p>
+<p>Log requests, retrieved context, outputs, latency, cost and feedback with sampling; run automatic judges on a sample; collect human review for edge cases; A/B test prompts/models with metrics like task success, edits, retention and guardrail metrics, with proper sample size.</p>
+</blockquote>
+<p class="q" id="CM67"><strong><span class="qid">CM67</span> What is prompt injection (direct and indirect), and what is your layered defence? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic, OpenAI, Microsoft, Sierra</em></p>
+<p>Direct injection: the user's input overrides instructions. Indirect injection: malicious instructions hidden in retrieved web pages, emails or files. Layered defense: separate trusted instructions from untrusted data, least-privilege tools, human confirmation for sensitive actions, input/output classifiers, sandboxing, egress controls and monitoring.</p>
+</blockquote>
+<p class="q" id="CM68"><strong><span class="qid">CM68</span> Walk me through the OWASP Top 10 for LLM applications and which ones actually bite in practice. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>The OWASP LLM Top 10 includes prompt injection, insecure output handling, training data poisoning, model denial of service, supply chain, sensitive information disclosure, insecure plugin design, excessive agency, overreliance and model theft. In practice the most frequent are prompt injection, excessive agency, data leakage and insecure output handling.</p>
+</blockquote>
+<p class="q" id="CM69"><strong><span class="qid">CM69</span> Design guardrails for a consumer-facing assistant. Input filters, output filters, or both? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sierra, Character.AI</em></p>
+<p>Use both: input filters (policy classifiers, injection detection, PII), a system prompt with policies, output filters (toxicity, leakage, factual checks), tool permissions, rate limits, human escalation, and monitoring. Tune thresholds to balance false positives and user experience.</p>
+</blockquote>
+<p class="q" id="CM70"><strong><span class="qid">CM70</span> Design a red-teaming programme for a model you are about to release. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Define threat models and policies, assemble internal and external experts, use manual and automated attacks (jailbreaks, injections, misuse, bio/cyber domains), track findings with severity, fix and retest, document residual risk and set release gates; repeat after each model update.</p>
+</blockquote>
+<p class="q" id="CM71"><strong><span class="qid">CM71</span> Design barge-in / interruption handling for a voice agent. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: ElevenLabs</em></p>
+<p>Run VAD on the incoming audio even while the agent speaks; on user speech, stop TTS playback, flush audio buffers, cancel the LLM/TTS generation, truncate the assistant's message to what was actually spoken, and distinguish real interruptions from backchannel ("uh-huh") and echo.</p>
+</blockquote>
+<p class="q" id="CM72"><strong><span class="qid">CM72</span> How do you handle code-switching and accents in a production ASR system? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI, Abridge</em></p>
+<p>Train on code-switched and accented data, use multilingual models with language ID per segment, custom vocabularies, text normalization for mixed scripts, evaluate by accent/language pair, and collect corrections as feedback.</p>
+</blockquote>
+<p class="q" id="CM73"><strong><span class="qid">CM73</span> Design a diarisation system and explain how you attribute roles, not just clusters. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Abridge</em></p>
+<p>Cluster speaker embeddings (diarization) over the audio with ASR timing, then map clusters to roles (clinician vs patient) using context cues (who asks questions, vocabulary, enrollment of known voices, channel) or an LLM over the transcript, with confidence checks.</p>
+</blockquote>
+<p class="q" id="CM74"><strong><span class="qid">CM74</span> How would you build multimodal retrieval over images, video and text in one index? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Embed images, video frames and text into a shared space (CLIP/SigLIP style) or use per-modality encoders with a fusion/reranking step, index with metadata (timestamps, source), support text and image queries, and rerank with a multimodal model.</p>
+</blockquote>
+<p class="q" id="CM75"><strong><span class="qid">CM75</span> Design a code assistant: repo indexing, context assembly, edit application, evaluation. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cursor</em></p>
+<p>Index the repo (syntax-aware chunks, symbols, embeddings, Merkle tree for freshness), retrieve context by hybrid search plus recent edits and imports, assemble a prompt with relevant files, apply edits with a fast diff/apply step, verify with tests and linters, and evaluate with acceptance rate and test pass rates.</p>
+</blockquote>
+<p class="q" id="CM76"><strong><span class="qid">CM76</span> Design a customer-support agent that can take real actions, with escalation to humans. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Consumer-Scale ML Companies, Sierra</em></p>
+<p>Gateway for chat/voice, retrieval over policies/KB, an agent with tools (order lookup, refunds) enforced in backend code with permission and limits, confirmations, handoff to humans with summaries, logging and evaluation with simulated users and QA review.</p>
+</blockquote>
+<p class="q" id="CM77"><strong><span class="qid">CM77</span> Design semantic search over a large product catalogue. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Character.AI</em></p>
+<p>Index titles, descriptions, attributes and images with hybrid search (BM25 + embeddings), query understanding (spell, intent, filters), ranking with business signals (popularity, price, availability) and personalization, evaluate with relevance judgments and click metrics.</p>
+</blockquote>
+<p class="q" id="CM78"><strong><span class="qid">CM78</span> Design a content-moderation system combining classifiers and LLMs. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta</em></p>
+<p>Pipeline: fast classifiers for obvious cases at scale, an LLM for nuanced/borderline content with policy prompts, human review queue for uncertain items, appeals, feedback loops to retrain, and metrics (precision/recall per policy, latency, reviewer load).</p>
+</blockquote>
+<p class="q" id="CM79"><strong><span class="qid">CM79</span> Design a document-intelligence pipeline: scanned PDFs in, structured fields out, at 10M documents. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Palantir</em></p>
+<p>Ingest scans, OCR/layout model, classify document types, extract fields with a VLM/LLM using schemas, validate with rules and cross-field checks, confidence-based routing to human review, store results with provenance; scale with queues, batching and monitoring.</p>
+</blockquote>
+<p class="q" id="CM80"><strong><span class="qid">CM80</span> Design a meeting assistant: recording, diarisation, summary, action items, integrations. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Microsoft</em></p>
+<p>Capture audio, stream ASR with diarization, summarize with an LLM in chunks (map-reduce), extract action items with owners and dates, link to calendar/tools via integrations, allow edits, handle consent, privacy and retention, and evaluate faithfulness.</p>
+</blockquote>
+<p class="q" id="CM81"><strong><span class="qid">CM81</span> Design an LLM gateway: routing across providers, failover, caching, budgets and rate limits. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity, Palantir</em></p>
+<p>A gateway with a unified API, routing by cost/latency/capability, failover and retries across providers, semantic and exact caching, per-tenant budgets and rate limits, auth, logging and observability, guardrails, and prompt/version management.</p>
+</blockquote>
+<p class="q" id="CM82"><strong><span class="qid">CM82</span> Design the serving stack for a consumer chat assistant at hundreds of millions of users. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic, OpenAI, Google DeepMind, Meta, xAI</em></p>
+<p>Global load balancers, edge auth and rate limits, a router to model pools, autoscaled GPU inference fleets with continuous batching and prefix caching, KV cache management, streaming responses, queueing and priority tiers, multi-region redundancy, observability and cost controls.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

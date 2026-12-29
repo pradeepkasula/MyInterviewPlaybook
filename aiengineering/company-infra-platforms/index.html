@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company-wise: AI Infrastructure and Platform Companies Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Reported interview questions from Databricks, Groq, Together AI, Hugging Face, Scale AI, Perplexity.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#intermediate">Intermediate <span class="cnt">24</span></a>
+<a href="#experienced">Experienced <span class="cnt">5</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">37</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/" class="here">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">Company-wise: AI Infrastructure and Platform Companies</h1><p class="subtitle">Reported interview questions from Databricks, Groq, Together AI, Hugging Face, Scale AI, Perplexity.</p><p class="intro">66 questions: Intermediate 24 &middot; Experienced 5 &middot; Scenarios and design 37. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="IP1"><strong><span class="qid">IP1</span> Given allowed IP ranges as CIDR blocks plus explicit deny ranges, implement is_allowed(ip) efficiently for millions of checks per second. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Databricks (Coding and Data Structures)</em></p>
+<p>Parse CIDRs into integer ranges, build a binary trie (longest prefix) or sorted interval list; deny rules take precedence by checking deny first. Use bit operations and a trie or interval tree for fast lookups.</p>
+</blockquote>
+<p class="q" id="IP2"><strong><span class="qid">IP2</span> A Structured Streaming job reads Kafka and writes to a Delta table. The cluster is killed mid-batch and restarts. Does the customer get duplicate rows? Explain at the level of the checkpoint and the transaction log. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Databricks (Coding and Data Structures)</em></p>
+<p>With checkpoints and Delta's transactional, idempotent writes (batch ID tracking) there are no duplicates: Spark replays the uncommitted batch using the Kafka offsets in the checkpoint, and Delta ignores a batch already committed for that stream. Exactly-once holds if the sink is idempotent/transactional.</p>
+</blockquote>
+<p class="q" id="IP3"><strong><span class="qid">IP3</span> When would you fine-tune instead of using RAG or prompt engineering, and if you do, LoRA or full fine-tuning? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Databricks (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Use prompt engineering first, RAG for dynamic/private knowledge, and fine-tune for consistent style, format, latency/cost savings with smaller models, or specialized behavior. Prefer LoRA for speed and cost; use full fine-tuning when you have large data and need deep changes.</p>
+</blockquote>
+<p class="q" id="IP4"><strong><span class="qid">IP4</span> Our compiler statically schedules every instruction and every chip-to-chip transfer. What does that compiler need to know that an NVCC-style compiler does not, and what breaks when it's wrong? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Groq (Coding and Data Structures)</em></p>
+<p>The compiler must know exact timing: every operation latency, memory bank access, data movement and link latency, so it can schedule cycle by cycle with no dynamic hardware arbitration. If the model of timing is wrong, results stall or become wrong, since there is no runtime scheduler to hide errors.</p>
+</blockquote>
+<p class="q" id="IP5"><strong><span class="qid">IP5</span> Write the host-side runtime that feeds a deterministic accelerator across many chips. What is genuinely hard about it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Groq (Coding and Data Structures)</em></p>
+<p>The runtime loads program binaries, synchronizes clocks across chips, streams inputs and outputs without breaking deterministic timing, and handles failures. The hard part is keeping host timing from perturbing a statically scheduled system, and error handling without dynamic fallbacks.</p>
+</blockquote>
+<p class="q" id="IP6"><strong><span class="qid">IP6</span> A model passes bit-exact against the functional simulator on one chip but produces wrong output at rack scale. How do you find it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Groq (Coding and Data Structures)</em></p>
+<p>Compare intermediate tensors between single-chip and multi-chip runs layer by layer to find the first divergence, check partitioning/collectives, inter-chip data ordering, precision/accumulation order differences, link errors and synchronization or off-by-one issues in communication schedules.</p>
+</blockquote>
+<p class="q" id="IP7"><strong><span class="qid">IP7</span> An LPU has no HBM at all, just on-die SRAM. Redo the decode roofline argument for that machine and tell me what changes. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Groq (Inference, Serving and GPU Performance)</em></p>
+<p>On-die SRAM has far higher bandwidth than HBM and no off-chip weight reads, so decode is not as bandwidth-bound and batching is less necessary for utilization. The bottlenecks become SRAM capacity (many chips needed to hold weights), interconnect and compute.</p>
+</blockquote>
+<p class="q" id="IP8"><strong><span class="qid">IP8</span> On a GPU you batch to amortise weight reads. What is the batching calculus on an SRAM-only machine, and how should that change how we price? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Groq (Inference, Serving and GPU Performance)</em></p>
+<p>On GPUs batching amortizes weight reads; on an SRAM-only deterministic machine weights are always local, so batch size 1 can still run fast and latency is predictable. Pricing can favor low-latency premium service per token rather than throughput discounts, depending on utilization.</p>
+</blockquote>
+<p class="q" id="IP9"><strong><span class="qid">IP9</span> Determinism is the headline claim. What does it actually buy at p99, and why does it matter especially for agentic workloads? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Groq (Inference, Serving and GPU Performance)</em></p>
+<p>Determinism gives predictable latency (tiny p99-p50 gap) and reproducible performance. For agents with many sequential calls, tail latency compounds, so low variance makes multi-step tasks much faster and more predictable.</p>
+</blockquote>
+<p class="q" id="IP10"><strong><span class="qid">IP10</span> How would you serve a large mixture-of-experts model on a statically scheduled fabric when expert selection is data-dependent? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Groq (Inference, Serving and GPU Performance)</em></p>
+<p>Expert selection is dynamic, which conflicts with static schedules. Approaches: place all experts across chips with scheduled all-to-all over the fabric, pad to fixed capacity per expert, schedule for worst case, or route tokens through a fixed communication pattern with masked compute.</p>
+</blockquote>
+<p class="q" id="IP11"><strong><span class="qid">IP11</span> Explain speculative decoding. When does it help, when does it hurt, and why adapt the speculator to live traffic? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Together AI (Inference, Serving and GPU Performance)</em></p>
+<p>A draft model proposes tokens and the target verifies them in one pass. It helps when acceptance rate is high (predictable text, code) and latency-bound low-batch decoding; it hurts at large batch sizes where the GPU is compute-bound or acceptance is low. Adapting the speculator to live traffic keeps acceptance high.</p>
+</blockquote>
+<p class="q" id="IP12"><strong><span class="qid">IP12</span> Price a dedicated endpoint: estimate cost per million output tokens for a 70B model, and explain the throughput-latency trade. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Together AI (Inference, Serving and GPU Performance)</em></p>
+<p>Cost per million tokens = GPU cost per hour / (tokens per second x 3600) x 1,000,000. Example: 2 x H100 at $6/hr total produce ~2,000 tokens/s at batch -&gt; $6 / 7.2M tokens = ~$0.83 per million. Higher batch raises throughput but increases per-request latency.</p>
+</blockquote>
+<p class="q" id="IP13"><strong><span class="qid">IP13</span> <code>transformers</code> famously repeats code: each model gets its own self-contained modeling file. Defend that decision, then critique it. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Hugging Face (Coding and Data Structures)</em></p>
+<p>Defending: self-contained files are easy to read, modify and hack, avoid abstraction that obscures the model, and prevent changes to one model breaking others. Critique: code duplication increases maintenance, bug fixes must be repeated and improves via modular tools ("modular transformers") solve this.</p>
+</blockquote>
+<p class="q" id="IP14"><strong><span class="qid">IP14</span> Why did Hugging Face create safetensors when pickle-based checkpoints already worked everywhere? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Hugging Face (Coding and Data Structures)</em></p>
+<p>Pickle can execute arbitrary code when loading, and safetensors stores tensors in a simple safe format with zero-copy, lazy loading and fast memory-mapping. It prevents malicious checkpoints and is faster and simpler.</p>
+</blockquote>
+<p class="q" id="IP15"><strong><span class="qid">IP15</span> A user loads a 2 TB dataset with <code>datasets</code> on a 64 GB RAM machine and it works. How? And when does it stop working? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Hugging Face (Coding and Data Structures)</em></p>
+<p>The datasets library uses Apache Arrow memory-mapped files so data is read from disk on demand rather than loaded into RAM, and supports streaming. It stops working when operations need the whole dataset in memory (global shuffles, expensive map without caching), or disk is too slow.</p>
+</blockquote>
+<p class="q" id="IP16"><strong><span class="qid">IP16</span> Compare BPE, WordPiece and Unigram tokenization. Why is <code>tokenizers</code> written in Rust, and what tokenizer bugs bite people in practice? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Hugging Face (LLM Internals and Architecture)</em></p>
+<p>BPE merges frequent pairs; WordPiece picks merges by likelihood and marks continuations; Unigram starts from a big vocabulary and prunes by probability, allowing multiple segmentations. Rust gives fast, parallel tokenization. Common bugs: whitespace/normalization differences, special tokens, truncation and mismatched tokenizers.</p>
+</blockquote>
+<p class="q" id="IP17"><strong><span class="qid">IP17</span> What problem do chat templates solve, and what goes wrong when they're ignored? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Hugging Face (LLM Internals and Architecture)</em></p>
+<p>Chat templates format messages (roles, special tokens) into the exact prompt format the model was trained on. If ignored, the model sees wrong formatting, producing degraded quality, role confusion and safety issues.</p>
+</blockquote>
+<p class="q" id="IP18"><strong><span class="qid">IP18</span> Build the task-lifecycle core of an annotation platform. Start simple; I'll add consensus of k annotators, then priority re-review, then annotator cooldowns. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI (Coding and Data Structures)</em></p>
+<p>Design a Task state machine (created, assigned, in_review, completed), assignments with annotator IDs, consensus via majority vote with k annotators, priority queue for re-review on disagreement, and cooldown tracking. Keep logic in a service with clear interfaces and tests per requirement.</p>
+</blockquote>
+<p class="q" id="IP19"><strong><span class="qid">IP19</span> Compare SFT, RLHF, DPO and RLVR for improving an instruction-tuned model. What data does each need, and when would you pick which? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>SFT needs labeled demonstrations and teaches behaviors. RLHF needs preference comparisons plus a reward model and RL. DPO uses preference pairs directly (simpler). RLVR uses automatically verifiable rewards (math, code). Pick SFT first, DPO for style/safety preferences, RLVR for reasoning tasks with checkable answers.</p>
+</blockquote>
+<p class="q" id="IP20"><strong><span class="qid">IP20</span> We sell RL environments. Design one for “book a multi-city trip in a web travel app”, specify the reward, and tell me how you stop the policy hacking it. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Environment: simulated travel site with an API, state tracking and checkable goal (confirmations for all cities, constraints on dates and budget). Reward: success plus partial credit for constraints, penalties for invalid actions. Prevent hacking with hidden tests, randomization, state verification (not text claims) and adversarial reviews.</p>
+</blockquote>
+<p class="q" id="IP21"><strong><span class="qid">IP21</span> How would you benchmark an LLM agent's tool use, say, for enterprise workflows composing 10+ APIs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI (Evaluation and Observability)</em></p>
+<p>Build realistic tasks composed of multiple API calls in a sandbox with mock services, check final state and intermediate calls, measure success rate, correct parameters, ordering and cost, test error handling and run multiple trials.</p>
+</blockquote>
+<p class="q" id="IP22"><strong><span class="qid">IP22</span> Implement beam search for an autoregressive model. When would an answer engine actually use it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (Coding and Data Structures)</em></p>
+<p>Beam search keeps the top B partial sequences by cumulative log-probability at each step and expands them. An answer engine rarely uses it for open-ended text (it is bland and costly) but may use it for structured outputs, translation or constrained generation.</p>
+</blockquote>
+<p class="q" id="IP23"><strong><span class="qid">IP23</span> Discuss reranker architecture choices: cross-encoder, ColBERT, LLM-based. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (RAG and Retrieval)</em></p>
+<p>Cross-encoders score query-document pairs jointly (accurate, slow, no precomputation). ColBERT stores token vectors for late interaction (good accuracy, faster, bigger index). LLM-based rerankers use reasoning/listwise ranking (strongest but costliest and slower).</p>
+</blockquote>
+<p class="q" id="IP24"><strong><span class="qid">IP24</span> How would you evaluate answer quality for an answer engine, continuously and at scale, with both automated and human signals? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (Evaluation and Observability)</em></p>
+<p>Define quality dimensions (accuracy, citation support, freshness, completeness), automatic checks (claim-citation entailment, LLM judges), human review on samples, user feedback signals, side-by-side comparisons, regression suites and dashboards.</p>
+</blockquote>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="IP25"><strong><span class="qid">IP25</span> Implement a thread-safe batching logger: many producer threads call log(msg); a background thread flushes batches of up to 100 messages every second or when full. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Databricks (Coding and Data Structures)</em></p>
+<p>Use a thread-safe queue; producers put messages; a background thread flushes when 100 messages accumulate or a 1-second timeout occurs, then writes the batch.</p>
+<pre><code class="language-python">import queue, threading, time
+class BatchLogger:
+    def __init__(self, sink):
+        self.q, self.sink = queue.Queue(), sink
+        threading.Thread(target=self.run, daemon=True).start()
+    def log(self, m): self.q.put(m)
+    def run(self):
+        while True:
+            batch, end = [], time.time() + 1
+            while len(batch) &lt; 100 and time.time() &lt; end:
+                try: batch.append(self.q.get(timeout=max(0, end - time.time())))
+                except queue.Empty: break
+            if batch: self.sink(batch)</code></pre>
+</blockquote>
+<p class="q" id="IP26"><strong><span class="qid">IP26</span> Write the server-side handler for streaming token generation. Handle client disconnects correctly. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Together AI (Coding and Data Structures)</em></p>
+<p>Use async generators with streaming responses (SSE). Check for client disconnect on each write (e.g., request.is_disconnected()), cancel the generation task to free GPU resources, flush tokens as produced, and handle errors by sending an error event.</p>
+<pre><code class="language-python">async def stream(req):
+    async def gen():
+        task = engine.generate(req.prompt)
+        try:
+            async for tok in task:
+                if await req.is_disconnected(): task.cancel(); break
+                yield f"data: {tok}\n\n"
+        finally: task.cancel()
+    return StreamingResponse(gen(), media_type="text/event-stream")</code></pre>
+</blockquote>
+<p class="q" id="IP27"><strong><span class="qid">IP27</span> Given annotation sessions as (start, end) timestamps, return the peak number of concurrent annotators and the intervals at peak load. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI (Coding and Data Structures)</em></p>
+<p>Sort start and end events, sweep through them tracking the count, and record the max and the intervals where it is reached. O(n log n).</p>
+<pre><code class="language-python">def peak(sessions):
+    ev = sorted([(s, 1) for s, e in sessions] + [(e, -1) for s, e in sessions])
+    cur = best = 0; res = []; start = None
+    for t, d in ev:
+        cur += d
+        if cur &gt; best: best, res, start = cur, [], t
+        elif cur == best and start is None: start = t
+    return best</code></pre>
+</blockquote>
+<p class="q" id="IP28"><strong><span class="qid">IP28</span> Implement a client pool over multiple LLM providers with failover: providers fail, time out, or rate-limit, and callers should just get a completion. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (Coding and Data Structures)</em></p>
+<p>Maintain a list of providers with health state, try the primary, on failure/timeouts/429 move to the next with backoff and circuit breakers, track latency and error rates, normalize request/response formats and return the first success.</p>
+<pre><code class="language-python">async def complete(req, providers):
+    for p in providers:
+        if p.open_circuit(): continue
+        try: return await asyncio.wait_for(p.call(req), 20)
+        except (Timeout, RateLimit, ServerError): p.record_failure()
+    raise RuntimeError("all providers failed")</code></pre>
+</blockquote>
+<p class="q" id="IP29"><strong><span class="qid">IP29</span> You need to embed millions of text chunks. The embedding service takes batches with a max batch size and a max total-token limit. Write the batcher and make it fast. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (Coding and Data Structures)</em></p>
+<p>Sort/queue chunks, fill batches until either the max batch size or token limit is reached, send concurrently with limited parallelism, retry on failures, and keep order. Pre-tokenize to count tokens and bucket by length to reduce padding.</p>
+<pre><code class="language-python">def batches(chunks, max_n, max_tok):
+    b, t = [], 0
+    for c in chunks:
+        n = count_tokens(c)
+        if b and (len(b) &gt;= max_n or t + n &gt; max_tok): yield b; b, t = [], 0
+        b.append(c); t += n
+    if b: yield b</code></pre>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="IP30"><strong><span class="qid">IP30</span> You have a stream of billions of events and need the top-K most frequent keys with bounded memory. Exact is impossible: what do you do? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Databricks (Coding and Data Structures)</em></p>
+<p>Use approximate heavy hitters: Count-Min Sketch or Space-Saving with a heap per partition, merge across partitions (sketches add), and use exact counting only for the candidate keys in a second pass if precision matters.</p>
+</blockquote>
+<p class="q" id="IP31"><strong><span class="qid">IP31</span> A Spark job joining a 2 TB fact table to a 50 GB dimension table has one straggler task running 100x longer than the rest. Diagnose and fix it. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Databricks (Coding and Data Structures)</em></p>
+<p>A skewed join key. Confirm in the Spark UI (one task with huge shuffle read). Fix with broadcast join (50 GB may be too large, increase broadcast threshold), salting the hot key, adaptive query execution skew handling, or splitting hot keys.</p>
+</blockquote>
+<p class="q" id="IP32"><strong><span class="qid">IP32</span> Take a working GenAI agent prototype to production for an enterprise. What's your checklist between demo and launch? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Databricks (Evaluation and Observability)</em></p>
+<p>Checklist: eval suite with golden data and thresholds, guardrails and PII handling, security and permissions, observability and tracing, cost and latency budgets, fallbacks and human escalation, versioning and rollback, load testing, and a staged rollout with feedback.</p>
+</blockquote>
+<p class="q" id="IP33"><strong><span class="qid">IP33</span> A customer insists on fine-tuning an open model on their support tickets because “we want our own model.” You think RAG solves it. What do you do? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Databricks (Applied and Forward-Deployed Scenarios)</em></p>
+<p>Ask what they want to achieve: tone, domain knowledge, data control? Run a quick comparison: RAG baseline vs fine-tuned small model on their tickets with an eval set. Show results and costs, and recommend RAG (plus optional fine-tune for style) if it meets targets.</p>
+</blockquote>
+<p class="q" id="IP34"><strong><span class="qid">IP34</span> An agent you shipped four months ago runs on a base model being deprecated in 60 days. How do you swap the model without regressing quality, and what had to be in place beforehand? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Databricks (Applied and Forward-Deployed Scenarios)</em></p>
+<p>You need an eval suite and golden dataset, prompt versioning and tracing in place beforehand. Then run the evals on candidate models, adjust prompts, compare cost/latency, shadow-test on production traffic, canary the rollout, and keep rollback.</p>
+</blockquote>
+<p class="q" id="IP35"><strong><span class="qid">IP35</span> Design the IR and pass pipeline for a compiler targeting a spatial dataflow accelerator. Where does the memory-residency decision live, and why? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Groq (Coding and Data Structures)</em></p>
+<p>IR levels: graph IR (operators), tensor IR with tiling, then a spatial/schedule IR with placement and timing. Passes: fusion, tiling, memory allocation, scheduling and communication insertion. Memory residency belongs in the tensor/schedule IR because tiling and placement determine whether data stays in on-chip SRAM.</p>
+</blockquote>
+<p class="q" id="IP36"><strong><span class="qid">IP36</span> A 70B dense model at 8-bit weights, chips with ~230 MB of SRAM each. Walk me through the deployment and the unit economics. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Groq (Inference, Serving and GPU Performance)</em></p>
+<p>70B at 8-bit = 70 GB; at ~230 MB per chip you need ~300+ chips just for weights (plus activations and KV). Economics: very high per-token speed and low latency, but high hardware count per model replica, so cost per token depends on utilization of that large replica.</p>
+</blockquote>
+<p class="q" id="IP37"><strong><span class="qid">IP37</span> We pair LPX decode accelerators with NVIDIA GPUs doing prefill and attention. Design the serving path across those two machines. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Groq (AI System Design)</em></p>
+<p>GPUs handle prefill (compute-bound) and possibly attention with large memory, while the LPX handles decode matmuls (bandwidth-bound). Split by layer or phase; transfer KV/activations over a fast fabric, schedule requests across both, and keep batching and latency consistent.</p>
+</blockquote>
+<p class="q" id="IP38"><strong><span class="qid">IP38</span> A prospective customer runs their workload on H100s. Talk me through when you would tell them not to move. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Groq (Applied and Forward-Deployed Scenarios)</em></p>
+<p>Say not to move if their workload is throughput/batch bound, relies on very large batch sizes or fine-tuning/training, needs the full CUDA ecosystem, has variable model needs, or if current latency is already acceptable and migration costs exceed savings.</p>
+</blockquote>
+<p class="q" id="IP39"><strong><span class="qid">IP39</span> Tell me about a performance optimisation you shipped. Give me the numbers, and tell me why I should believe them. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Groq (Behavioral and Culture)</em></p>
+<p>Give a concrete before/after: profiling method, bottleneck found, change made, measured improvement (latency, throughput, cost) with benchmark conditions and confidence intervals, plus how you ensured correctness and no regressions.</p>
+</blockquote>
+<p class="q" id="IP40"><strong><span class="qid">IP40</span> Design the scheduler for a continuous-batching inference engine. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Together AI (Inference, Serving and GPU Performance)</em></p>
+<p>Maintain waiting and running queues. At each step admit new requests when KV blocks and token budget allow, run one prefill (chunked) or decode step for the batch, remove finished sequences, preempt (swap/recompute) on memory pressure, and prioritize by arrival time or SLA.</p>
+</blockquote>
+<p class="q" id="IP41"><strong><span class="qid">IP41</span> A customer's distributed training job on your GPU cluster gets 55% scaling efficiency at 64 nodes. Debug it. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Together AI (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Check communication overhead (NCCL, network bandwidth, topology, InfiniBand config), straggler nodes, data loader bottlenecks, batch size too small per GPU, overlap of compute and communication, FSDP/ZeRO settings, and profile with Nsight/PyTorch profiler.</p>
+</blockquote>
+<p class="q" id="IP42"><strong><span class="qid">IP42</span> Design a serverless inference platform serving 100+ open models on a shared GPU fleet. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Together AI (AI System Design)</em></p>
+<p>Model registry and loader, router keeping popular models warm, cold-start via fast weight loading from local NVMe/object storage, autoscaling on demand, multi-LoRA sharing, GPU packing, per-model quotas and metering, and eviction policies.</p>
+</blockquote>
+<p class="q" id="IP43"><strong><span class="qid">IP43</span> A customer wants to migrate from a proprietary frontier-model API to an open model. How do you run that engagement? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Together AI (Applied and Forward-Deployed Scenarios)</em></p>
+<p>Assess quality with their prompts on candidate open models, pick one and quantize/fine-tune if needed, set up serving (dedicated endpoint), run shadow traffic and evals, migrate gradually with fallback, tune prompts and monitor cost/latency.</p>
+</blockquote>
+<p class="q" id="IP44"><strong><span class="qid">IP44</span> Walk me through what actually happens when someone calls AutoModelForCausalLM.from_pretrained(…, device_map=“auto”, torch_dtype=“auto”). <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Hugging Face (LLM Internals and Architecture)</em></p>
+<p>It resolves the config, downloads weights (safetensors shards), builds the model with empty/meta weights, uses accelerate to infer a device map across GPUs/CPU based on memory, loads the weights shard by shard with the dtype from the config, and dispatches layers to devices.</p>
+</blockquote>
+<p class="q" id="IP45"><strong><span class="qid">IP45</span> Fine-tune an 8B model on a single 24 GB GPU. Walk me through the memory maths and the exact stack you'd use. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Hugging Face (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>8B in 4-bit QLoRA uses ~5-6 GB for weights, adapters and optimizer states are small, so activations plus gradient checkpointing fit in 24 GB. Stack: transformers + bitsandbytes + PEFT + TRL (SFTTrainer), gradient checkpointing, paged AdamW, bf16, and small batch with accumulation.</p>
+</blockquote>
+<p class="q" id="IP46"><strong><span class="qid">IP46</span> You're building a web-scale pretraining corpus (FineWeb-style). Walk me through the pipeline and how you decide whether each filter earns its place. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Hugging Face (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Pipeline: URL filtering, text extraction (trafilatura), language ID, quality heuristics, deduplication (MinHash), PII/toxic filtering, then quality classifiers. Each filter earns its place by ablations: train small models on filtered vs unfiltered data and compare benchmark scores.</p>
+</blockquote>
+<p class="q" id="IP47"><strong><span class="qid">IP47</span> Design the Hugging Face Hub: millions of git repos where individual files are tens to hundreds of GB. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Hugging Face (AI System Design)</em></p>
+<p>Git-like model on top of LFS/object storage: deduplicate by content hashing (chunk-level dedupe like Xet), store large files in object storage with CDN, metadata and commits in a database, sparse/partial downloads, access control, and fast resumable transfers.</p>
+</blockquote>
+<p class="q" id="IP48"><strong><span class="qid">IP48</span> Design the serverless inference layer: any of thousands of Hub models can receive a request at any moment. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Hugging Face (AI System Design)</em></p>
+<p>Maintain a catalog of models and a cluster that loads models on demand, use caching of popular models, queue requests during cold start, fast weight loading, autoscaling to zero, and multi-tenant isolation.</p>
+</blockquote>
+<p class="q" id="IP49"><strong><span class="qid">IP49</span> A community contributor opens a PR adding a new model architecture to <code>transformers</code>. You're the reviewing maintainer: what do you check, and how do you handle the interaction? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Hugging Face (Behavioral and Culture)</em></p>
+<p>Check architecture correctness against the reference (numerical equivalence tests), code style and conventions, tests, documentation, license and weights availability, compatibility with the library API, and performance. Be welcoming, give specific feedback and guide first-time contributors.</p>
+</blockquote>
+<p class="q" id="IP50"><strong><span class="qid">IP50</span> Design an end-to-end pipeline producing RLHF preference data for a frontier lab: 100k prompt-response comparisons a week, with quality guarantees. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI (AI System Design)</em></p>
+<p>Prompt sourcing and filtering, response generation from multiple models, annotator pools with training and qualification, comparison UI with guidelines, multiple annotations per item, gold questions, agreement monitoring, audits, reviewer escalation, data versioning and delivery with documentation.</p>
+</blockquote>
+<p class="q" id="IP51"><strong><span class="qid">IP51</span> Design a private LLM benchmark and leaderboard (SEAL-style). How do you keep it trustworthy as labs optimise against it? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI (AI System Design)</em></p>
+<p>Keep test sets private and rotate them, limit query access, use contamination checks, independent rater panels, multiple metrics and confidence intervals, prevent overfitting with fresh sets, transparent methodology and audits.</p>
+</blockquote>
+<p class="q" id="IP52"><strong><span class="qid">IP52</span> Your annotators have no ground truth: the tasks are subjective preference judgments. How do you measure and improve label quality? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI (Evaluation and Observability)</em></p>
+<p>Use multiple annotators per item and measure inter-annotator agreement (Krippendorff's alpha), calibrate with gold tasks, annotator performance tracking, clearer rubrics with examples, adjudication, and model-assisted checks for suspicious patterns.</p>
+</blockquote>
+<p class="q" id="IP53"><strong><span class="qid">IP53</span> An eval pipeline you own suddenly reports a 6-point drop for a customer's model between Tuesday and Wednesday. The model didn't change. Debug it. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI (Evaluation and Observability)</em></p>
+<p>Check what changed: dataset version, eval code or prompt versions, judge model update, sampling randomness (seeds), infrastructure changes, data pipeline, API differences or contamination. Re-run on a pinned snapshot, compare per-example diffs, and fix the root cause.</p>
+</blockquote>
+<p class="q" id="IP54"><strong><span class="qid">IP54</span> Some annotators are pasting your tasks into ChatGPT and submitting the output. How do you detect and handle it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI (Safety, Security and Responsible AI)</em></p>
+<p>Detect with timing and typing patterns, text similarity to LLM outputs (stylometry, AI-text detectors), honeypot tasks, gold-question accuracy anomalies, copy-paste telemetry, and verify with follow-ups. Respond with warnings, removal, policy and tooling to block copy-paste.</p>
+</blockquote>
+<p class="q" id="IP55"><strong><span class="qid">IP55</span> An enterprise wants a document-Q&amp;A assistant over 2M internal documents, pilot in four weeks, and their security team forbids data leaving their VPC. Scope and design it. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI (Applied and Forward-Deployed Scenarios)</em></p>
+<p>Scope: VPC-only deployment, ACL-aware ingestion of 2M documents, hybrid retrieval and reranking, a self-hosted or VPC-hosted LLM, citations, evaluation on a golden set, pilot to one team in 4 weeks, monitoring and security review.</p>
+</blockquote>
+<p class="q" id="IP56"><strong><span class="qid">IP56</span> A robotics customer asks for 50,000 hours of manipulation demonstrations across 12 tasks and three embodiments. Design the collection pipeline, and tell me what makes one demonstration worth keeping. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Scale AI (Applied and Forward-Deployed Scenarios)</em></p>
+<p>Pipeline: teleoperation setups per embodiment, task protocols, data capture (video, joint states, force), quality checks (success, smoothness, calibration), annotation and metadata, and selection. A good demonstration is successful, smooth, diverse and well-annotated, with consistent sensors and few corrections.</p>
+</blockquote>
+<p class="q" id="IP57"><strong><span class="qid">IP57</span> You're ingesting millions of web pages a day. Detect near-duplicates (same article, different boilerplate) efficiently. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (Coding and Data Structures)</em></p>
+<p>Use MinHash with LSH on shingles of the main text after boilerplate removal, or SimHash with Hamming distance, to find near-duplicates in sub-linear time; cluster candidates and keep one canonical page.</p>
+</blockquote>
+<p class="q" id="IP58"><strong><span class="qid">IP58</span> p95 time-to-first-token regressed from 1.2 s to 3 s after a release. Walk me through finding and fixing it. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (Inference, Serving and GPU Performance)</em></p>
+<p>Compare traces before and after the release: look at retrieval latency, prompt length, queue time, model version, cache hit rate, rate limits and GPU saturation. Bisect the change, then fix (revert, tune, parallelize, cache) and add a latency regression test.</p>
+</blockquote>
+<p class="q" id="IP59"><strong><span class="qid">IP59</span> You retrieved 50 candidate passages but the model's useful context budget is ~10. How do you choose, and how do you know your choices are good? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (RAG and Retrieval)</em></p>
+<p>Rerank, dedupe, ensure diversity, use passage-level relevance scoring and compress or extract relevant sentences. Measure with answer quality and citation accuracy on a labeled eval set, ablate k and compare.</p>
+</blockquote>
+<p class="q" id="IP60"><strong><span class="qid">IP60</span> Design an answer engine: a user types a question and gets a cited, streamed answer. Your end-to-end budget is 3 seconds to a complete short answer. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (AI System Design)</em></p>
+<p>Query understanding -&gt; retrieval from search index (hybrid) -&gt; fetch and extract top pages in parallel -&gt; rerank and select passages -&gt; LLM generation with citations, streamed -&gt; citation verification. Meet 3 seconds with parallel steps, caching, streaming and fast models.</p>
+</blockquote>
+<p class="q" id="IP61"><strong><span class="qid">IP61</span> Design the retrieval pipeline pulling from 100B web pages with sub-second latency and freshness guarantees. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (AI System Design)</em></p>
+<p>Sharded inverted and vector indexes across many machines, tiered by quality and freshness, crawl pipeline with priority queues, incremental indexing, real-time indexing for fresh content, ANN retrieval plus lexical, caching, and a coordinator merging results quickly.</p>
+</blockquote>
+<p class="q" id="IP62"><strong><span class="qid">IP62</span> Design the ranking system combining BM25, dense retrieval and LLM reranking across multiple indexes. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (AI System Design)</em></p>
+<p>Retrieve candidates from BM25 and dense indexes per source, merge with reciprocal rank fusion, rerank with a cross-encoder and optionally LLM, then apply freshness and authority signals. Tune weights with labeled relevance data and online metrics.</p>
+</blockquote>
+<p class="q" id="IP63"><strong><span class="qid">IP63</span> Design Comet's hybrid browser architecture combining on-device privacy with cloud AI assistance. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (AI System Design)</em></p>
+<p>Browser runs local processing for privacy (page context, personal data stays on device), with user consent sends minimized context to cloud models, uses permission prompts for actions, local indexes for history, and secure sandboxing for agent actions.</p>
+</blockquote>
+<p class="q" id="IP64"><strong><span class="qid">IP64</span> How does an answer engine handle breaking news: a query about something that happened 20 minutes ago? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (AI System Design)</em></p>
+<p>Use real-time crawling and news feeds with immediate indexing, freshness-aware ranking, time filters, queries routed to recent sources, quick fetch of the live pages, citations with timestamps, and uncertainty when sources are sparse.</p>
+</blockquote>
+<p class="q" id="IP65"><strong><span class="qid">IP65</span> Design the citation-verification system to reduce hallucinations in generated answers. How do you ensure every claim is actually supported by its cited source? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (Safety, Security and Responsible AI)</em></p>
+<p>Extract claims, retrieve cited passages, check entailment with an NLI model or LLM judge, require quotes or span-level grounding, remove or rewrite unsupported claims, and track citation accuracy as a metric.</p>
+</blockquote>
+<p class="q" id="IP66"><strong><span class="qid">IP66</span> What makes a Perplexity answer great vs mediocre? Where does Perplexity lose to traditional search, and where does it win? You clearly use it: what's broken, and what would you ship to fix it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Perplexity (Behavioral and Culture)</em></p>
+<p>Great answers are accurate, directly responsive, well-cited, concise and fresh. Perplexity wins on synthesis and speed for informational queries; traditional search wins for navigation, shopping and exhaustive browsing. Give your product opinion: e.g., improve source transparency, follow-ups and trust signals.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

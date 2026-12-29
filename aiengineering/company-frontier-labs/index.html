@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company-wise: Frontier AI Labs Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Reported interview questions from Anthropic, OpenAI, Google DeepMind and Google AI, Meta (Superintelligence Labs, FAIR, Llama), xAI, Mistral AI....">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">7</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">82</span></a>
+<a href="#experienced">Experienced <span class="cnt">20</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">87</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/" class="here">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">Company-wise: Frontier AI Labs</h1><p class="subtitle">Reported interview questions from Anthropic, OpenAI, Google DeepMind and Google AI, Meta (Superintelligence Labs, FAIR, Llama), xAI, Mistral AI....</p><p class="intro">196 questions: Beginner 7 &middot; Intermediate 82 &middot; Experienced 20 &middot; Scenarios and design 87. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="FL1"><strong><span class="qid">FL1</span> What are the key components of a Transformer model and why does each matter? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (LLM Internals and Architecture)</em></p>
+<p>Embeddings (meaning), positional encoding (order), multi-head attention (mixing information across tokens), FFN (per-token processing and knowledge), residuals and normalization (stable deep training), and the output head (next-token probabilities). Each solves one limitation: order, context, capacity, or trainability.</p>
+</blockquote>
+<p class="q" id="FL2"><strong><span class="qid">FL2</span> What do you see as the most pressing unsolved problem in AI alignment? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Safety, Security and Responsible AI)</em></p>
+<p>Reasonable answers: scalable oversight (supervising models smarter than us), reliable interpretability, preventing deceptive or misaligned goals, and robustness to distribution shift. Give your view with reasoning and acknowledge uncertainty.</p>
+</blockquote>
+<p class="q" id="FL3"><strong><span class="qid">FL3</span> What is the effect of adjusting an LLM's context window size? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (LLM Internals and Architecture)</em></p>
+<p>Larger windows let the model use more context but increase memory (KV cache), latency and cost, and can dilute attention ("lost in the middle"). Smaller windows are cheaper and faster but lose information, so you need retrieval or summarization.</p>
+</blockquote>
+<p class="q" id="FL4"><strong><span class="qid">FL4</span> Define the bias-variance trade-off and discuss the relationship between the two. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (ML and DL Fundamentals)</em></p>
+<p>Bias is error from overly simple assumptions (underfitting); variance is sensitivity to training data (overfitting). Increasing model complexity lowers bias but raises variance; the goal is the sweet spot with lowest total error, found with validation, regularization and more data.</p>
+</blockquote>
+<p class="q" id="FL5"><strong><span class="qid">FL5</span> What are the assumptions of linear regression? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (ML and DL Fundamentals)</em></p>
+<p>Linearity, independence of errors, homoscedasticity (constant variance), normally distributed residuals (for inference), no perfect multicollinearity, and no endogeneity.</p>
+</blockquote>
+<p class="q" id="FL6"><strong><span class="qid">FL6</span> When would you choose Q-learning over policy gradients, and vice versa? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (ML and DL Fundamentals)</em></p>
+<p>Q-learning (value-based, off-policy) suits discrete actions and sample efficiency. Policy gradients suit continuous or large action spaces, stochastic policies and stable on-policy optimization (PPO). Often actor-critic combines both.</p>
+</blockquote>
+<p class="q" id="FL7"><strong><span class="qid">FL7</span> What is multi-token prediction (MTP) and why train with it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: DeepSeek (LLM Internals and Architecture)</em></p>
+<p>MTP trains the model to predict several future tokens at each position, giving denser training signal and better planning, and can be used at inference for speculative decoding to speed up generation.</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="FL8"><strong><span class="qid">FL8</span> Build core business logic for a toy banking application: a spec that grows in four progressive levels against a black-box evaluator. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Coding and Data Structures)</em></p>
+<p>Define clean interfaces (accounts, transactions) and keep state in one class so each new level only adds methods. Store money as integers, validate every operation, return typed errors, and add tests per level so earlier levels never break.</p>
+<p><strong>Real-world:</strong> Level 1 deposit/withdraw, level 2 transfers, level 3 scheduled payments, level 4 history/undo.</p>
+</blockquote>
+<p class="q" id="FL9"><strong><span class="qid">FL9</span> Create a task scheduler. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Coding and Data Structures)</em></p>
+<p>Keep a min-heap ordered by run time with (time, id, task). A worker loop pops due tasks, runs them (thread pool or async), and re-pushes recurring ones. Handle cancellation, retries, priorities and thread safety with a lock and condition variable.</p>
+</blockquote>
+<p class="q" id="FL10"><strong><span class="qid">FL10</span> Build an OOP system for managing courses, grades and students. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Coding and Data Structures)</em></p>
+<p>Model entities (Student, Course, Enrollment, Grade) with clear relationships, keep grades on the enrollment object, put logic (GPA, validation) in methods, use composition over inheritance, and expose a small service class for use cases.</p>
+</blockquote>
+<p class="q" id="FL11"><strong><span class="qid">FL11</span> Convert nested stack traces into discrete start and end events. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Coding and Data Structures)</em></p>
+<p>Walk each stack trace with a stack: when a new frame appears emit a "start" event, and when it is no longer in the next sample emit "end". Compare consecutive samples, find the common prefix, end the frames beyond it, then start the new ones.</p>
+</blockquote>
+<p class="q" id="FL12"><strong><span class="qid">FL12</span> Build a rate limiter. Every ten minutes I add a requirement: per-tenant limits, burst allowances, then a sliding window. How do you keep the code from collapsing? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Coding and Data Structures)</em></p>
+<p>Isolate the algorithm behind an interface (Limiter.allow(key, cost)) and compose policies: a base token bucket, then a per-tenant config map, then burst capacity as bucket size, then a sliding window as another strategy class. Tests for each requirement prevent regressions.</p>
+</blockquote>
+<p class="q" id="FL13"><strong><span class="qid">FL13</span> How would you parallelise this task? (Concurrency and data mutation come up repeatedly across rounds.) <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Coding and Data Structures)</em></p>
+<p>Split into independent units, choose threads for I/O, processes for CPU work, or async for many network calls. Avoid shared mutable state: have workers return results and merge in one place, or use queues/locks where sharing is unavoidable. Always bound concurrency.</p>
+</blockquote>
+<p class="q" id="FL14"><strong><span class="qid">FL14</span> Explain attention-free transformer architectures and their trade-offs. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (LLM Internals and Architecture)</em></p>
+<p>Attention-free models (Mamba/state-space, RWKV, linear attention) replace quadratic attention with recurrence or kernels: linear-time and constant memory per token, great for long sequences and fast decoding. Trade-off: weaker exact recall and in-context copying, so hybrids that keep a few attention layers are common.</p>
+</blockquote>
+<p class="q" id="FL15"><strong><span class="qid">FL15</span> Explain Constitutional AI. What does it buy you over vanilla RLHF, and what doesn't it solve? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Constitutional AI has the model critique and revise its outputs using written principles, then trains on AI-generated preferences (RLAIF). It reduces human labeling, makes values explicit and more scalable. It does not solve who writes the principles, ambiguity between principles, reward hacking or guarantee behavior in novel situations.</p>
+</blockquote>
+<p class="q" id="FL16"><strong><span class="qid">FL16</span> How do scaling laws influence the safety evaluation of large models? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Scaling laws show capabilities grow predictably with compute but some abilities appear suddenly, so safety evals must be run on every larger checkpoint, forecast dangerous capabilities before training, and set thresholds (responsible scaling policy) that trigger stronger safeguards.</p>
+</blockquote>
+<p class="q" id="FL17"><strong><span class="qid">FL17</span> How would you balance performance optimisation with model interpretability? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Safety, Security and Responsible AI)</em></p>
+<p>Interpretability tools (probes, SAEs) cost compute and often constrain architectures, while the most performant systems are complex. Balance by interpretability where stakes are high, monitoring with probes, simpler model heads for critical decisions, and treating interpretability as complementary to evaluations and guardrails.</p>
+</blockquote>
+<p class="q" id="FL18"><strong><span class="qid">FL18</span> Create a database ORM, step by step. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Coding and Data Structures)</em></p>
+<p>Start with a Model base class mapping a class to a table, add field definitions and type mapping, then save/get/filter methods producing parameterized SQL (never string concatenation), then relationships, a query builder and migrations. Build and test each step.</p>
+</blockquote>
+<p class="q" id="FL19"><strong><span class="qid">FL19</span> Code a trivial web crawler using Go. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Coding and Data Structures)</em></p>
+<p>Use goroutines with a bounded worker pool, a channel of URLs, a mutex-protected visited map, and sync.WaitGroup to wait for completion. Use net/http with timeouts and parse links with golang.org/x/net/html.</p>
+</blockquote>
+<p class="q" id="FL20"><strong><span class="qid">FL20</span> Implement a UI from a mockup with provided CSS and API. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Coding and Data Structures)</em></p>
+<p>Read the mockup carefully, build semantic HTML structure first, apply the provided CSS classes, fetch data from the API with loading and error states, handle empty states and accessibility, and keep components small.</p>
+</blockquote>
+<p class="q" id="FL21"><strong><span class="qid">FL21</span> Refactor bad code: here are ~120 lines of working but messy code with passing tests. Improve the architecture without breaking them. What do you change first? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Coding and Data Structures)</em></p>
+<p>First make sure tests are reliable, then make small safe refactors: rename for clarity, extract functions from long blocks, remove duplication, separate I/O from logic, and add tests around risky parts. Run tests after every step and commit incrementally.</p>
+</blockquote>
+<p class="q" id="FL22"><strong><span class="qid">FL22</span> Infection-spread simulation. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Coding and Data Structures)</em></p>
+<p>Model people as a grid or graph with a state (healthy, infected). Each step, infected nodes infect neighbors with probability p, track recovered state if needed, run multiple iterations and use BFS or vectorized updates for speed.</p>
+</blockquote>
+<p class="q" id="FL23"><strong><span class="qid">FL23</span> If the accuracy of a classifier is 1, what is the lower/upper bound on the loss function for a single training example? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (ML and DL Fundamentals)</em></p>
+<p>Loss is non-negative, so the lower bound is 0. For cross-entropy with perfect accuracy the loss can still be positive (confident-but-not-certain predictions), so there is no finite upper bound in general; it approaches 0 only as the predicted probability of the correct class approaches 1 (accuracy only needs the correct class to be the argmax).</p>
+</blockquote>
+<p class="q" id="FL24"><strong><span class="qid">FL24</span> We have two models, 85% and 82% accuracy. Which do you pick? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (ML and DL Fundamentals)</em></p>
+<p>It depends: check metrics beyond accuracy (precision/recall, class imbalance), statistical significance of the 3-point gap on a large enough test set, cost and latency, robustness, calibration and fairness. If the difference is within noise or the cheaper model meets requirements, choose the simpler one.</p>
+</blockquote>
+<p class="q" id="FL25"><strong><span class="qid">FL25</span> What is the relationship between cross-entropy, KL divergence and perplexity, and why is cross-entropy the training loss for language models? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (LLM Internals and Architecture)</em></p>
+<p>Cross-entropy H(P,Q) = H(P) + KL(P∥Q), so minimizing it makes the model distribution match the data distribution. Perplexity = exp(cross-entropy). Cross-entropy is used because it is the maximum-likelihood objective with clean gradients for next-token prediction.</p>
+</blockquote>
+<p class="q" id="FL26"><strong><span class="qid">FL26</span> A customer says “the model got worse” after you upgraded model versions in their deployment. How do you verify and respond? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Evaluation and Observability)</em></p>
+<p>Reproduce with a fixed eval set run against both versions on the customer's real prompts, compare metrics and look at diffs, check prompt/format sensitivity and sampling settings, find categories that regressed, then fix (prompt adjustments, pin the old version, report to the model team) and communicate clearly.</p>
+</blockquote>
+<p class="q" id="FL27"><strong><span class="qid">FL27</span> How do you approach GenAI safety in consumer products? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Safety, Security and Responsible AI)</em></p>
+<p>Policy-driven safeguards: age-appropriate rules, content classifiers on inputs and outputs, red teaming, refusal behavior for harmful topics, mental-health escalation, abuse monitoring, user reporting, human review and measured launch gates.</p>
+</blockquote>
+<p class="q" id="FL28"><strong><span class="qid">FL28</span> Closest key: given a dictionary with letter keys and lists of letters as values, find the closest key. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (Coding and Data Structures)</em></p>
+<p>Clarify what "closest" means (e.g., alphabetical distance or overlap). Typically compute a score for each key (such as number of shared letters or edit distance to the query) and return the key with the best score, with deterministic tie-breaking.</p>
+</blockquote>
+<p class="q" id="FL29"><strong><span class="qid">FL29</span> Distinguish regularization from validation: when is each the right tool? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (ML and DL Fundamentals)</em></p>
+<p>Regularization (L1/L2, dropout) constrains the model to reduce overfitting during training. Validation estimates generalization and chooses hyperparameters or early stopping. Use both: regularize to control complexity and validate to tune it.</p>
+</blockquote>
+<p class="q" id="FL30"><strong><span class="qid">FL30</span> Derive the gradient of cross-entropy loss with softmax inputs, and explain why we fuse them numerically. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (ML and DL Fundamentals)</em></p>
+<p>For softmax p_i = e^{z_i}/sum e^{z_j} and cross-entropy L = -sum y_i log p_i, the gradient is dL/dz_i = p_i - y_i. Fusing them (log-softmax) avoids computing p then log, which can underflow or overflow (log of ~0), and gives stable gradients via the log-sum-exp trick.</p>
+</blockquote>
+<p class="q" id="FL31"><strong><span class="qid">FL31</span> Explain the SVD and give two places it shows up in modern deep learning. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (ML and DL Fundamentals)</em></p>
+<p>SVD factorizes a matrix A = U S V^T. In deep learning: LoRA/low-rank compression of weight matrices, PCA/embedding analysis and spectral analysis of weights or gradients (also initialization and recommendation).</p>
+</blockquote>
+<p class="q" id="FL32"><strong><span class="qid">FL32</span> Build the evaluation harness for a new frontier model release. What does it need to do? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (Evaluation and Observability)</em></p>
+<p>A frozen versioned benchmark suite (capabilities, safety, long context, multilingual), automated scoring, human and LLM-judge evals, contamination checks, comparison against previous models, regression gating, dashboards and reproducibility with fixed prompts and seeds.</p>
+</blockquote>
+<p class="q" id="FL33"><strong><span class="qid">FL33</span> Do 1 million Seattle ride trips suffice to build an accurate ETA prediction model? How would you decide? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (Evaluation and Observability)</em></p>
+<p>Check coverage: do the trips span times of day, routes, weather and events? Learning curves show whether more data still helps, validate on time-based splits and compute error by segment. A million trips may be enough on average but weak on rare conditions.</p>
+</blockquote>
+<p class="q" id="FL34"><strong><span class="qid">FL34</span> Find the minimum window in S which will contain all the characters in T. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Coding and Data Structures)</em></p>
+<p>Sliding window with two pointers and a counter of needed characters; expand right until all needed characters are covered, then shrink left while still valid, tracking the minimum window. O(</p>
+<p><strong>Real-world:</strong> S|+|T|).|CODE:from collections import Counter\ndef min_window(s, t):\n    need, miss, l, best = Counter(t), len(t), 0, (0, float("inf"))\n    for r, ch in enumerate(s):\n        if need[ch] &gt; 0: miss -= 1\n        need[ch] -= 1\n        while miss == 0:\n            if r - l &lt; best[1] - best[0]: best = (l, r)\n            need[s[l]] += 1\n            if need[s[l]] &gt; 0: miss += 1\n            l += 1\n    return "" if best[1] == float("inf") else s[best[0]:best[1] + 1]</p>
+</blockquote>
+<p class="q" id="FL35"><strong><span class="qid">FL35</span> Convert a binary tree to a circular doubly linked list. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Coding and Data Structures)</em></p>
+<p>Do an in-order traversal, linking each node to the previous one (prev.right = node, node.left = prev), then link head and tail to make it circular. O(n) time.</p>
+</blockquote>
+<p class="q" id="FL36"><strong><span class="qid">FL36</span> Alien dictionary: determine character ordering from a sorted word list. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Coding and Data Structures)</em></p>
+<p>Build a graph from the first differing characters of adjacent words, then topologically sort (Kahn's BFS or DFS); detect cycles and invalid prefix cases.</p>
+</blockquote>
+<p class="q" id="FL37"><strong><span class="qid">FL37</span> K closest points to origin; top-k frequent elements; minimum number of conference rooms. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Coding and Data Structures)</em></p>
+<p>K closest points: max-heap of size k on distance (or quickselect). Top-k frequent: Counter + heap or bucket sort. Meeting rooms: sort start times and use a min-heap of end times, heap size is the answer.</p>
+</blockquote>
+<p class="q" id="FL38"><strong><span class="qid">FL38</span> Regular expression matching with '.' and '\*'. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Coding and Data Structures)</em></p>
+<p>Dynamic programming: dp[i][j] = whether s[:i] matches p[:j]. For '*', either skip the preceding element (zero matches) or match one more character if it equals. O(mn).</p>
+</blockquote>
+<p class="q" id="FL39"><strong><span class="qid">FL39</span> Explain the architectural choices in a Llama-class model: why grouped-query attention, RoPE and SwiGLU instead of the vanilla 2017 Transformer? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (LLM Internals and Architecture)</em></p>
+<p>GQA shrinks the KV cache and speeds decoding, RoPE encodes relative positions and extends well to long contexts, SwiGLU gives better quality per parameter, plus RMSNorm and pre-norm for stable and efficient training. Each change targets inference cost or quality at scale.</p>
+</blockquote>
+<p class="q" id="FL40"><strong><span class="qid">FL40</span> What breaks when you scale LLM training from 8 GPUs to thousands, and how do modern stacks deal with it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (LLM Internals and Architecture)</em></p>
+<p>Communication overhead, hardware failures, stragglers and memory limits. Solutions: 3D parallelism (data, tensor, pipeline) with FSDP/ZeRO, fast interconnects (NVLink/InfiniBand), overlapping communication and compute, frequent checkpointing with automatic restarts, and loss-spike monitoring.</p>
+</blockquote>
+<p class="q" id="FL41"><strong><span class="qid">FL41</span> You need to serve a Llama-class 70B+ model to hundreds of millions of assistant users. What does the serving stack look like and where does the money go? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Inference, Serving and GPU Performance)</em></p>
+<p>Weights quantized (FP8/INT4) and sharded with tensor parallelism, continuous batching, paged KV cache with GQA, prefix caching, speculative decoding, tiered model routing, autoscaling and regional replicas. Most cost is GPU time, so utilization (batching, caching, routing easy queries to small models) is where money is saved.</p>
+</blockquote>
+<p class="q" id="FL42"><strong><span class="qid">FL42</span> How do modern multimodal models get image and video understanding into an LLM, and what changes for video specifically? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Multimodal, Speech and Voice AI)</em></p>
+<p>Vision encoder produces patch embeddings mapped by a projector into LLM token space. For video, sample frames (and audio), encode with temporal position information, compress tokens (pooling or merging) to control cost, and handle long-range temporal reasoning.</p>
+</blockquote>
+<p class="q" id="FL43"><strong><span class="qid">FL43</span> Build an in-memory key-value store with SET/GET/DELETE, then add transactions with BEGIN/COMMIT/ROLLBACK, including nested transactions. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: xAI (Coding and Data Structures)</em></p>
+<p>Add a stack of transaction layers: BEGIN pushes a new dict, SET/DELETE write to the top layer (use a tombstone for deletes), GET searches from the top down, COMMIT merges the top into the one below, ROLLBACK pops it. Nested transactions fall out naturally.</p>
+</blockquote>
+<p class="q" id="FL44"><strong><span class="qid">FL44</span> Pair-programming: build a service that takes a user question, enriches it with data from a third-party API, and answers via a chat-model API. How do you structure it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Mistral AI (Coding and Data Structures)</em></p>
+<p>Create a service layer: validate question, call the third-party API (with timeout/retry), build a prompt with the retrieved data, call the chat model, and return the answer. Separate clients behind interfaces, add caching, error handling, and tests with mocks.</p>
+</blockquote>
+<p class="q" id="FL45"><strong><span class="qid">FL45</span> Mistral 7B shipped with grouped-query attention and sliding-window attention. What does each buy you, and what does each cost? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Mistral AI (LLM Internals and Architecture)</em></p>
+<p>GQA reduces KV cache and speeds decoding at slight quality cost. Sliding-window attention limits attention to a window W, so memory and compute are bounded per token, with information flowing across layers; the cost is weaker direct long-range access.</p>
+</blockquote>
+<p class="q" id="FL46"><strong><span class="qid">FL46</span> Explain how a Mixtral-style sparse mixture-of-experts model works. Why does a ~47B-parameter model run at roughly the cost of a ~13B one? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Mistral AI (LLM Internals and Architecture)</em></p>
+<p>A router sends each token to top-2 of 8 expert FFNs, so only ~13B parameters are active per token while total capacity is ~47B. Compute per token matches a 13B model, but all experts must be in memory and routing/load balance add complexity.</p>
+</blockquote>
+<p class="q" id="FL47"><strong><span class="qid">FL47</span> Estimate the KV-cache memory for serving Mistral 7B, and design the rolling-buffer cache that sliding-window attention enables. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Mistral AI (Inference, Serving and GPU Performance)</em></p>
+<p>Per token KV = 2 x 32 layers x 8 KV heads x 128 x 2 bytes = ~131 KB (FP16); with a 4K window that is ~0.5 GB per sequence. The rolling buffer stores positions modulo W in a fixed-size ring so old entries are overwritten, keeping memory constant.</p>
+</blockquote>
+<p class="q" id="FL48"><strong><span class="qid">FL48</span> You need to quantize a model for a customer's hardware. How do you choose a scheme, and how do you prove quality hasn't regressed? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Mistral AI (Inference, Serving and GPU Performance)</em></p>
+<p>Choose by hardware support (INT8/FP8/INT4), memory target and latency; use PTQ methods such as AWQ or GPTQ with calibration data. Prove quality with task-specific evals and perplexity before/after, check edge cases, long context, and compare latency and memory gains.</p>
+</blockquote>
+<p class="q" id="FL49"><strong><span class="qid">FL49</span> Our flagship is a sparse MoE with ~10x more total than active parameters. Why is that architecture a good fit for private enterprise deployment, and where does it hurt? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere (LLM Internals and Architecture)</em></p>
+<p>MoE gives high capacity per unit of compute, so strong quality is possible with lower serving cost, ideal when customers run on their own GPUs. It hurts through memory (all experts loaded), routing imbalance, harder batching and more complex deployment and fine-tuning.</p>
+</blockquote>
+<p class="q" id="FL50"><strong><span class="qid">FL50</span> How would you evaluate multilingual retrieval quality when employees query in French and Korean over mostly-English documents? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere (RAG and Retrieval)</em></p>
+<p>Build a labeled cross-lingual test set (queries in French/Korean mapped to relevant English docs), measure recall@k and nDCG per language, compare with translated queries, use multilingual embeddings, and include native speakers for review.</p>
+</blockquote>
+<p class="q" id="FL51"><strong><span class="qid">FL51</span> DeepSeek-V3 uses auxiliary-loss-free load balancing. What was wrong with the auxiliary loss, and how does the bias trick work? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: DeepSeek (LLM Internals and Architecture)</em></p>
+<p>Auxiliary loss forces balance but interferes with the main objective and hurts quality. DeepSeek adds a per-expert bias to routing scores used only for selection and adjusts it dynamically (down for overloaded experts, up for underloaded) with no gradient penalty.</p>
+</blockquote>
+<p class="q" id="FL52"><strong><span class="qid">FL52</span> Sketch how you would serve a 671B-parameter MoE model with low latency under GPU-memory constraints. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: DeepSeek (Inference, Serving and GPU Performance)</em></p>
+<p>Use expert parallelism (experts across GPUs) with tensor parallelism for attention, FP8 weights, MLA for a small KV cache, prefill-decode disaggregation, optimized all-to-all communication, load-aware expert placement and speculative decoding with MTP.</p>
+</blockquote>
+<p class="q" id="FL53"><strong><span class="qid">FL53</span> R1-Zero was trained with RL and essentially no SFT first. What did that show, and why did full R1 add SFT back? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: DeepSeek (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>R1-Zero showed reasoning can emerge from RL with verifiable rewards alone (longer chains, self-verification). It had poor readability, language mixing and instability, so full R1 used cold-start SFT, RL, and further SFT/RL stages to get readable, general and safe behavior.</p>
+</blockquote>
+<p class="q" id="FL54"><strong><span class="qid">FL54</span> FP8 training at 671B scale is hard. What actually breaks in low precision, and how do you make it stable? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: DeepSeek (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Underflow/overflow from narrow dynamic range, outlier activations and unstable accumulations. Stabilize with fine-grained (tile/block) scaling, higher-precision accumulation, keeping sensitive ops (norms, softmax, master weights, embeddings) in BF16/FP32, and monitoring loss against a BF16 baseline.</p>
+</blockquote>
+<p class="q" id="FL55"><strong><span class="qid">FL55</span> DualPipe overlaps computation and communication in training. Why is that overlap the whole game at this scale, and what is the trade-off? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: DeepSeek (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>At large scale, communication between GPUs and pipeline bubbles waste compute. DualPipe overlaps forward/backward compute with all-to-all communication, raising utilization. The trade-off is greater complexity and higher memory (duplicate parameters/buffers).</p>
+</blockquote>
+<p class="q" id="FL56"><strong><span class="qid">FL56</span> Kimi's headline feature is very long context. When you push from 8K to hundreds of thousands of tokens, what actually breaks first, and why? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI (Kimi) (LLM Internals and Architecture)</em></p>
+<p>Attention cost and KV cache memory explode, and quality degrades: models struggle to retrieve information in the middle, position extrapolation fails and latency rises. Mitigation: efficient attention, KV compression, position scaling, long-context training data and retrieval.</p>
+</blockquote>
+<p class="q" id="FL57"><strong><span class="qid">FL57</span> Kimi K2 uses Multi-head Latent Attention (MLA). Explain what it does and how it compares to GQA for KV-cache reduction. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI (Kimi) (LLM Internals and Architecture)</em></p>
+<p>MLA projects K and V into a small shared latent vector per token and caches only that, rebuilding K/V when needed. It reduces KV cache by up to an order of magnitude, typically with better quality than GQA at the same cache size, but adds some compute and complexity.</p>
+</blockquote>
+<p class="q" id="FL58"><strong><span class="qid">FL58</span> Kimi K2 is a 1T-parameter MoE with ~32B active per token and hundreds of experts. Explain the routing and the systems cost of training it. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI (Kimi) (LLM Internals and Architecture)</em></p>
+<p>Routing selects top-k experts per token with load balancing. Systems costs: all-to-all communication, memory for all experts, load imbalance, expert parallel scheduling and large checkpointing. Only ~32B parameters compute per token, so FLOPs are manageable but communication dominates.</p>
+</blockquote>
+<p class="q" id="FL59"><strong><span class="qid">FL59</span> How do you take a model trained at 8K–32K and make it work at 128K or more? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI (Kimi) (LLM Internals and Architecture)</em></p>
+<p>Continue training on long sequences with position interpolation or YaRN, long-document data mix, progressive length extension (8K -&gt; 32K -&gt; 128K), efficient attention for training and evaluation with needle-in-a-haystack and real long-context tasks.</p>
+</blockquote>
+<p class="q" id="FL60"><strong><span class="qid">FL60</span> A chat assistant re-sends a long conversation history on every turn. How do you avoid recomputing all of it, and what are the pitfalls? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI (Kimi) (Inference, Serving and GPU Performance)</em></p>
+<p>Use prefix caching: store the KV cache of the conversation prefix and reuse it on the next turn. Pitfalls: cache memory pressure, eviction policy, exact-prefix matching (small changes invalidate), multi-tenant security isolation and consistent tokenization.</p>
+</blockquote>
+<p class="q" id="FL61"><strong><span class="qid">FL61</span> For a long-context assistant, when is a 1M-token context window the right tool, and when should you use retrieval instead? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI (Kimi) (RAG and Retrieval)</em></p>
+<p>Use the long window when a task needs reasoning over the whole document set and the data is small and static. Use retrieval when the corpus is large, updates often, needs citations/permissions or must stay cheap and fast.</p>
+</blockquote>
+<p class="q" id="FL62"><strong><span class="qid">FL62</span> Training a trillion-parameter model, attention logits can blow up and destabilise the run. What is going on, and how does something like MuonClip address it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI (Kimi) (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Attention logits can grow large, causing softmax saturation and instability. MuonClip combines the Muon optimizer with QK-clip, rescaling query/key weights when logits exceed a threshold, keeping them bounded without changing most of the training dynamics.</p>
+</blockquote>
+<p class="q" id="FL63"><strong><span class="qid">FL63</span> Kimi K1.5 scaled RL for reasoning without a process reward model or tree search. Why deliberately keep the RL recipe that simple? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI (Kimi) (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>A simpler recipe is easier to scale and debug and avoids reward model exploitation and search overhead. Long-context RL with a good rollout/verification setup can induce planning and reflection without complex machinery.</p>
+</blockquote>
+<p class="q" id="FL64"><strong><span class="qid">FL64</span> Kimi K2 targets agentic and coding tasks. How would you evaluate whether an agentic model is actually good, beyond a single benchmark number? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI (Kimi) (Evaluation and Observability)</em></p>
+<p>Evaluate on multiple benchmarks (SWE-bench, tool-use tests), run end-to-end tasks in realistic environments, check success rate over repeated runs, cost and steps, robustness to tool failures, safety and human review of trajectories.</p>
+</blockquote>
+<p class="q" id="FL65"><strong><span class="qid">FL65</span> GLM's original pre-training objective is autoregressive blank infilling. How does it differ from BERT and GPT, and why did the team argue it unifies understanding and generation? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Zhipu AI (GLM) (LLM Internals and Architecture)</em></p>
+<p>GLM masks spans and regenerates them autoregressively (blank infilling), with 2D positions and bidirectional context for the corrupted text. This lets one model do understanding (like BERT) and generation (like GPT), with variable span lengths used for different tasks.</p>
+</blockquote>
+<p class="q" id="FL66"><strong><span class="qid">FL66</span> GLM-4.5 is an MoE with 355B total but 32B active parameters. Explain the economics: what does that split buy you and what does it cost? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Zhipu AI (GLM) (LLM Internals and Architecture)</em></p>
+<p>MoE gives large total capacity with low per-token compute (32B active), improving quality per FLOP and cost per token. Costs: memory for 355B parameters, communication and routing complexity, and harder serving and fine-tuning.</p>
+</blockquote>
+<p class="q" id="FL67"><strong><span class="qid">FL67</span> What is Multi-Token Prediction (MTP), why add an MTP layer, and how does it help at inference time? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Zhipu AI (GLM) (LLM Internals and Architecture)</em></p>
+<p>MTP adds extra layers predicting tokens 2, 3, ... ahead during training for richer signal. At inference these heads can draft multiple tokens verified by the main model (speculative decoding), cutting latency.</p>
+</blockquote>
+<p class="q" id="FL68"><strong><span class="qid">FL68</span> GLM has been bilingual Chinese/English since GLM-130B. What changes in tokenization, data and evaluation when a model must serve both languages well? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Zhipu AI (GLM) (LLM Internals and Architecture)</em></p>
+<p>Tokenizer needs good Chinese and English coverage, data must be balanced and cleaned in both languages, instruction data must reflect cultural/linguistic differences, and evaluation needs benchmarks in both languages (C-Eval, MMLU) and checks for code-switching and safety.</p>
+</blockquote>
+<p class="q" id="FL69"><strong><span class="qid">FL69</span> AutoGLM and CogAgent operate real GUIs from screenshots over tens of steps. Design the agent: perception, action space, and error recovery for a 50-step task. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Zhipu AI (GLM) (Agents and Tool Use)</em></p>
+<p>Perception: screenshots plus UI tree/OCR. Action space: tap, type, scroll, back, wait. Add memory of past steps, a planner that breaks the task into subgoals, verification after each action, error recovery (retry, back up, replan) and safety confirmations for payments.</p>
+</blockquote>
+<p class="q" id="FL70"><strong><span class="qid">FL70</span> GLM-4.5 is a hybrid reasoning model with a thinking mode and a direct-response mode. How do you build one model that does both, and what are the training and serving implications? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Zhipu AI (GLM) (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Train with data tagged for thinking vs direct answers (mode token or system prompt), RL for the reasoning mode and SFT for direct mode, then unify. Serving needs token budgets and routing: thinking mode is slower and more expensive, so decide per request.</p>
+</blockquote>
+<p class="q" id="FL71"><strong><span class="qid">FL71</span> Why does long-horizon agentic RL need a disaggregated, asynchronous design (as in the slime framework) rather than colocated-synchronous? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Zhipu AI (GLM) (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Agent rollouts are long, variable-length and slow (tool calls), so synchronous colocated training wastes GPUs waiting for stragglers. Disaggregated async design separates rollout and training workers so the GPUs stay busy and environments scale independently.</p>
+</blockquote>
+<p class="q" id="FL72"><strong><span class="qid">FL72</span> GLM-4.5's post-training trains expert models per domain then unifies with self-distillation. Walk through why you would train specialists and then merge them. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Zhipu AI (GLM) (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Specialists reach the best performance in each domain (coding, reasoning, chat) without interference. Then self-distillation or merging consolidates them into one model, keeping most gains while serving one model.</p>
+</blockquote>
+<p class="q" id="FL73"><strong><span class="qid">FL73</span> How would you evaluate an agentic coding model on SWE-bench and τ-bench style benchmarks without fooling yourself? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Zhipu AI (GLM) (Evaluation and Observability)</em></p>
+<p>Prevent contamination, use held-out tasks, fix harness differences, run multiple seeds, report pass@1 with the exact tool setup, check for test leakage and weak tests, and review trajectories manually for spurious passes.</p>
+</blockquote>
+<p class="q" id="FL74"><strong><span class="qid">FL74</span> Qwen uses byte-level BPE with a ~151K vocabulary, augmented for multilingual coverage and with digits split into single characters. Why those choices, and what are the trade-offs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Alibaba (Qwen) (LLM Internals and Architecture)</em></p>
+<p>Byte-level BPE avoids unknown tokens and handles any script. A large vocabulary improves multilingual compression (fewer tokens per text) and splitting digits into single characters helps arithmetic and consistency. Trade-offs are larger embedding matrices and rare tokens being less trained.</p>
+</blockquote>
+<p class="q" id="FL75"><strong><span class="qid">FL75</span> Qwen3 unifies a thinking mode and a non-thinking mode in one model with a caller-settable thinking budget. How would you train that, and how would you serve it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Alibaba (Qwen) (LLM Internals and Architecture)</em></p>
+<p>Train with examples in both modes, using special tags, and RL for thinking. At serving time a thinking budget caps reasoning tokens (force the end-of-thinking token when reached). This lets users trade latency for quality.</p>
+</blockquote>
+<p class="q" id="FL76"><strong><span class="qid">FL76</span> Qwen ships both dense and MoE models (30B with ~3B active; 235B with ~22B active). When would you pick the 30B-A3B MoE over a 32B dense? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Alibaba (Qwen) (LLM Internals and Architecture)</em></p>
+<p>The 30B-A3B MoE gives faster, cheaper inference (about 3B active parameters) with quality near larger models, good for high throughput and long contexts. The 32B dense model needs more compute but is simpler and uses less memory, is easier to fine-tune and quantize, and may be more stable.</p>
+</blockquote>
+<p class="q" id="FL77"><strong><span class="qid">FL77</span> Qwen2.5 extends context to 128K (and ~1M for Turbo) using YaRN plus Dual Chunk Attention, mostly training-free. Explain how, and why post-hoc extension is attractive. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Alibaba (Qwen) (LLM Internals and Architecture)</em></p>
+<p>YaRN rescales RoPE frequencies for longer positions and Dual Chunk Attention processes long sequences as chunks while keeping relative positions manageable. Post-hoc extension avoids the huge cost of training at full length.</p>
+</blockquote>
+<p class="q" id="FL78"><strong><span class="qid">FL78</span> Qwen3 uses strong-to-weak distillation, bootstrapping smaller models from flagship ones. How does that work and why is it cheaper? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Alibaba (Qwen) (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>The small model learns from the large model's outputs or logits (off-policy and on-policy distillation) rather than running the whole expensive pipeline itself. This yields much better small models with far less compute than RL from scratch.</p>
+</blockquote>
+<p class="q" id="FL79"><strong><span class="qid">FL79</span> Qwen's reasoning models train with RL using verifiable rewards on maths and code. Why is that preferred over PPO with a learned reward model for these domains? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Alibaba (Qwen) (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Verifiable rewards (correct answer, tests pass) are objective, cheap and hard to game, whereas learned reward models can be exploited and are noisy. They enable scalable RL on reasoning.</p>
+</blockquote>
+<p class="q" id="FL80"><strong><span class="qid">FL80</span> Qwen ships open weights that top public leaderboards. As the release engineer, how do you make sure the benchmark numbers are trustworthy and not contaminated? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Alibaba (Qwen) (Evaluation and Observability)</em></p>
+<p>Hold out private test sets, check n-gram overlap and decontaminate training data, run evaluations with fixed prompts and seeds, publish the evaluation harness, use fresh and dynamic benchmarks and compare with independent runs.</p>
+</blockquote>
+<p class="q" id="FL81"><strong><span class="qid">FL81</span> Qwen2.5-VL uses a native dynamic-resolution ViT with window attention and multimodal RoPE. Why native resolution instead of fixed tiling, and what does MRoPE encode? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Alibaba (Qwen) (Multimodal, Speech and Voice AI)</em></p>
+<p>Native resolution avoids losing detail from resizing or tiling artifacts and handles any aspect ratio, with window attention keeping cost manageable. MRoPE encodes position across multiple axes (time, height, width) so the model understands spatial layout and video timing.</p>
+</blockquote>
+<p class="q" id="FL82"><strong><span class="qid">FL82</span> Why is tokenization the first bottleneck for Indian-language LLMs, and how does a low-fertility tokenizer change the economics? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI (LLM Internals and Architecture)</em></p>
+<p>Indic scripts fragment into many tokens (high fertility), which increases cost, latency and context use and degrades quality. A tokenizer with good coverage lowers cost per request and fits more content in the window.</p>
+</blockquote>
+<p class="q" id="FL83"><strong><span class="qid">FL83</span> How do you deploy a capable assistant on cost-sensitive or on-device hardware without a datacentre GPU? Walk through the efficiency toolkit. <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI (Inference, Serving and GPU Performance)</em></p>
+<p>Quantization (4-bit), small or distilled models, MoE with small active parameters, efficient runtimes (llama.cpp, ExecuTorch), KV cache reduction, speculative decoding, caching and offloading heavy tasks to a server when available.</p>
+</blockquote>
+<p class="q" id="FL84"><strong><span class="qid">FL84</span> Sarvam-M ships hybrid think/non-think modes and was post-trained with SFT then RLVR. How would you build that, and why RLVR over vanilla RLHF? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Build with SFT on data containing both thinking and direct modes, then RLVR on verifiable tasks (math, code, format). RLVR uses objective rewards, avoids reward-model exploitation and improves reasoning more reliably than vanilla RLHF.</p>
+</blockquote>
+<p class="q" id="FL85"><strong><span class="qid">FL85</span> A regional government wants an assistant in a low-resource language with only a few thousand sentences of clean text. How do you adapt a model to it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Use a multilingual base model, continue pre-training on the available text plus related-language data, translate high-quality data with verification, use LoRA SFT, native-speaker evaluation, vocabulary extension if needed and iterate with community feedback.</p>
+</blockquote>
+<p class="q" id="FL86"><strong><span class="qid">FL86</span> How would you evaluate an Indic LLM properly? Why is running translated English benchmarks not enough? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI (Evaluation and Observability)</em></p>
+<p>Build native benchmarks (culture, local knowledge, code-mixing, regional tasks), evaluate on translated sets only as a supplement, use native-speaker human evaluation, check tokenization fairness and test script variations. Translation loses cultural context and introduces artifacts.</p>
+</blockquote>
+<p class="q" id="FL87"><strong><span class="qid">FL87</span> Build a Voice Activity Detector from scratch. How do you make it robust for phone-quality Indian-language audio? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI (Multimodal, Speech and Voice AI)</em></p>
+<p>Use short-time energy and spectral features with a small neural model (CNN/GRU) trained on labeled speech/non-speech. For robustness, train with noise augmentation, 8 kHz telephony data and multilingual speech, and apply smoothing and hysteresis thresholds.</p>
+</blockquote>
+<p class="q" id="FL88"><strong><span class="qid">FL88</span> Whisper transcribes Hinglish poorly, often forcing output into one language or hallucinating. Why, and how would you build an ASR that handles code-mixed speech? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI (Multimodal, Speech and Voice AI)</em></p>
+<p>Whisper is trained mostly on monolingual segments and language identification at the start, so code-mixed speech confuses decoding. Fix with code-mixed training data, fine-tuning with mixed-script transcripts, a unified token vocabulary, language-agnostic decoding and custom text normalization.</p>
+</blockquote>
+<p class="q" id="FL89"><strong><span class="qid">FL89</span> Bulbul-style TTS has to speak code-mixed, mixed-script text naturally. What are the hard parts of text normalization and prosody for Indian-language TTS? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI (Multimodal, Speech and Voice AI)</em></p>
+<p>Challenges: script mixing and transliteration, number/date/currency normalization, abbreviations, language switching within sentences, pronunciation of borrowed words, and prosody and stress patterns per language. Solve with front-end normalizers, lexicons and multilingual training data.</p>
+</blockquote>
+<h2 id="experienced">Experienced</h2>
+<p class="q" id="FL90"><strong><span class="qid">FL90</span> Build an in-memory database: SET/GET/DELETE first, then filtered scans, then TTL with timestamps, then file compaction. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Coding and Data Structures)</em></p>
+<p>Start with a dict. Level 2 adds filtered scans (iterate and match prefix or predicate). Level 3 stores (value, expiry) and checks time lazily on read, plus a heap or periodic sweep for cleanup. Level 4 compacts an append-only log by keeping only the latest live record per key and rewriting the file atomically.</p>
+<pre><code class="language-python">class DB:
+    def __init__(self): self.d = {}
+    def set(self, k, v, ttl=None, now=0): self.d[k] = (v, now + ttl if ttl else None)
+    def get(self, k, now=0):
+        v = self.d.get(k)
+        if not v or (v[1] and v[1] &lt;= now): self.d.pop(k, None); return None
+        return v[0]
+    def scan(self, prefix): return [k for k in self.d if k.startswith(prefix)]</code></pre>
+</blockquote>
+<p class="q" id="FL91"><strong><span class="qid">FL91</span> Given a helper method that crawls a URL, write a crawler over a domain: first synchronous, then make it async. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Coding and Data Structures)</em></p>
+<p>Synchronous: BFS with a visited set, only follow same-domain links, normalize URLs. Async: use asyncio with a semaphore for concurrency, a queue of URLs, and aiohttp; keep the visited set in the single event loop so no locks are needed. Respect robots.txt and rate limits.</p>
+<pre><code class="language-python">async def crawl(start, fetch, limit=20):
+    seen, q, sem = {start}, asyncio.Queue(), asyncio.Semaphore(limit)
+    await q.put(start)
+    async def worker():
+        while True:
+            u = await q.get()
+            async with sem: links = await fetch(u)
+            for l in links:
+                if same_domain(l) and l not in seen: seen.add(l); await q.put(l)
+            q.task_done()
+    ws = [asyncio.create_task(worker()) for _ in range(limit)]
+    await q.join()
+    for w in ws: w.cancel()</code></pre>
+</blockquote>
+<p class="q" id="FL92"><strong><span class="qid">FL92</span> You need to run an LLM call over 50,000 documents. The API allows ~100 concurrent requests and occasionally returns 429s and timeouts. Write the Python. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Coding and Data Structures)</em></p>
+<p>Use an asyncio semaphore (~100), retry with exponential backoff plus jitter on 429/timeouts, honor Retry-After, isolate per-item failures, checkpoint results to disk so the job can resume, and log failures for a second pass.</p>
+<pre><code class="language-python">sem = asyncio.Semaphore(100)
+async def one(doc):
+    async with sem:
+        for i in range(5):
+            try: return await llm(doc)
+            except (RateLimit, Timeout): await asyncio.sleep(2**i + random.random())
+    return None
+res = await asyncio.gather(*map(one, docs))</code></pre>
+</blockquote>
+<p class="q" id="FL93"><strong><span class="qid">FL93</span> SQL: write a query to find the top five pairs of products most frequently purchased together. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Coding and Data Structures)</em></p>
+<p>Self-join order items on order_id with a.product &lt; b.product, group by the pair and count orders, order by count descending, limit 5.</p>
+<pre><code class="language-python">SELECT a.product_id, b.product_id, COUNT(*) AS cnt
+FROM order_items a JOIN order_items b
+  ON a.order_id = b.order_id AND a.product_id &lt; b.product_id
+GROUP BY 1, 2 ORDER BY cnt DESC LIMIT 5;</code></pre>
+</blockquote>
+<p class="q" id="FL94"><strong><span class="qid">FL94</span> SQL: determine whether any user has overlapping subscription date ranges. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Coding and Data Structures)</em></p>
+<p>Self-join subscriptions of the same user where the ranges overlap: a.start &lt;= b.end AND b.start &lt;= a.end and a.id &lt; b.id. Any returned row means an overlap.</p>
+<pre><code class="language-python">SELECT DISTINCT a.user_id FROM subs a JOIN subs b
+  ON a.user_id = b.user_id AND a.id &lt; b.id
+ AND a.start_date &lt;= b.end_date AND b.start_date &lt;= a.end_date;</code></pre>
+</blockquote>
+<p class="q" id="FL95"><strong><span class="qid">FL95</span> SQL: return each employee's current salary after an ETL error inserted a new salary row every year. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Coding and Data Structures)</em></p>
+<p>Use a window function to take the latest salary row per employee (ROW_NUMBER over employee ordered by effective date descending) and keep rank 1.</p>
+<pre><code class="language-python">SELECT employee_id, salary FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY employee_id ORDER BY effective_date DESC) rn
+  FROM salaries) t WHERE rn = 1;</code></pre>
+</blockquote>
+<p class="q" id="FL96"><strong><span class="qid">FL96</span> Design and implement an in-memory key-value store supporting set, transactional begin, commit and abort. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Coding and Data Structures)</em></p>
+<p>Maintain a main dict plus a stack of transaction layers (each a dict of changes and deletions). Reads check layers from the top down; commit merges the top layer into the one below (or the main store); abort discards it.</p>
+<pre><code class="language-python">class KV:
+    def __init__(self): self.d, self.tx = {}, []
+    def begin(self): self.tx.append({})
+    def set(self, k, v): (self.tx[-1] if self.tx else self.d)[k] = v
+    def get(self, k):
+        for t in reversed(self.tx):
+            if k in t: return t[k]
+        return self.d.get(k)
+    def commit(self):
+        t = self.tx.pop(); (self.tx[-1] if self.tx else self.d).update(t)
+    def abort(self): self.tx.pop()</code></pre>
+</blockquote>
+<p class="q" id="FL97"><strong><span class="qid">FL97</span> Write a Python function that displays the first n Fibonacci numbers. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Coding and Data Structures)</em></p>
+<p>Use a loop or generator to produce the first n values iteratively, tracking the previous two. Mention O(n) time and O(1) extra space.</p>
+<pre><code class="language-python">def fib(n):
+    a, b, out = 0, 1, []
+    for _ in range(n): out.append(a); a, b = b, a + b
+    return out</code></pre>
+</blockquote>
+<p class="q" id="FL98"><strong><span class="qid">FL98</span> Compute the KL divergence given different random variables. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (ML and DL Fundamentals)</em></p>
+<p>KL(P∥Q) = sum over x of P(x) log(P(x)/Q(x)). Compute it for discrete distributions with care for zeros (add epsilon or skip where P is zero). It is zero only when P = Q and is not symmetric.</p>
+<pre><code class="language-python">import numpy as np
+def kl(p, q): p, q = np.array(p), np.array(q); m = p &gt; 0; return float(np.sum(p[m] * np.log(p[m] / q[m])))</code></pre>
+</blockquote>
+<p class="q" id="FL99"><strong><span class="qid">FL99</span> How do you handle missing data in Pandas? <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (ML and DL Fundamentals)</em></p>
+<p>Check how much is missing and why (random or systematic). Use df.isna().sum(), drop rows or columns when small, impute with mean/median/mode or model-based methods, add a missing indicator, and fit imputers on training data only to avoid leakage.</p>
+<pre><code class="language-python">df.isna().mean()
+df['age'] = df['age'].fillna(df['age'].median())
+df = df.dropna(subset=['target'])</code></pre>
+</blockquote>
+<p class="q" id="FL100"><strong><span class="qid">FL100</span> You are receiving an unbounded stream of event IDs. Return the k most frequent IDs seen so far, at any point, with bounded memory. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (Coding and Data Structures)</em></p>
+<p>Use a Count-Min Sketch plus a min-heap of size k (or the Space-Saving / Misra-Gries algorithm) to track approximate top-k with bounded memory; update the count for each event and keep the top-k candidates in the heap.</p>
+<pre><code class="language-python">def top_k(stream, k):
+    # Misra-Gries style
+    c = {}
+    for x in stream:
+        if x in c: c[x] += 1
+        elif len(c) &lt; k: c[x] = 1
+        else:
+            for key in list(c):
+                c[key] -= 1
+                if c[key] == 0: del c[key]
+    return sorted(c, key=c.get, reverse=True)</code></pre>
+</blockquote>
+<p class="q" id="FL101"><strong><span class="qid">FL101</span> Write a function to compute root-mean-square error given y_pred and y_true lists. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (Coding and Data Structures)</em></p>
+<p>RMSE = sqrt(mean((y_pred - y_true)^2)). Handle length mismatch and empty lists.</p>
+<pre><code class="language-python">import math
+def rmse(p, t): return math.sqrt(sum((a-b)**2 for a, b in zip(p, t)) / len(t))</code></pre>
+</blockquote>
+<p class="q" id="FL102"><strong><span class="qid">FL102</span> Parse bigrams: extract two-word phrases from strings for NLP feature engineering. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (Coding and Data Structures)</em></p>
+<p>Lowercase and tokenize, then pair each token with the next one; join with a space or tuple.</p>
+<pre><code class="language-python">def bigrams(s):
+    w = s.lower().split()
+    return [" ".join(p) for p in zip(w, w[1:])]</code></pre>
+</blockquote>
+<p class="q" id="FL103"><strong><span class="qid">FL103</span> Given an array nums of n integers where n &gt; 1, return an output array (product of array except self). <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Coding and Data Structures)</em></p>
+<p>Compute prefix products then multiply by suffix products without division, in O(n) time and O(1) extra space.</p>
+<pre><code class="language-python">def product_except_self(a):
+    n, out = len(a), [1] * len(a)
+    p = 1
+    for i in range(n): out[i] = p; p *= a[i]
+    s = 1
+    for i in range(n - 1, -1, -1): out[i] *= s; s *= a[i]
+    return out</code></pre>
+</blockquote>
+<p class="q" id="FL104"><strong><span class="qid">FL104</span> Serialize and deserialize a binary tree. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Coding and Data Structures)</em></p>
+<p>Use preorder traversal with null markers. Serialize to a comma-separated string; deserialize by consuming tokens recursively.</p>
+<pre><code class="language-python">def ser(n): return "#" if not n else f"{n.val},{ser(n.left)},{ser(n.right)}"
+def des(s):
+    it = iter(s.split(","))
+    def go():
+        v = next(it)
+        if v == "#": return None
+        n = Node(int(v)); n.left = go(); n.right = go(); return n
+    return go()</code></pre>
+</blockquote>
+<p class="q" id="FL105"><strong><span class="qid">FL105</span> Write an iterator class that lazily flattens an arbitrarily nested list of lists/integers: no generators, explicit state. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: xAI (Coding and Data Structures)</em></p>
+<p>Keep an explicit stack of iterators and implement __next__ with loops instead of yield: on each call, look at the top iterator, descend into lists, return integers, pop exhausted iterators.</p>
+<pre><code class="language-python">class Flat:
+    def __init__(self, x): self.st = [iter(x)]
+    def __iter__(self): return self
+    def __next__(self):
+        while self.st:
+            try: v = next(self.st[-1])
+            except StopIteration: self.st.pop(); continue
+            if isinstance(v, list): self.st.append(iter(v))
+            else: return v
+        raise StopIteration</code></pre>
+</blockquote>
+<p class="q" id="FL106"><strong><span class="qid">FL106</span> Implement top-k MoE routing with a shared expert in PyTorch, and point out the efficiency and correctness traps. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: DeepSeek (LLM Internals and Architecture)</em></p>
+<p>Compute router logits, select top-k experts, normalize weights, always add a shared expert output, and combine. Traps: load imbalance, dispatch efficiency (use sorted tokens and batched matmuls instead of loops), capacity and token dropping, numerical stability of softmax, and gradients for routing.</p>
+<pre><code class="language-python">def moe(x, router, experts, shared, k=2):
+    w, idx = router(x).softmax(-1).topk(k, -1)
+    w = w / w.sum(-1, keepdim=True)
+    out = shared(x)
+    for e, f in enumerate(experts):
+        m = (idx == e)
+        if m.any():
+            rows = m.any(-1)
+            out[rows] += f(x[rows]) * (w * m)[rows].sum(-1, keepdim=True)
+    return out</code></pre>
+</blockquote>
+<p class="q" id="FL107"><strong><span class="qid">FL107</span> Implement a top-k MoE router in PyTorch. Then contrast auxiliary-loss load balancing with a loss-free approach. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Zhipu AI (GLM) (LLM Internals and Architecture)</em></p>
+<p>Router: logits -&gt; softmax -&gt; top-k -&gt; normalize. Auxiliary-loss balancing adds a penalty on uneven expert load and hurts quality slightly; loss-free methods adjust routing biases dynamically to even load without extra gradients.</p>
+<pre><code class="language-python">def route(x, Wg, k=2):
+    p = (x @ Wg).softmax(-1)
+    w, idx = p.topk(k, -1)
+    return w / w.sum(-1, keepdim=True), idx
+# aux loss: n_experts * sum(frac_tokens_e * mean_prob_e)</code></pre>
+</blockquote>
+<p class="q" id="FL108"><strong><span class="qid">FL108</span> Qwen2.5-Coder trains with repository-level fill-in-the-middle using tokens like &lt;|fim_prefix|&gt;, &lt;|fim_suffix|&gt;, &lt;|repo_name|&gt;. Write the function that formats a repo-level FIM example, and explain why repo-level beats file-level. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Alibaba (Qwen) (Coding and Data Structures)</em></p>
+<p>Format: &lt;repo_name&gt;name, then each file with a path marker, and for the target file use &lt;fim_prefix&gt;...&lt;fim_suffix&gt;...&lt;fim_middle&gt;. Repo-level examples teach cross-file context (imports, APIs), which matches real usage better than isolated files.</p>
+<pre><code class="language-python">def fim(repo, files, tgt, cut1, cut2):
+    ctx = "".join(f"&lt;|file_sep|&gt;{p}\n{c}" for p, c in files)
+    pre, mid, suf = tgt[:cut1], tgt[cut1:cut2], tgt[cut2:]
+    return f"&lt;|repo_name|&gt;{repo}\n{ctx}&lt;|fim_prefix|&gt;{pre}&lt;|fim_suffix|&gt;{suf}&lt;|fim_middle|&gt;{mid}"</code></pre>
+</blockquote>
+<p class="q" id="FL109"><strong><span class="qid">FL109</span> Write code to measure a tokenizer's fertility across languages, and explain what you would do with the result. <span class="tag t-coding">Coding</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI (Coding and Data Structures)</em></p>
+<p>Fertility = tokens per word. Tokenize a parallel corpus in each language and compute average tokens/word. High fertility means higher cost, shorter effective context and worse quality, so extend the vocabulary or train a new tokenizer.</p>
+<pre><code class="language-python">def fertility(tok, texts):
+    toks = sum(len(tok.encode(t)) for t in texts)
+    words = sum(len(t.split()) for t in texts)
+    return toks / words</code></pre>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="FL110"><strong><span class="qid">FL110</span> Walk me through matrix manipulations relevant to LLM architectures. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (LLM Internals and Architecture)</em></p>
+<p>Core operations are matrix multiplications: Q = XWq, K = XWk, V = XWv; scores = QK^T (n x n); output = softmax(scores) V; then FFN as two large matmuls. Shapes: X is (n x d), W is (d x d), so cost is O(n d^2) for projections and O(n^2 d) for attention. Multi-head reshapes d into h heads of d/h.</p>
+</blockquote>
+<p class="q" id="FL111"><strong><span class="qid">FL111</span> Design a batched inference system where 100 requests take the same time as 1. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Inference, Serving and GPU Performance)</em></p>
+<p>Use continuous batching: GPUs process many sequences per step at about the same cost as one because decoding is memory-bound (weights are read once per step regardless of batch size). Add paged KV cache, a scheduler that admits requests every step, and limits on max batch and memory.</p>
+</blockquote>
+<p class="q" id="FL112"><strong><span class="qid">FL112</span> Design the serving stack for a Claude-scale LLM API. Maximise GPU utilisation without wrecking p99 latency. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Inference, Serving and GPU Performance)</em></p>
+<p>Components: gateway (auth, rate limits), router, scheduler with continuous batching and priorities, GPU workers (tensor parallelism, paged KV cache, prefix cache), autoscaling, and metrics. Protect p99 by capping batch size/tokens per step, chunked prefill, separate pools for long prompts, and admission control under load.</p>
+</blockquote>
+<p class="q" id="FL113"><strong><span class="qid">FL113</span> Design the tool surface for a coding agent: which tools exist, what their schemas look like, and how results come back. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Agents and Tool Use)</em></p>
+<p>Small, orthogonal tools: read_file, search (grep/glob), edit_file (exact string replace), run_command (sandboxed), list_dir, and todo/plan. Each has a JSON schema with clear descriptions, returns concise text with error messages and truncation notes, and is idempotent or safe to retry.</p>
+</blockquote>
+<p class="q" id="FL114"><strong><span class="qid">FL114</span> Design the Claude chat service. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (AI System Design)</em></p>
+<p>Clients -&gt; API gateway (auth, limits) -&gt; chat service (conversation store, context assembly, safety checks) -&gt; inference router -&gt; GPU clusters with continuous batching -&gt; streaming via SSE. Add caching, memory/summarization, tool use, logging, abuse monitoring and regional failover.</p>
+</blockquote>
+<p class="q" id="FL115"><strong><span class="qid">FL115</span> Design a system that enables a large language model to handle multiple questions in a single thread. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (AI System Design)</em></p>
+<p>Keep the whole thread in context (with compaction for long threads), tag each question with an ID, and either answer all in order in one structured response or split sub-questions into parallel calls and merge. Use structured output so answers map to questions.</p>
+</blockquote>
+<p class="q" id="FL116"><strong><span class="qid">FL116</span> Design a distributed search system for 1 billion documents at 1 million QPS. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (AI System Design)</em></p>
+<p>Shard the index across many nodes (by doc ID), each holding an ANN/inverted index in memory; a coordinator fans out, gathers top-k and merges. Add replicas for QPS (1M QPS needs hundreds of replicas), caching of hot queries, two-stage retrieval (cheap recall then rerank) and tiered storage.</p>
+</blockquote>
+<p class="q" id="FL117"><strong><span class="qid">FL117</span> Design APIs for developers to access Anthropic's models securely and efficiently. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (AI System Design)</em></p>
+<p>REST/streaming APIs with API keys or OAuth, scoped permissions, per-key rate limits and quotas, request IDs and idempotency, versioned endpoints, SDKs, usage metering, audit logs, TLS, input validation and abuse detection. Efficiency: streaming, batching, prompt caching and retries with backoff.</p>
+</blockquote>
+<p class="q" id="FL118"><strong><span class="qid">FL118</span> Design a file-sharing / distribution system. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (AI System Design)</em></p>
+<p>Upload to object storage via chunked/resumable pre-signed URLs, metadata DB for files and permissions, share links with ACLs and expiry, CDN for downloads, virus scan and dedupe by hash, async processing queues, and audit logs.</p>
+</blockquote>
+<p class="q" id="FL119"><strong><span class="qid">FL119</span> How would you design an experiment to test for a specific emergent capability or bias in a large language model? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Evaluation and Observability)</em></p>
+<p>Define the capability precisely, build a held-out prompt set with controls, vary the factor under test (e.g., demographic attribute), run multiple samples, score with blinded raters or validated classifiers, use statistical tests with confidence intervals, and check for contamination and prompt sensitivity.</p>
+</blockquote>
+<p class="q" id="FL120"><strong><span class="qid">FL120</span> Your agent reads inbound email and can send replies and search internal docs. Walk me through the prompt-injection attack surface and your defences. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Safety, Security and Responsible AI)</em></p>
+<p>Attack surface: malicious email text that instructs the agent (injection), data exfiltration via replies, tool abuse (searching sensitive docs). Defenses: treat email as untrusted data, least-privilege tools, no auto-send to new recipients, human approval for outbound mail, output filters, domain allowlists, logging and red-team tests.</p>
+</blockquote>
+<p class="q" id="FL121"><strong><span class="qid">FL121</span> How would you approach designing a system to ensure the safe deployment of AI models in production? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Safety, Security and Responsible AI)</em></p>
+<p>Threat model, pre-deployment evals and red teaming, staged rollout with monitoring, usage policies, guardrails and rate limits, human oversight for high-risk actions, incident response and kill switch, and continuous post-deployment evaluation.</p>
+</blockquote>
+<p class="q" id="FL122"><strong><span class="qid">FL122</span> An enterprise customer says “Claude hallucinates too much” in their RAG-based knowledge assistant. You're the applied engineer on the account. What happens in the first 48 hours? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Applied and Forward-Deployed Scenarios)</em></p>
+<p>First 48 hours: reproduce with real failing examples, classify errors (retrieval miss, bad chunking, ungrounded generation, outdated data), measure retrieval recall and faithfulness on a sample, fix quick wins (grounding prompt, citations, "say I don't know", reranking), set up an eval set and agree on targets, and report findings and a plan.</p>
+</blockquote>
+<p class="q" id="FL123"><strong><span class="qid">FL123</span> How would you make complex AI research findings accessible to a non-technical audience? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Applied and Forward-Deployed Scenarios)</em></p>
+<p>Lead with the problem and the result, use plain language and analogies, one key idea per slide, visuals and examples, avoid jargon, state limitations honestly and give practical implications.</p>
+</blockquote>
+<p class="q" id="FL124"><strong><span class="qid">FL124</span> Walk me through a project you owned end to end. What were the key technical decisions? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Behavioral and Culture)</em></p>
+<p>Use a structured story: context and goal, your role, 2-3 key decisions with alternatives and why, how you measured success, what went wrong and what you learned, and the measurable outcome.</p>
+</blockquote>
+<p class="q" id="FL125"><strong><span class="qid">FL125</span> Why Anthropic specifically, and where do you disagree with Anthropic? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Behavioral and Culture)</em></p>
+<p>Show real reasons: the mission around safe AI, specific work (interpretability, Constitutional AI, responsible scaling), and fit with your skills. For disagreement, give a thoughtful, specific and respectful point (e.g., pace of deployment, trade-offs of openness) rather than flattery.</p>
+</blockquote>
+<p class="q" id="FL126"><strong><span class="qid">FL126</span> Tell me about a technical misjudgement that delayed a project. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Behavioral and Culture)</em></p>
+<p>Pick a true example, own the mistake, explain the signals you missed, what it cost, how you recovered and the process changes (earlier prototypes, design reviews, estimates with buffers) you made after.</p>
+</blockquote>
+<p class="q" id="FL127"><strong><span class="qid">FL127</span> What are your thoughts on AI safety and the risks of advanced AI systems? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Anthropic (Behavioral and Culture)</em></p>
+<p>Give a balanced view: AI offers large benefits but risks include misuse, misalignment, concentration of power and accidents. Support evals, interpretability, governance and careful deployment, while being humble about uncertainty.</p>
+</blockquote>
+<p class="q" id="FL128"><strong><span class="qid">FL128</span> Explain self-attention. What is its computational complexity, and what are your options when contexts get long? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (LLM Internals and Architecture)</em></p>
+<p>Self-attention lets each token weigh all others: softmax(QK^T/sqrt(d))V. Complexity is O(n^2 d) time and O(n^2) memory. For long contexts: FlashAttention, sparse or sliding-window attention, linear attention or state-space layers, GQA/MLA for KV cache, chunking and retrieval.</p>
+</blockquote>
+<p class="q" id="FL129"><strong><span class="qid">FL129</span> You are building a production agent that calls tools (function calling). What makes the loop reliable enough to ship? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Agents and Tool Use)</em></p>
+<p>Schema validation and retries, timeouts, step budgets, idempotent tools, error messages the model can act on, least-privilege permissions, human approval for risky actions, logging/tracing, and an eval suite of end-to-end scenarios run on every change.</p>
+</blockquote>
+<p class="q" id="FL130"><strong><span class="qid">FL130</span> How would you build an LLM-powered enterprise search system? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (AI System Design)</em></p>
+<p>Connectors and incremental ingestion, permission-aware hybrid retrieval (BM25 + embeddings) with a reranker, LLM answers with citations, query understanding, caching, and evaluations for relevance and groundedness. ACLs must be enforced at retrieval time.</p>
+</blockquote>
+<p class="q" id="FL131"><strong><span class="qid">FL131</span> Design the serving stack for a ChatGPT-scale consumer assistant: hundreds of millions of weekly users, streaming chat, multiple model tiers. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (AI System Design)</em></p>
+<p>Edge/API gateway, request router with model tiers (small/fast to large reasoning), inference fleets with continuous batching and prefix caching, streaming via SSE, regional capacity, queues for burst traffic, safety filters, memory/context services and autoscaling with graceful degradation.</p>
+</blockquote>
+<p class="q" id="FL132"><strong><span class="qid">FL132</span> Design and build a webhook delivery system that reliably delivers events to customer-registered URLs. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (AI System Design)</em></p>
+<p>Write events to a durable queue, deliver via worker pools with HMAC signatures, retries with exponential backoff and a dead-letter queue, idempotency keys so consumers can dedupe, per-endpoint rate limiting and circuit breakers, delivery logs and replay.</p>
+</blockquote>
+<p class="q" id="FL133"><strong><span class="qid">FL133</span> Design a system to schedule jobs in a distributed environment. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (AI System Design)</em></p>
+<p>Store jobs in a database or queue with a next-run time; a scheduler elects a leader or uses sharded partitions, workers pull jobs with leases (visibility timeout), retry on failure, and ensure at-least-once execution with idempotent jobs. Add cron parsing, priorities and monitoring.</p>
+</blockquote>
+<p class="q" id="FL134"><strong><span class="qid">FL134</span> Design an in-memory database. / Design Slack. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (AI System Design)</em></p>
+<p>KV store: hash map, TTL, write-ahead log, snapshots, replication. Slack: WebSocket gateway, message service, channel/user stores, fan-out via pub/sub, message storage (sharded), search index, presence and notifications, file storage.</p>
+</blockquote>
+<p class="q" id="FL135"><strong><span class="qid">FL135</span> An enterprise customer reports that responses from your deployed system have gotten slow. Walk me through the diagnosis. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Evaluation and Observability)</em></p>
+<p>Measure where time goes (network, queueing, prefill, decode), check recent changes (prompt length, traffic, model version), look at token counts, rate limits/retries, cache hit rate, GPU saturation and p95/p99 vs average, then fix the bottleneck (shorten prompts, stream, cache, scale, route).</p>
+</blockquote>
+<p class="q" id="FL136"><strong><span class="qid">FL136</span> How would you design safeguards for an AI system that can take actions on behalf of a user? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Safety, Security and Responsible AI)</em></p>
+<p>Least-privilege permissions, explicit user confirmation for consequential actions, dry-run/preview, scoped tokens, audit logs, rate limits, sandboxing, injection defenses, reversible actions where possible and a kill switch.</p>
+</blockquote>
+<p class="q" id="FL137"><strong><span class="qid">FL137</span> An enterprise customer says: “We want AI to automate our claims processing.” You're the engineer in the room. What do the first two weeks look like? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Applied and Forward-Deployed Scenarios)</em></p>
+<p>Weeks 1-2: discover the process and data (claims types, volumes, rules, systems), define success metrics (straight-through rate, accuracy, cost) and risk limits, collect examples, build a thin prototype for the simplest claim type with human review, set up evals, and agree on a rollout plan with compliance.</p>
+</blockquote>
+<p class="q" id="FL138"><strong><span class="qid">FL138</span> Do you have experience working with APIs? Are you used to working with C-suite executives? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Applied and Forward-Deployed Scenarios)</em></p>
+<p>Answer honestly with examples: integrated APIs (auth, pagination, errors, webhooks) in production, and describe how you communicate with executives (outcomes first, risks, timelines, no jargon). If limited, show how you would learn quickly.</p>
+</blockquote>
+<p class="q" id="FL139"><strong><span class="qid">FL139</span> What is your favourite product and why? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Behavioral and Culture)</em></p>
+<p>Pick a real product, say what problem it solves, what design decisions you admire, and one thing you would improve, showing product thinking and honesty.</p>
+</blockquote>
+<p class="q" id="FL140"><strong><span class="qid">FL140</span> Tell me about a time you made a mistake. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Behavioral and Culture)</em></p>
+<p>Choose a real, moderate mistake, describe the impact, how you noticed, what you did to fix it, and the lasting process improvement. Avoid blaming others.</p>
+</blockquote>
+<p class="q" id="FL141"><strong><span class="qid">FL141</span> Tell me about a time you had a conflict with someone. How did you resolve it and what did you learn? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Behavioral and Culture)</em></p>
+<p>Use STAR: a real disagreement, how you listened to understand their position, found shared goals, used data or a prototype, reached a decision, and what you learned about communication.</p>
+</blockquote>
+<p class="q" id="FL142"><strong><span class="qid">FL142</span> Tell me about a time you had conflicting priorities with stakeholders and how you secured alignment. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Behavioral and Culture)</em></p>
+<p>Clarify goals with each stakeholder, make trade-offs explicit with impact and cost, propose a prioritization framework, get a decision from the owner, document it and communicate status.</p>
+</blockquote>
+<p class="q" id="FL143"><strong><span class="qid">FL143</span> What is the project you are most proud of? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: OpenAI (Behavioral and Culture)</em></p>
+<p>Pick a project with clear problem, your specific contribution, hard technical choices, measurable impact and what you learned. Be ready for deep follow-up questions on details.</p>
+</blockquote>
+<p class="q" id="FL144"><strong><span class="qid">FL144</span> On average, how many fair coin flips until you see two heads in a row? Walk me through it. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (ML and DL Fundamentals)</em></p>
+<p>Let E be the expected flips. Markov chain: E = 6. Derivation: E0 = 1 + 0.5 E1 + 0.5 E0; E1 = 1 + 0.5*0 + 0.5 E0, which solves to E0 = 6 flips.</p>
+</blockquote>
+<p class="q" id="FL145"><strong><span class="qid">FL145</span> You have a binary loan-approval classifier and limited access to feature weights. How do you explain a rejection? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (ML and DL Fundamentals)</em></p>
+<p>Use feature attribution (SHAP, LIME), counterfactual explanations ("approved if income were X"), surrogate models, and reason codes from the top contributing features. Check fairness and avoid sensitive attributes, and give actionable reasons.</p>
+</blockquote>
+<p class="q" id="FL146"><strong><span class="qid">FL146</span> Your pretraining loss suddenly diverges at step 300k of a long run. Diagnose and fix it. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Likely causes: learning rate too high, bad data batch, numerical issues (FP16/BF16 overflow, attention logits), optimizer state problems. Fixes: roll back to the last checkpoint, skip the bad data, lower the LR or add warmup, clip gradients, use QK-norm or z-loss, check hardware errors.</p>
+</blockquote>
+<p class="q" id="FL147"><strong><span class="qid">FL147</span> Design the training setup for a model that doesn't fit on one accelerator, say 70B parameters on a pod. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Use 3D parallelism: tensor parallelism within a node, pipeline across nodes, data parallelism (FSDP/ZeRO) across replicas, plus mixed precision, activation checkpointing, optimizer sharding and frequent checkpoints. Pick micro-batch sizes to reduce pipeline bubbles and overlap communication.</p>
+</blockquote>
+<p class="q" id="FL148"><strong><span class="qid">FL148</span> Design the serving system for a multimodal assistant (text + image in, streaming text out) at hundreds of millions of users. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (AI System Design)</em></p>
+<p>Clients -&gt; gateway -&gt; router; image encoder service (cached) -&gt; LLM inference with continuous batching and prefix caching -&gt; streaming tokens. Handle image size limits, modality-specific pre-processing, tiered models, safety filters, autoscaling and multi-region failover.</p>
+</blockquote>
+<p class="q" id="FL149"><strong><span class="qid">FL149</span> Design a personalised recommendation system for rental listings using demographics, property metadata, amenities, price, reviews and location. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (AI System Design)</em></p>
+<p>Candidate generation with embeddings (users and listings, two-tower), ranking model using features (price, amenities, location, reviews), contextual features (season, past behavior), cold-start handling, diversity, re-ranking and A/B testing for bookings.</p>
+</blockquote>
+<p class="q" id="FL150"><strong><span class="qid">FL150</span> Design a classifier that predicts the optimal moment to insert a commercial break in a video. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (AI System Design)</em></p>
+<p>Frame-level and audio features (scene change, silence, dialogue end) with a sequence model that predicts good break points, labeled by editors or engagement, evaluated by retention and viewer experience, with constraints such as minimum ad spacing.</p>
+</blockquote>
+<p class="q" id="FL151"><strong><span class="qid">FL151</span> How would you improve product search results, focusing on the fraction of relevant documents retrieved (recall)? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (AI System Design)</em></p>
+<p>Improve recall with query expansion and spelling correction, synonyms, hybrid lexical + semantic retrieval, multiple retrievers, better indexing of attributes, fine-tuned embeddings and relevance feedback, and measure recall@k on labeled queries.</p>
+</blockquote>
+<p class="q" id="FL152"><strong><span class="qid">FL152</span> Justify using a neural network for a given problem: what do you need to know about the network, dataset, timeline and business context? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (AI System Design)</em></p>
+<p>Ask whether simpler models (linear, trees) suffice, the amount and quality of data, nonlinear structure, latency and compute budget, interpretability needs, deadlines, maintenance cost and business value. Justify with a baseline comparison.</p>
+</blockquote>
+<p class="q" id="FL153"><strong><span class="qid">FL153</span> Tell me about a time you disagreed with a researcher or tech lead about priorities, and what happened. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Google DeepMind and Google AI (Behavioral and Culture)</em></p>
+<p>Give a real story: your technical argument and data, listening to their constraints, finding a compromise or experiment to decide, and the outcome, showing respect and evidence-based disagreement.</p>
+</blockquote>
+<p class="q" id="FL154"><strong><span class="qid">FL154</span> Two-part warm-up: given a stream of user actions, return the k most engaged-with items. Then: why might your heap solution be the wrong choice in production? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Coding and Data Structures)</em></p>
+<p>Count actions in a hash map and use a min-heap of size k (O(n log k)). In production a heap on an unbounded stream is wrong because counts are unbounded and state is not distributed: use a Count-Min Sketch / approximate heavy hitters, windowing for recency, and sharded aggregation.</p>
+</blockquote>
+<p class="q" id="FL155"><strong><span class="qid">FL155</span> Your ads CTR model shows a 2% offline AUC gain, but the online A/B is revenue-neutral with worse calibration. What is going on, and what do you do? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (ML and DL Fundamentals)</em></p>
+<p>Offline AUC measures ranking quality, not calibration or business value. Causes: train/serve skew, feedback loops, position bias, calibration drift, interference between ads and auction effects. Check calibration curves, per-segment impact and logging bias, then retrain with calibration/debiasing and run longer A/B tests.</p>
+</blockquote>
+<p class="q" id="FL156"><strong><span class="qid">FL156</span> You're dropped into an unfamiliar multi-file codebase with a failing behaviour and an LLM assistant available. Walk me through how you'd fix it. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Agents and Tool Use)</em></p>
+<p>Reproduce the failure with a test, give the assistant targeted context (the stack trace, relevant files via search), ask for hypotheses, inspect code paths, make a minimal fix, run tests and review the diff, and use the assistant as a pair, not an oracle.</p>
+</blockquote>
+<p class="q" id="FL157"><strong><span class="qid">FL157</span> Walk me through a post-training recipe to turn a pretrained base model into a personalised assistant. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Continue pre-training if needed, SFT on instruction and persona data, preference optimization (DPO/RLHF) with user-preference signals, safety tuning, evals for helpfulness and safety, memory/personalization via retrieval, and iterative rollout with feedback.</p>
+</blockquote>
+<p class="q" id="FL158"><strong><span class="qid">FL158</span> Design the recommendation system for Instagram Reels. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (AI System Design)</em></p>
+<p>Candidate generation (two-tower retrieval, trending, follows), ranking model predicting watch time, likes, shares (multi-task), re-ranking for diversity and integrity, real-time features, exploration, cold-start for new creators and online A/B tests with long-term retention metrics.</p>
+</blockquote>
+<p class="q" id="FL159"><strong><span class="qid">FL159</span> Design a personalised news-feed ranking system / the “next post” logic for Facebook's feed. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (AI System Design)</em></p>
+<p>Candidate retrieval from friends, pages and groups, multi-task ranking of engagement signals, value model combining them, integrity and quality filters, diversity, and recency, with offline metrics (AUC/NDCG) and online A/B metrics like time spent and meaningful interactions.</p>
+</blockquote>
+<p class="q" id="FL160"><strong><span class="qid">FL160</span> Design a recommendation system for Facebook Ads, and an evaluation framework for ads ranking. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (AI System Design)</em></p>
+<p>Two stages: retrieval then ranking with pCTR/pCVR models, calibration, an auction combining bid and quality score, budget pacing, and an evaluation framework: offline (AUC, log-loss, calibration), counterfactual evaluation, and online A/B with revenue and user-experience guardrails.</p>
+</blockquote>
+<p class="q" id="FL161"><strong><span class="qid">FL161</span> Design the ML components behind an Instagram Story feature. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (AI System Design)</em></p>
+<p>Define the product goal, build candidate generation and ranking (engagement, creation likelihood), apply filters (privacy, integrity), run an evaluation plan and feedback loop, and plan for latency and cold-start.</p>
+</blockquote>
+<p class="q" id="FL162"><strong><span class="qid">FL162</span> Design an end-to-end classification pipeline for Marketplace listings. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (AI System Design)</em></p>
+<p>Ingest listing text and images, a multimodal classifier (text + image embeddings) for category, prohibited item detection, attribute extraction, confidence thresholds with human review, active learning, monitoring and low latency at upload.</p>
+</blockquote>
+<p class="q" id="FL163"><strong><span class="qid">FL163</span> Design a language translation model / service. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (AI System Design)</em></p>
+<p>Encoder-decoder or LLM-based translation with a shared multilingual tokenizer, large parallel and back-translated data, quality evaluation (BLEU/COMET, human), serving with batching, caching, language detection, and fallbacks for low-resource languages.</p>
+</blockquote>
+<p class="q" id="FL164"><strong><span class="qid">FL164</span> How would you build the evaluation system for a Meta AI assistant before and after each model release? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Evaluation and Observability)</em></p>
+<p>A versioned eval suite (capabilities, safety, helpfulness, latency), LLM-judges calibrated with human ratings, side-by-side comparisons, regression gates, red-team tests, slice analysis (languages, topics) and online A/B with guardrail metrics.</p>
+</blockquote>
+<p class="q" id="FL165"><strong><span class="qid">FL165</span> Design the harmful-content detection system for Facebook and Instagram uploads. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Safety, Security and Responsible AI)</em></p>
+<p>Multi-stage: hash-matching for known violations, fast image/video/text classifiers for first pass, multimodal models for context, human review queues for uncertain cases, appeals, policy per region, latency constraints at upload, and metrics (precision/recall by category).</p>
+</blockquote>
+<p class="q" id="FL166"><strong><span class="qid">FL166</span> Give me an example of a project where you used data and machine learning. What obstacles did you hit? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Behavioral and Culture)</em></p>
+<p>Pick a real example: the problem, the data (messy labels, imbalance, leakage), what you tried, evaluation approach, obstacles (data quality, drift), solutions and measurable result.</p>
+</blockquote>
+<p class="q" id="FL167"><strong><span class="qid">FL167</span> Tell me about a time you drove a significant result through ambiguity, and a time you were wrong. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Behavioral and Culture)</em></p>
+<p>Use STAR: describe the ambiguous situation, how you made assumptions explicit, chose an approach, delivered measurable results, and a candid example where you were wrong, what evidence changed your mind and what you changed afterward.</p>
+</blockquote>
+<p class="q" id="FL168"><strong><span class="qid">FL168</span> Tell me about maintaining a production ML pipeline. Why Meta? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Meta (Superintelligence Labs, FAIR, Llama) (Behavioral and Culture)</em></p>
+<p>Describe your pipeline ownership: data validation, retraining schedule, monitoring for drift, alerts, rollbacks and an incident you handled. For "Why Meta", mention the scale of impact and specific products or research that interest you.</p>
+</blockquote>
+<p class="q" id="FL169"><strong><span class="qid">FL169</span> Here is a scheduler class from a small LLM inference engine. One method, \_admit_requests, is a stub: no spec, no docstring, no tests. Walk me through your first thirty minutes. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: xAI (Coding and Data Structures)</em></p>
+<p>Spend the first minutes reading callers, state variables and tests to infer intent: how requests enter and leave the scheduler, memory/KV constraints, and the invariants (no overcommit, fairness). Then write down assumptions, ask the owner, add characterization tests and implement a minimal, well-tested version.</p>
+</blockquote>
+<p class="q" id="FL170"><strong><span class="qid">FL170</span> Estimate the KV-cache memory to serve a 70B-class model at 128k context. What do you do when it doesn't fit? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: xAI (Inference, Serving and GPU Performance)</em></p>
+<p>KV bytes per token = 2 x layers x kv_heads x head_dim x bytes. For a 70B with 80 layers, 8 KV heads, 128 head_dim, FP16: ~0.33 MB per token, so 128K tokens is ~42 GB per request. If it does not fit: quantize KV (FP8/INT4), use paged/offloaded cache, sliding-window or eviction, MLA/GQA, shard across GPUs, or reduce batch size.</p>
+</blockquote>
+<p class="q" id="FL171"><strong><span class="qid">FL171</span> Design a rate limiter for an LLM API where cost scales with tokens, not requests. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: xAI (Inference, Serving and GPU Performance)</em></p>
+<p>Meter tokens (estimated input plus max_tokens reserved, then reconcile with actual output), use a token bucket per key with refill at the allowed tokens/minute, queue or reject with 429 and Retry-After, and keep counters in Redis with atomic scripts for distributed limits.</p>
+</blockquote>
+<p class="q" id="FL172"><strong><span class="qid">FL172</span> You're training on tens of thousands of GPUs and hardware fails constantly. How do you keep goodput high? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: xAI (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Frequent checkpointing (async, sharded), fast detection and automatic replacement of failed nodes, elastic restarts, spare capacity, health checks that quarantine bad GPUs, and monitoring MFU/goodput. Reduce restart time with checkpoints in fast storage and data-loader state saved.</p>
+</blockquote>
+<p class="q" id="FL173"><strong><span class="qid">FL173</span> Loss spikes mid-run on a large pretraining job. Walk me through your debugging process. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: xAI (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Check loss/grad norm/LR logs for the exact step, inspect the data batch, check numerical precision (attention logits, softmax), try restarting from the previous checkpoint skipping the batch, add gradient clipping, lower LR or use QK-norm/z-loss, and check hardware and communication errors.</p>
+</blockquote>
+<p class="q" id="FL174"><strong><span class="qid">FL174</span> Design a deduplication pipeline for a web-scale pretraining corpus. It has to run as a streaming process. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: xAI (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Normalize text, use MinHash/LSH for near-duplicates and exact hashes for exact duplicates, process in streaming shards with a distributed key-value or bloom filter for seen hashes, prioritize keeping higher-quality copies, and log dedupe stats.</p>
+</blockquote>
+<p class="q" id="FL175"><strong><span class="qid">FL175</span> Design the serving stack for a consumer chatbot with real-time search over a social-media firehose. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: xAI (AI System Design)</em></p>
+<p>Ingest firehose to a stream (Kafka), index recent posts in a real-time search index, retrieve and rank relevant posts per query, feed top results to the LLM with citations, cache trending queries, and keep latency low with streaming responses and safety filters.</p>
+</blockquote>
+<p class="q" id="FL176"><strong><span class="qid">FL176</span> You have four hours to build and demo a working AI-powered product. How do you spend them? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: xAI (Behavioral and Culture)</em></p>
+<p>Spend ~30 minutes defining a narrow use case and success demo, 2 hours building a thin vertical slice using hosted models and existing tools, 45 minutes polishing the UX and error handling, and 30 minutes preparing the demo script and fallback. Cut scope aggressively.</p>
+</blockquote>
+<p class="q" id="FL177"><strong><span class="qid">FL177</span> How does function calling actually work with an LLM, and how do you make it reliable enough for production agents? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Mistral AI (Agents and Tool Use)</em></p>
+<p>The model outputs a structured call (name and JSON args) from tool schemas, the app executes it and returns the result, and the model continues. Reliability: precise schemas and descriptions, validation and retries, small tool sets, low temperature, error messages, and evals of tool choice and arguments.</p>
+</blockquote>
+<p class="q" id="FL178"><strong><span class="qid">FL178</span> After fine-tuning on a customer's task, target accuracy is up but the model got worse at everything else. What happened and what do you do? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Mistral AI (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Catastrophic forgetting. Fix with LoRA/PEFT, lower learning rate and fewer epochs, mix in general instruction data (replay), regularization toward the base model, and evaluate on general benchmarks during training or merge with the base weights.</p>
+</blockquote>
+<p class="q" id="FL179"><strong><span class="qid">FL179</span> Design an on-prem deployment of an open-weight model for a European bank that cannot send data to any external API. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Mistral AI (AI System Design)</em></p>
+<p>On-prem Kubernetes cluster with GPUs, vLLM/TGI serving with quantized open weights, internal gateway with auth and audit logs, local vector DB and embedding models, no outbound traffic, secrets and encryption, monitoring, model update process via signed artifacts, and a compliance review.</p>
+</blockquote>
+<p class="q" id="FL180"><strong><span class="qid">FL180</span> Design a token-based rate limiter for a multi-tenant LLM API. Implement the core, then tell me what changes when it's distributed. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere (Coding and Data Structures)</em></p>
+<p>Implement a token bucket per tenant: refill by elapsed time, deduct estimated tokens, reject when empty. Distributed: keep buckets in Redis with atomic Lua scripts (or sharded counters), handle clock skew, burst allowances, fairness between tenants, and eventual consistency trade-offs.</p>
+</blockquote>
+<p class="q" id="FL181"><strong><span class="qid">FL181</span> You have an embedding model and a reranker. Why sell both? Design the two-stage retrieval pipeline and tell me when the reranker earns its latency. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere (RAG and Retrieval)</em></p>
+<p>Retrieval (embeddings) gives fast, broad recall over millions of documents; the reranker (cross-encoder) scores the top 50-100 candidates more accurately. The reranker earns its latency when the top-k precision matters, the queries are complex or the corpus is noisy.</p>
+</blockquote>
+<p class="q" id="FL182"><strong><span class="qid">FL182</span> An enterprise wants semantic search over ~100M documents but is balking at vector-index cost. Walk me through embedding compression options and the maths. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere (RAG and Retrieval)</em></p>
+<p>Options: smaller dimensions (Matryoshka), int8 or binary quantization (4-32x smaller), product quantization, disk-based indexes (DiskANN) and storing fewer chunks. Math: 100M x 1024 floats x 4 bytes = 400 GB; binary at 1024 bits = 12.5 GB. Rescore top candidates with full vectors to retain quality.</p>
+</blockquote>
+<p class="q" id="FL183"><strong><span class="qid">FL183</span> A customer 10x'd their indexed documents and reports answer quality “got noticeably worse.” Drive the investigation. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere (RAG and Retrieval)</em></p>
+<p>Check what changed: index growth, chunking, embedding drift, duplicates, retrieval recall@k drop, ANN parameters, noisy documents, and metadata filters. Measure on a fixed eval set, then fix with hybrid search, reranking, better filters, larger k plus rerank, or index tuning.</p>
+</blockquote>
+<p class="q" id="FL184"><strong><span class="qid">FL184</span> Design an agent that automates an enterprise workflow, say, drafting RFP responses from internal documents and a CRM. What does “enter-prise-grade” add? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere (Agents and Tool Use)</em></p>
+<p>Pipeline: parse the RFP, retrieve answers from approved documents and CRM data, draft with citations, review by humans, and learn from edits. Enterprise-grade adds SSO, permissions, audit logs, data residency, approvals, versioning and evaluation.</p>
+</blockquote>
+<p class="q" id="FL185"><strong><span class="qid">FL185</span> A bank wants the whole stack (model, RAG, agents) deployed air-gapped on their own GPUs. What actually changes versus your SaaS? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere (AI System Design)</em></p>
+<p>Everything must run inside the customer environment: no external API dependencies, offline model and package updates, self-hosted vector DB, monitoring, identity, and secrets; hardware sizing, upgrades, support processes and compliance documentation replace SaaS conveniences.</p>
+</blockquote>
+<p class="q" id="FL186"><strong><span class="qid">FL186</span> An enterprise customer wants to deploy your RAG system but has no labelled data. How do you evaluate it before and after launch? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere (Evaluation and Observability)</em></p>
+<p>Generate synthetic questions from documents (verified by humans), have domain experts label a small set, use LLM judges for faithfulness and relevance, measure retrieval metrics where possible, run shadow mode, then monitor user feedback and expand the golden set after launch.</p>
+</blockquote>
+<p class="q" id="FL187"><strong><span class="qid">FL187</span> Tell me about a time you owned an ambiguous problem end-to-end without much direction. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Cohere (Behavioral and Culture)</em></p>
+<p>Use STAR: the ambiguous problem, how you defined scope and success, gathered information, made decisions and handled stakeholders, and the result and lessons.</p>
+</blockquote>
+<p class="q" id="FL188"><strong><span class="qid">FL188</span> Walk me through DeepSeekMoE. How is it different from a standard top-2 MoE like Mixtral? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: DeepSeek (LLM Internals and Architecture)</em></p>
+<p>DeepSeekMoE uses many fine-grained experts (more, smaller experts) so combinations are more flexible, plus shared experts that always run to capture common knowledge, reducing redundancy among routed experts. Standard top-2 MoE has fewer, bigger experts and no shared experts.</p>
+</blockquote>
+<p class="q" id="FL189"><strong><span class="qid">FL189</span> How do you build a training dataset without triggering model collapse when much of your data is synthetic? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: DeepSeek (Fine-Tuning, Post-Training and Alignment)</em></p>
+<p>Keep a base of real human data, filter synthetic data with verifiers and quality scores, ensure diversity (temperature, prompts, multiple teachers), limit the synthetic share, avoid recursive training on own outputs without filtering, and check for loss of tail behavior.</p>
+</blockquote>
+<p class="q" id="FL190"><strong><span class="qid">FL190</span> DeepSeek claims frontier-class results at a fraction of the usual training cost. If an interviewer asks “how is that even possible,” what is your structured answer? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: DeepSeek (Behavioral and Culture)</em></p>
+<p>Structured answer: efficient architecture (MoE with small active parameters, MLA, MTP), FP8 training, engineering for communication overlap and utilization, high-quality data and training recipe, cheaper hardware pricing assumptions, and note that reported costs often exclude research and ablations.</p>
+</blockquote>
+<p class="q" id="FL191"><strong><span class="qid">FL191</span> Walk me through why you would disaggregate prefill and decode onto separate machines, as Mooncake does. What does that buy you and what does it cost? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Moonshot AI (Kimi) (Inference, Serving and GPU Performance)</em></p>
+<p>Prefill is compute-bound and decode is memory-bound, so separating them lets each use its optimal hardware and batching without interference, improving throughput and tail latency. The cost is KV cache transfer between machines, scheduling complexity and network bandwidth.</p>
+</blockquote>
+<p class="q" id="FL192"><strong><span class="qid">FL192</span> Design AutoGLM end to end: a cloud service letting users delegate multi-step phone tasks (“order my usual coffee”) to an autonomous agent. Architecture and failure modes. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Zhipu AI (GLM) (AI System Design)</em></p>
+<p>Mobile client -&gt; auth -&gt; task service -&gt; planner/agent running in cloud with virtual phone or device farm -&gt; action loop (screenshot, decide, act) -&gt; confirmation for sensitive actions. Failure modes: UI changes, login walls, CAPTCHAs, timeouts, partial completion, wrong purchases and privacy issues.</p>
+</blockquote>
+<p class="q" id="FL193"><strong><span class="qid">FL193</span> Alibaba open-sources Qwen under Apache 2.0 while running a commercial cloud business. Walk me through the strategy, and tell me about an ambiguous technical decision you owned end to end. <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Alibaba (Qwen) (Behavioral and Culture)</em></p>
+<p>Open weights build adoption, ecosystem and trust, drive demand for Alibaba Cloud services (hosting, fine-tuning, enterprise features) and attract talent. Then tell a STAR story of an ambiguous technical decision: options, trade-offs, decision, results.</p>
+</blockquote>
+<p class="q" id="FL194"><strong><span class="qid">FL194</span> Design cross-lingual RAG: the knowledge base is in English and Hindi, but users ask in Tamil, Telugu or transliterated Hinglish. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI (RAG and Retrieval)</em></p>
+<p>Detect language and transliteration, normalize Hinglish to a common representation, use multilingual embeddings or translate queries to English, retrieve from English and Hindi documents, answer in the user's language with citations, and evaluate per language.</p>
+</blockquote>
+<p class="q" id="FL195"><strong><span class="qid">FL195</span> Design a real-time voice agent for a citizen helpline in Hindi and three regional languages, targeting sub-250 ms perceived latency over a phone line. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI (AI System Design)</em></p>
+<p>Pipeline: telephony (SIP) -&gt; streaming ASR -&gt; LLM with RAG and tools -&gt; streaming TTS, with VAD and barge-in, language ID, edge deployment for latency, filler phrases, fallbacks to human agents and a latency budget of about 250 ms per perceived turn.</p>
+</blockquote>
+<p class="q" id="FL196"><strong><span class="qid">FL196</span> A state agency wants to move a paper-and-call-centre welfare-scheme service onto a multilingual assistant, on-prem for data residency. How do you scope and ship it? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p><em>Asked at: Sarvam AI (Applied and Forward-Deployed Scenarios)</em></p>
+<p>Scope: map the services and languages, data residency requirements and volumes. Build an on-prem stack with ASR, LLM, TTS, RAG over scheme documents, human escalation and audit logs, pilot in one district, measure resolution rate and accuracy, then scale with training and monitoring.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

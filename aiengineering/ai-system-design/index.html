@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI System Design Interview Questions | My Interview Playbook</title>
+<meta name="description" content="End-to-end AI product architectures and trade-offs.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#scenarios">Scenarios and design <span class="cnt">47</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/" class="here">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">AI System Design</h1><p class="subtitle">End-to-end AI product architectures and trade-offs.</p><p class="intro">47 questions: Scenarios and design 47. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="SD1"><strong><span class="qid">SD1</span> Design a Real-Time Voice AI Agent <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Pipeline: client audio (WebRTC) -&gt; VAD and turn detection -&gt; streaming ASR -&gt; LLM (streaming, tools) -&gt; sentence chunking -&gt; streaming TTS -&gt; audio back. Target under ~800 ms end-to-end. Add barge-in handling, filler phrases for tool calls, memory/RAG, telephony (SIP) and observability.</p>
+<p><strong>Real-world:</strong> Latency budget example: ASR 200 ms, LLM first token 300 ms, TTS first audio 150 ms, network 100 ms.</p>
+<pre class="mermaid">flowchart LR
+  U[User] --&gt; G[Gateway: auth, rate limit] --&gt; R[Router] --&gt; I[Inference fleet]
+  I --&gt; ST[Stream tokens] --&gt; U
+  R --&gt; C[(Cache)]
+  I --&gt; M[Monitoring + evals]</pre>
+</blockquote>
+<p class="q" id="SD2"><strong><span class="qid">SD2</span> Design ChatGPT: Training to Serving (End to End) <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Training: data collection and cleaning -&gt; pre-training -&gt; SFT -&gt; RLHF/DPO -&gt; evals. Serving: API gateway/auth -&gt; safety filters -&gt; router -&gt; inference cluster (vLLM-like, continuous batching, KV cache, tensor parallelism) -&gt; streaming -&gt; logging/feedback. Plus conversation store, rate limits, monitoring and rollout canaries.</p>
+</blockquote>
+<p class="q" id="SD3"><strong><span class="qid">SD3</span> Design a RAG System (Chat with Your Documents) <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Ingest (parse, chunk, embed, index in vector DB + BM25) -&gt; query rewrite -&gt; hybrid retrieval -&gt; rerank -&gt; prompt with citations -&gt; LLM -&gt; answer with sources. Add caching, access control, evaluation and feedback loops.</p>
+</blockquote>
+<p class="q" id="SD4"><strong><span class="qid">SD4</span> Design an enterprise RAG assistant over 10M documents with per-user permissions. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Connectors with incremental sync, ACL metadata stored per chunk, sharded hybrid index, query-time permission filters, reranker, citations, per-tenant isolation, audit logs, freshness updates, and an eval set. Never rely on the LLM to enforce permissions.</p>
+</blockquote>
+<p class="q" id="SD5"><strong><span class="qid">SD5</span> Design Memory for a Personal AI Assistant <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Memory layers: short-term (recent turns), long-term facts (extracted and stored in a DB/vector store with timestamps), episodic summaries. Write path: extract and dedupe facts; read path: retrieve relevant memories into context. Include user controls to view/edit/delete, conflict handling and privacy.</p>
+</blockquote>
+<p class="q" id="SD6"><strong><span class="qid">SD6</span> Design a Deep Research Agent <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Planner decomposes the question, parallel researcher agents search and read sources, notes are saved to a scratch store, a synthesizer writes a cited report and a verifier checks claims. Add budgets, source quality scoring, and loop limits.</p>
+</blockquote>
+<p class="q" id="SD7"><strong><span class="qid">SD7</span> Design a Multi-Agent Customer Support System <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Router/triage agent classifies intent, specialist agents (billing, tech, orders) use tools and RAG, a supervisor handles handoffs, escalation to a human with full context on low confidence or sentiment, plus guardrails, analytics and QA evals.</p>
+</blockquote>
+<p class="q" id="SD8"><strong><span class="qid">SD8</span> Design an On-Device AI Assistant <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Use a small quantized model (SLM) via NPU/GPU runtime, local retrieval on device data, privacy by design, a cloud fallback for hard queries, memory and battery limits, model updates over the air, and fast wake/response.</p>
+</blockquote>
+<p class="q" id="SD9"><strong><span class="qid">SD9</span> Design a Multimodal Search System (Text, Image, Video) <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Index each modality with multimodal embeddings (CLIP-style), extract frames/captions/transcripts for video, store in a vector DB with metadata, support hybrid text+vector search, rerank, and return thumbnails/timestamps. Add ingestion pipelines and caching.</p>
+</blockquote>
+<p class="q" id="SD10"><strong><span class="qid">SD10</span> Design an LLM Inference Platform (vLLM-as-a-Service) <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>API gateway -&gt; scheduler with continuous batching and priority queues -&gt; GPU workers running vLLM-like engines (paged attention, tensor parallel) -&gt; autoscaling on queue depth -&gt; model registry, multi-LoRA serving, prefix caching, metrics (TTFT, tokens/s), billing and quotas.</p>
+</blockquote>
+<p class="q" id="SD11"><strong><span class="qid">SD11</span> Design an LLM Evaluation Platform <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Datasets and golden sets, run orchestration over models/prompts, metrics (automatic, LLM judge, human), result store with versioning, dashboards, regression gates in CI, and online feedback integration.</p>
+</blockquote>
+<p class="q" id="SD12"><strong><span class="qid">SD12</span> Design a Text-to-Image Generation Service (Midjourney-like) <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Prompt safety filter -&gt; text encoder -&gt; diffusion model on a GPU queue -&gt; upscaler -&gt; NSFW/copyright filter -&gt; storage/CDN. Add job queue, priority tiers, caching, rate limits, watermarking, and cost-aware autoscaling.</p>
+</blockquote>
+<p class="q" id="SD13"><strong><span class="qid">SD13</span> Design a Music Generation Service (Suno-like) <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Lyrics/prompt understanding -&gt; music token or diffusion model generating audio in segments -&gt; vocoder/codec decode -&gt; mastering -&gt; moderation and copyright checks -&gt; delivery. Asynchronous job queue, GPU pools, previews, and content provenance.</p>
+</blockquote>
+<p class="q" id="SD14"><strong><span class="qid">SD14</span> Design an AI Coding Agent. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Agent loop with repo tools (search, read, edit, run tests, git), sandboxed execution, planning, context compaction, test-driven verification, permission prompts, PR creation, and evals on real issues. The harness quality is as important as the model.</p>
+</blockquote>
+<p class="q" id="SD15"><strong><span class="qid">SD15</span> Design a code generation and review system. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Generate code with repo context (RAG over codebase), run linters/tests in a sandbox, review with an LLM for bugs/security/style, post inline comments on PRs, and measure acceptance rate and false positives. Humans approve merges.</p>
+</blockquote>
+<p class="q" id="SD16"><strong><span class="qid">SD16</span> Design a content moderation system using AI. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Multi-stage: fast rules and classifiers for obvious cases, LLM for nuanced cases, policy taxonomy, human review queue for borderline, appeals, regional policy configs, logging and feedback to retrain, and metrics for precision/recall by category.</p>
+</blockquote>
+<p class="q" id="SD17"><strong><span class="qid">SD17</span> Design a real-time AI recommendation system. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Event stream (clicks) -&gt; feature store -&gt; candidate generation (embeddings/ANN) -&gt; ranking model -&gt; re-rank with business rules and LLM explanations -&gt; serve under 100 ms. Online learning, A/B testing and cold-start handling.</p>
+</blockquote>
+<p class="q" id="SD18"><strong><span class="qid">SD18</span> Design an AI-powered email assistant. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Connect to mail (OAuth), classify and prioritize, retrieve context from threads and calendar, draft replies in the user's style, show drafts for approval before sending, with privacy controls and no auto-send for risky actions.</p>
+</blockquote>
+<p class="q" id="SD19"><strong><span class="qid">SD19</span> Design a medical diagnosis assistant using AI. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Decision support only: retrieve guidelines (RAG over trusted sources), structured patient inputs, LLM summarization with citations and uncertainty, clinician-in-the-loop, strict safety rules, audit logging, privacy compliance (HIPAA/GDPR) and regulatory validation.</p>
+</blockquote>
+<p class="q" id="SD20"><strong><span class="qid">SD20</span> Design a fraud detection system powered by LLMs. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Combine rules and ML models for scoring with LLMs for investigating cases and summarizing evidence, graph features across accounts, real-time scoring path with tight latency, analyst review queue, feedback loop and strong audit trails.</p>
+</blockquote>
+<p class="q" id="SD21"><strong><span class="qid">SD21</span> Design an AI-powered data extraction pipeline from unstructured documents. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Ingest documents -&gt; OCR/layout parsing -&gt; classify type -&gt; LLM extraction with JSON schema -&gt; validation rules and confidence scores -&gt; human review for low confidence -&gt; output to systems. Track accuracy per field.</p>
+</blockquote>
+<p class="q" id="SD22"><strong><span class="qid">SD22</span> Design a Text-to-SQL system over a data warehouse with thousands of tables. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Schema retrieval (embed tables/columns and descriptions, retrieve relevant subset), include sample values and join hints, generate SQL, validate and dry-run on a read-only replica, self-correct on errors, return results with the SQL shown, and cache successful queries.</p>
+</blockquote>
+<p class="q" id="SD23"><strong><span class="qid">SD23</span> Design a personalized learning assistant. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Build a learner profile and knowledge graph, retrieve curriculum content, generate adaptive explanations and exercises, assess mastery, schedule spaced repetition, and keep guardrails for correctness and age appropriateness.</p>
+</blockquote>
+<p class="q" id="SD24"><strong><span class="qid">SD24</span> Design an AI system for automated code migration. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Parse code into an AST/dependency graph, plan the migration, apply transformations (rules or LLM) in small batches, compile and run tests after each batch, auto-fix failures, open PRs per module and track progress dashboards.</p>
+</blockquote>
+<p class="q" id="SD25"><strong><span class="qid">SD25</span> Design an AI-powered legal document review system. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Ingest contracts, extract clauses, compare to playbook/policies with RAG, highlight risks with citations to the exact text, produce redlines for lawyer review, maintain privilege and confidentiality, audit trail, and never present output as final legal advice.</p>
+</blockquote>
+<p class="q" id="SD26"><strong><span class="qid">SD26</span> Design a conversational AI system with memory across sessions. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Store conversation turns and extracted facts per user in a database, retrieve relevant memories at session start, summarize old sessions, handle consent, deletion and conflicts, and keep the prompt within budget.</p>
+</blockquote>
+<p class="q" id="SD27"><strong><span class="qid">SD27</span> How do you design for latency vs quality trade-offs in AI systems? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Route easy tasks to small/fast models and hard ones to larger models, stream output, cache, limit reasoning effort, use speculative decoding and parallel calls. Define SLOs per feature: chat needs fast TTFT, batch analysis can wait.</p>
+</blockquote>
+<p class="q" id="SD28"><strong><span class="qid">SD28</span> How do you implement caching strategies for LLM applications? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Layers: exact-match cache, semantic cache (embedding similarity with threshold), prompt prefix caching, retrieval/result caches, tool result caches. Set TTLs, version keys by model/prompt, and avoid caching personalized or sensitive answers.</p>
+</blockquote>
+<p class="q" id="SD29"><strong><span class="qid">SD29</span> How do you design rate limiting and cost management for AI APIs? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Per-user/org quotas in tokens (not just requests), token-bucket limiters, budget alerts and hard caps, model tiering, usage attribution by team, dashboards and anomaly alerts for runaway loops.</p>
+</blockquote>
+<p class="q" id="SD30"><strong><span class="qid">SD30</span> How do you handle failover and fallback strategies for AI systems? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Retry with backoff, circuit breakers, secondary provider/model failover, cached or rule-based fallbacks, queue and retry later for non-urgent work, health checks, and tested runbooks. Normalize prompts across providers.</p>
+</blockquote>
+<p class="q" id="SD31"><strong><span class="qid">SD31</span> How do you design an AI system for high availability and fault tolerance? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Redundant providers/regions, stateless services, multi-AZ deployments, queues for buffering, timeouts and circuit breakers, health-based routing, replicated stores, chaos testing and clear SLOs.</p>
+</blockquote>
+<p class="q" id="SD32"><strong><span class="qid">SD32</span> How do you design an AI system that gracefully degrades when the model is unavailable? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Degrade in steps: smaller model, cached answers, retrieval-only results (show documents without generation), rule-based flows, then a clear message with a human fallback. Core workflows must work without the LLM.</p>
+</blockquote>
+<p class="q" id="SD33"><strong><span class="qid">SD33</span> What are the key considerations for multi-region deployment of AI systems? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Data residency and regulations, latency to users, regional GPU capacity, replicated vector indexes and configs, model version consistency, failover routing, cost, and per-region compliance (GDPR) and logging.</p>
+</blockquote>
+<p class="q" id="SD34"><strong><span class="qid">SD34</span> Design an AI-powered search engine for an e-commerce platform. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Query understanding (LLM rewrite, spelling, intent), hybrid retrieval (BM25 + vectors) over product catalog, filters and facets, learning-to-rank with clicks and purchases, personalization, conversational shopping assistant, and A/B testing on conversion.</p>
+</blockquote>
+<p class="q" id="SD35"><strong><span class="qid">SD35</span> Design an AI gateway/proxy for managing LLM access across an organization. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Central gateway: auth/SSO, per-team keys and quotas, model routing, prompt and response logging with PII redaction, caching, guardrails, cost attribution, provider failover, and policy enforcement.</p>
+</blockquote>
+<p class="q" id="SD36"><strong><span class="qid">SD36</span> How do you design a RAG system that handles conflicting information across sources? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Add source metadata (authority, date), detect contradictions via comparison, rank by trust/recency, have the LLM present both sides with citations, and flag for human resolution when unresolved.</p>
+</blockquote>
+<p class="q" id="SD37"><strong><span class="qid">SD37</span> How do you approach capacity planning for an AI system? <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Estimate request rate, tokens per request, target latency, GPU throughput (tokens/s per GPU), peak-to-average ratio and KV cache memory, then compute GPUs needed with headroom (30-50%), plus cost and growth. Load test to validate.</p>
+</blockquote>
+<p class="q" id="SD38"><strong><span class="qid">SD38</span> Design a multi-tenant AI chatbot platform where each business gets a custom chatbot. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Per-tenant knowledge bases (namespaces with isolation), configurable prompts and branding, shared inference with per-tenant quotas, tenant-aware auth, usage billing, and isolation tests to prevent data leakage.</p>
+</blockquote>
+<p class="q" id="SD39"><strong><span class="qid">SD39</span> Design an AI meeting summarizer system for thousands of meetings daily. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Audio -&gt; diarized transcription -&gt; chunk by topic -&gt; LLM summaries, action items and decisions -&gt; store and push to tools. Queue-based async processing, batching, cost control with smaller models, and privacy/consent handling.</p>
+</blockquote>
+<p class="q" id="SD40"><strong><span class="qid">SD40</span> Design an AI notification system that prioritizes instead of broadcasting. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Score each notification by urgency, relevance and user context with a model, group/digest low priority, respect quiet hours and preferences, learn from engagement, and cap daily volume. Always allow critical alerts.</p>
+</blockquote>
+<p class="q" id="SD41"><strong><span class="qid">SD41</span> Design an AI-powered anomaly detection system for cloud infrastructure. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Collect logs/metrics/traces, detect anomalies with statistical/ML baselines, correlate across services, use an LLM to summarize likely root cause and suggest runbooks, dedupe alerts, and feed human feedback back.</p>
+</blockquote>
+<p class="q" id="SD42"><strong><span class="qid">SD42</span> Design an AI-powered document processing pipeline for financial institutions. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Secure ingestion, OCR/layout parsing, classification, field extraction with validation rules, reconciliation against systems of record, compliance checks, human review queues, immutable audit logs and encryption.</p>
+</blockquote>
+<p class="q" id="SD43"><strong><span class="qid">SD43</span> Design an AI dynamic pricing engine. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Features: demand, inventory, competitor prices, time and events. Model predicts demand elasticity and optimizes price within business constraints and guardrails (min/max, fairness). Run experiments and monitor, with LLMs only for explanation/analysis.</p>
+</blockquote>
+<p class="q" id="SD44"><strong><span class="qid">SD44</span> Design an AI resume screening system that handles 100K applications per week. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Parse resumes, extract structured skills, match against job criteria using embeddings plus rules, LLM-generated explanations, human review of borderline and rejected cases, bias audits, no protected attributes, and compliance logging. Batch queue handles ~100K/week easily.</p>
+</blockquote>
+<p class="q" id="SD45"><strong><span class="qid">SD45</span> Design an AI voice assistant architecture. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Wake word/VAD -&gt; streaming ASR -&gt; NLU/LLM with tools and memory -&gt; TTS, with device and cloud components, low latency, barge-in, personalization, privacy controls and fallback skills.</p>
+</blockquote>
+<p class="q" id="SD46"><strong><span class="qid">SD46</span> Design a multi-agent workflow system where agents collaborate on complex tasks. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Orchestrator or graph defines roles, shared state/memory, message passing, task queue, conflict resolution, verification agent, budgets, tracing, and human approval gates.</p>
+</blockquote>
+<p class="q" id="SD47"><strong><span class="qid">SD47</span> Design a real-time AI transcription system for concurrent audio streams. <span class="tag t-design">Design</span></strong></p>
+<blockquote>
+<p>Audio ingest via WebSocket/WebRTC, chunking with VAD, GPU streaming ASR servers batching many streams, partial and final transcripts, load balancing with sticky sessions, autoscaling and backpressure handling.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

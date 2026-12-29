@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluation and Testing Interview Questions | My Interview Playbook</title>
+<meta name="description" content="Evals, LLM-as-judge, regression gates and online testing.">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/qa.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle contents" aria-expanded="false">Contents</button>
+<aside class="sidebar" id="sidebar">
+  <a class="back" href="../">&larr; AI Engineering track</a>
+  <p class="side-title">On this page</p>
+  <nav>
+<a href="#top-of-page">Overview</a>
+<a href="#beginner">Beginner <span class="cnt">10</span></a>
+<a href="#intermediate">Intermediate <span class="cnt">20</span></a>
+<a href="#scenarios">Scenarios and design <span class="cnt">5</span></a>
+  </nav>
+  <p class="side-title" style="margin-top:20px">AI Engineering topics</p>
+  <nav class="topics">
+<a href="../llm-fundamentals/">LLM Fundamentals</a>
+<a href="../prompt-engineering/">Prompt Engineering</a>
+<a href="../rag-deep-dive/">Retrieval-Augmented Generation (RAG)</a>
+<a href="../agentic-systems/">AI Agents and Agentic Systems</a>
+<a href="../fine-tuning/">Fine-Tuning and Model Adaptation</a>
+<a href="../vector-databases/">Vector Databases and Embeddings</a>
+<a href="../ai-system-design/">AI System Design</a>
+<a href="../llmops/">LLMOps and Production AI</a>
+<a href="../evaluation/" class="here">Evaluation and Testing</a>
+<a href="../ai-safety/">AI Safety, Ethics, and Responsible AI</a>
+<a href="../multimodal-ai/">Multimodal AI</a>
+<a href="../ai-infrastructure/">AI Infrastructure and Scalability</a>
+<a href="../ai-coding/">Coding and Practical Implementation</a>
+<a href="../ai-behavioral/">Behavioral and Scenario-Based Questions</a>
+<a href="../company-frontier-labs/">Company-wise: Frontier AI Labs</a>
+<a href="../company-big-tech/">Company-wise: Big Tech AI Organizations</a>
+<a href="../company-infra-platforms/">Company-wise: AI Infrastructure and Platform Companies</a>
+<a href="../company-product-companies/">Company-wise: AI-Native Product Companies</a>
+<a href="../company-forward-deployed/">Company-wise: Forward-Deployed and Enterprise AI</a>
+<a href="../company-common/">Company-wise: Common Questions</a>
+  </nav>
+  <label class="practice"><input type="checkbox" id="practice"> Practice mode<span>Hide answers. Click a question to reveal its answer.</span></label>
+</aside>
+<main class="content">
+<header class="hero" id="top-of-page"><p class="eyebrow">AI Engineering interview playbook</p><h1 class="doc-title">Evaluation and Testing</h1><p class="subtitle">Evals, LLM-as-judge, regression gates and online testing.</p><p class="intro">35 questions: Beginner 10 &middot; Intermediate 20 &middot; Scenarios and design 5. Each question is tagged <span class="tag t-theory">Theory</span> <span class="tag t-coding">Coding</span> <span class="tag t-scenario">Scenario</span> <span class="tag t-design">Design</span>. Use Practice mode to hide the answers and test yourself.</p></header>
+<h2 id="beginner">Beginner</h2>
+<p class="q" id="EV1"><strong><span class="qid">EV1</span> What is evaluation-driven development for AI applications? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Define the eval set and success metrics before building, then iterate: change prompt/model/retrieval, run evals, compare, and ship only improvements (like TDD for AI). It prevents regressions and guesswork.</p>
+<pre class="mermaid">flowchart LR
+  G[Golden set] --&gt; R[Run candidate] --&gt; S[Score: rules + LLM judge + humans] --&gt; D{Pass gate?}
+  D --&gt;|yes| SH[Canary rollout]
+  D --&gt;|no| I[Fix prompt or model]
+  I --&gt; R</pre>
+</blockquote>
+<p class="q" id="EV2"><strong><span class="qid">EV2</span> What is G-Eval, and how does it use LLMs for evaluation? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>G-Eval prompts a strong LLM with a rubric and chain-of-thought evaluation steps to score outputs (e.g., coherence 1-5), using token probabilities for finer scores. It correlates better with humans than n-gram metrics.</p>
+</blockquote>
+<p class="q" id="EV3"><strong><span class="qid">EV3</span> What is LLM-as-a-judge evaluation, and what are its limitations? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>An LLM judge scores or compares outputs using a rubric. It's scalable but has biases (position, verbosity, self-preference), inconsistency and rubric sensitivity. Mitigate by randomizing order, using clear rubrics, calibrating against human labels and using multiple judges.</p>
+</blockquote>
+<p class="q" id="EV4"><strong><span class="qid">EV4</span> What is red teaming, and how do you red team an LLM application? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Red teaming is adversarial testing to find failures before attackers do. Plan threat models, test jailbreaks, prompt injection, data leakage, harmful content and misuse with manual and automated attacks, record findings, fix and retest.</p>
+</blockquote>
+<p class="q" id="EV5"><strong><span class="qid">EV5</span> What is adversarial testing for AI systems? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Adversarial testing feeds crafted inputs (typos, injection, edge cases, jailbreaks, perturbations) to expose weaknesses and measure robustness; it feeds fixes and regression tests.</p>
+</blockquote>
+<p class="q" id="EV6"><strong><span class="qid">EV6</span> What are benchmark suites (MMLU, HumanEval, GSM8K), and how do you interpret them? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>MMLU tests multi-subject knowledge, HumanEval tests code generation (pass@k), GSM8K tests grade-school math reasoning. They give coarse comparisons but may be saturated or contaminated and don't reflect your use case, so always add your own evals.</p>
+</blockquote>
+<p class="q" id="EV7"><strong><span class="qid">EV7</span> What is benchmark contamination, and how do you guard against it? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Contamination is when benchmark questions appear in training data, inflating scores. Guard by using private/held-out and fresh test sets, n-gram overlap checks, dynamic benchmarks, and your own task-specific evals.</p>
+</blockquote>
+<p class="q" id="EV8"><strong><span class="qid">EV8</span> What is the difference between offline and online evaluation for AI systems? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Offline evaluation tests on fixed datasets before release (fast, safe, reproducible). Online evaluation measures real users (A/B tests, feedback, task success) after release. You need both.</p>
+</blockquote>
+<p class="q" id="EV9"><strong><span class="qid">EV9</span> What is the role of golden datasets in AI evaluation? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>A golden dataset is a curated set of inputs with trusted expected outputs or rubrics, used as the stable reference for regression testing and comparison. Keep it representative, versioned and growing with production failures.</p>
+</blockquote>
+<p class="q" id="EV10"><strong><span class="qid">EV10</span> What are the key differences between evaluating traditional ML vs LLM applications? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Traditional ML has deterministic outputs and labeled metrics (accuracy). LLM outputs are open-ended and variable, so evaluation uses rubrics, judges, human review, and many dimensions (safety, tone, faithfulness) with prompts and context part of the system.</p>
+</blockquote>
+<h2 id="intermediate">Intermediate</h2>
+<p class="q" id="EV11"><strong><span class="qid">EV11</span> AI Agent Evaluation <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Evaluate end-to-end task success, tool-call accuracy, trajectory efficiency (steps, cost), safety violations and recovery from errors. Use scenario test suites in simulated environments, trace replay, LLM judges on trajectories and human review of failures.</p>
+</blockquote>
+<p class="q" id="EV12"><strong><span class="qid">EV12</span> LLM Evaluation <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>LLM evaluation measures quality with automatic metrics (exact match, F1, BLEU/ROUGE), model-based judges, task benchmarks, human ratings and production feedback, across correctness, faithfulness, safety, tone, latency and cost.</p>
+</blockquote>
+<p class="q" id="EV13"><strong><span class="qid">EV13</span> AI Agent Observability <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Agent observability records every step: reasoning summaries, tool calls and results, state changes, token and cost, and errors as traces. It enables debugging, replay, evaluation of trajectories and alerting on loops or failures.</p>
+</blockquote>
+<p class="q" id="EV14"><strong><span class="qid">EV14</span> Why is AI only as good as our definition of done? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>The model will optimize whatever you specify. Without a precise, testable definition of done (acceptance criteria, metrics, edge cases), you can't tell if it works, so quality becomes opinion and drifts.</p>
+</blockquote>
+<p class="q" id="EV15"><strong><span class="qid">EV15</span> How do you evaluate LLM outputs? What metrics do you use? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Match metrics to the task: exact match/F1 for extraction, accuracy for classification, pass@k for code, faithfulness and relevance for RAG, LLM-judge or human rubric for open-ended text, plus latency, cost and safety rates.</p>
+</blockquote>
+<p class="q" id="EV16"><strong><span class="qid">EV16</span> Explain BLEU, ROUGE, and BERTScore. When would you use each? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>BLEU measures n-gram precision vs a reference (translation). ROUGE measures recall of n-grams/overlap (summarization). BERTScore compares contextual embeddings for semantic similarity. N-gram metrics miss paraphrases, so use BERTScore or judges for meaning, and never as the only measure.</p>
+</blockquote>
+<p class="q" id="EV17"><strong><span class="qid">EV17</span> How do you conduct human evaluation for AI systems? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Define rubrics, train raters, use blinded side-by-side comparisons, multiple raters per item with inter-annotator agreement, representative samples, expert reviewers for domain tasks, and track results over time.</p>
+</blockquote>
+<p class="q" id="EV18"><strong><span class="qid">EV18</span> How do you detect and measure hallucinations in LLM outputs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Compare answers to sources (NLI/entailment, QA-based consistency checks), citation verification, LLM judge for unsupported claims, self-consistency checks, and human review of samples. Report a hallucination rate on a labeled set.</p>
+</blockquote>
+<p class="q" id="EV19"><strong><span class="qid">EV19</span> How do you build a regression test suite for AI applications? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Collect real and synthetic cases (including past failures), store expected behavior or rubrics, run automatically in CI for every prompt/model/retrieval change, track pass rates and block regressions.</p>
+</blockquote>
+<p class="q" id="EV20"><strong><span class="qid">EV20</span> How do you evaluate a RAG system end-to-end? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Evaluate retrieval (recall@k, context precision), generation (faithfulness, answer relevance, correctness) and the full pipeline on a golden Q&amp;A set, plus latency and cost. Use Ragas or similar and review failures by stage.</p>
+</blockquote>
+<p class="q" id="EV21"><strong><span class="qid">EV21</span> How would you evaluate an autonomous coding agent? Why can SWE-bench pass rates be misleading? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Run the agent on realistic issues and check hidden tests, patch quality and regressions, cost, and time. SWE-bench pass rates can mislead through weak tests, contaminated or easy issues, overfitting to the harness and ignoring code quality, so supplement with your repo's own tasks and review.</p>
+</blockquote>
+<p class="q" id="EV22"><strong><span class="qid">EV22</span> How do you measure factual consistency in LLM outputs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Check claims against provided sources using NLI models or LLM judges, extract and verify atomic claims, citation matching, and measure the percentage of supported statements.</p>
+</blockquote>
+<p class="q" id="EV23"><strong><span class="qid">EV23</span> How do you evaluate multi-turn conversation quality? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Evaluate whole conversations: goal completion, context retention, coherence, handling of corrections, turn efficiency, user satisfaction. Use simulated users plus judges with multi-turn rubrics and human review.</p>
+</blockquote>
+<p class="q" id="EV24"><strong><span class="qid">EV24</span> How do you build an eval set when there is no labelled ground truth and domain experts are expensive? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Start with a small expert-reviewed seed set, generate synthetic cases with an LLM and have experts review samples, mine production logs, use LLM judges with rubrics calibrated on a few expert labels, and prioritize hard cases and edge cases.</p>
+</blockquote>
+<p class="q" id="EV25"><strong><span class="qid">EV25</span> How do you evaluate bias in AI model outputs? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Create test sets across demographic groups and counterfactual pairs (swap names/genders), measure disparities in outcomes and tone, use bias benchmarks (BBQ, etc.), and add human review.</p>
+</blockquote>
+<p class="q" id="EV26"><strong><span class="qid">EV26</span> How do you compare two models or prompts in a statistically rigorous way? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Use paired comparisons on the same inputs, enough sample size, confidence intervals, significance tests (bootstrap, McNemar, Wilcoxon), control randomness (temperature, seeds, multiple runs) and report effect sizes.</p>
+</blockquote>
+<p class="q" id="EV27"><strong><span class="qid">EV27</span> How do you evaluate the robustness of an LLM application across input variations? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Test paraphrases, typos, formatting changes, different languages, long and short inputs, and noisy retrieval, and measure variance in outputs and metrics across variations.</p>
+</blockquote>
+<p class="q" id="EV28"><strong><span class="qid">EV28</span> How do you set up an evaluation framework from scratch for a new LLM application? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Define success criteria and failure modes, build a small golden dataset from real examples, pick metrics and judges, automate the eval run, set baseline and thresholds, integrate into CI, and add production monitoring and feedback loops.</p>
+</blockquote>
+<p class="q" id="EV29"><strong><span class="qid">EV29</span> How do you structure red teaming for an LLM chatbot before launch? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Define threat models and harm taxonomy, assemble diverse red teamers (internal, external, domain experts), test manual and automated attacks across categories, track success rates, fix and retest, and set launch criteria.</p>
+</blockquote>
+<p class="q" id="EV30"><strong><span class="qid">EV30</span> How do you red team a multimodal model where text-only safety tests miss cross-modal attacks? <span class="tag t-theory">Theory</span></strong></p>
+<blockquote>
+<p>Test cross-modal attacks: harmful text embedded in images, adversarial images, audio instructions, mismatched image-text combos. Build multimodal red-team datasets, run safety classifiers on each modality and combined input, and evaluate the whole pipeline.</p>
+</blockquote>
+<h2 id="scenarios">Scenarios and design</h2>
+<p class="q" id="EV31"><strong><span class="qid">EV31</span> Your new model version scores higher on every benchmark, but users say it got worse. Why does this happen, and how do you find the problem? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Benchmarks don't measure your users' tasks. Compare real traces side by side, check regressions by segment (tone, verbosity, format, refusals, latency), look at user feedback and A/B tests, and extend your eval set with the failures found.</p>
+</blockquote>
+<p class="q" id="EV32"><strong><span class="qid">EV32</span> How do you implement continuous evaluation for production AI systems? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Sample production traffic and score it with automated judges and checks, monitor metrics and drift, collect user feedback, alert on drops, and add failed cases to the regression suite.</p>
+</blockquote>
+<p class="q" id="EV33"><strong><span class="qid">EV33</span> Your model passes one fairness metric but fails another. How do you handle conflicting audit results? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Fairness metrics can conflict mathematically (e.g., demographic parity vs equalized odds). Decide with legal, product and ethics stakeholders which matters for the context, document the trade-off, mitigate, and monitor.</p>
+</blockquote>
+<p class="q" id="EV34"><strong><span class="qid">EV34</span> Your model was fair at deployment, but became biased 6 months later. How do you monitor continuously? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Monitor outcomes by group in production, set drift alerts on data and predictions, schedule recurring audits, retrain with updated data, and keep dashboards and owners for fairness metrics.</p>
+</blockquote>
+<p class="q" id="EV35"><strong><span class="qid">EV35</span> An external auditor cannot reproduce your model's results. How do you ensure audit reproducibility? <span class="tag t-scenario">Scenario</span></strong></p>
+<blockquote>
+<p>Version data, code, model weights, prompts and configs, fix seeds and environments (containers), log every run's metadata, provide evaluation scripts and datasets, and keep immutable records.</p>
+</blockquote>
+<footer class="foot">The field moves fast. Verify model names, versions and prices against current documentation before an interview.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="../../assets/script.js"></script>
+<script src="../../assets/qa.js"></script>
+</body>
+</html>

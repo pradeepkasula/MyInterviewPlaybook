@@ -6,7 +6,7 @@ Each run adds about 5 new questions to every track, commits, and pushes. A cycle
 
 | Track folder | Source | How questions are added |
 |---|---|---|
-| spring, springboot, java, jakartaee, hibernate, aws, graphql, ai, react | `_src/<track>/<topic>.md` | add `### Q:` blocks, then run `build_qa.py` |
+| spring, springboot, java, jakartaee, hibernate, aws, graphql, ai, aiengineering, react | `_src/<track>/<topic>.md` | add `### Q:` blocks, then run `build_qa.py` |
 | systemdesign | `_src/systemdesign/practice.md` (the guide at `systemdesign/index.html` is hand-written; do not edit its questions) | same as above |
 | coupang | `coupang/index.html` (company prep catalog) | no daily questions |
 
