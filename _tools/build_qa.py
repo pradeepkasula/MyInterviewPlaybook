@@ -149,6 +149,7 @@ HEAD = '''<!doctype html>
 <meta name="description" content="{desc}">
 <link rel="stylesheet" href="{up}assets/style.css">
 <link rel="stylesheet" href="{up}assets/qa.css">
+<script src="{up}assets/theme.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
 </head>
@@ -217,6 +218,7 @@ def hub_page(slug, tr, topics):
 <title>{name} Interview Questions | My Interview Playbook</title>
 <meta name="description" content="{blurb}">
 <link rel="stylesheet" href="../assets/landing.css">
+<script src="../assets/theme.js"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">

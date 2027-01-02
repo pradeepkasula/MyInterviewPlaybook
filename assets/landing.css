@@ -1,24 +1,43 @@
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap");
+/* Purple Theme is the default. Legacy Theme applies when <html data-palette="legacy"> (set by theme.js). */
 :root {
-  --bg: #ffffff; --fg: #1f2937; --muted: #5b6573; --navy: #1f3a5f; --blue: #3b7dd8;
-  --line: #d6e0ee; --soft: #f4f8fd; --link: #1d4ed8; --card: #ffffff;
-  --shadow: 0 8px 28px rgba(31, 58, 95, .12);
+  --bg: #ffffff; --fg: #37324f; --muted: #5f5980; --navy: #241d4d; --blue: #473a8c; --accent: #ffad66;
+  --line: #e0dcf0; --soft: #f4f2fb; --link: #473a8c; --card: #ffffff;
+  --shadow: 0 8px 28px rgba(71, 58, 140, .16);
+  --top-grad: linear-gradient(135deg, #382d73, #473a8c 60%, #6a55c7);
+  --font: "Open Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #12161d; --fg: #e5e9f0; --muted: #9aa5b5; --navy: #9cc2f5; --blue: #6aa5ee;
+    --bg: #2b2554; --fg: #dedaf0; --muted: #bbb4da; --navy: #f6f4ff; --blue: #b7a9ff; --accent: #ffad66;
+    --line: #51478f; --soft: #332c62; --link: #cdc3ff; --card: #3d3573;
+    --shadow: 0 8px 28px rgba(0, 0, 0, .45);
+    --top-grad: linear-gradient(135deg, #40358a, #4a3e9c 60%, #5b49b0);
+  }
+}
+:root[data-palette="legacy"] {
+  --bg: #ffffff; --fg: #1f2937; --muted: #5b6573; --navy: #1f3a5f; --blue: #3b7dd8; --accent: #3b7dd8;
+  --line: #d6e0ee; --soft: #f4f8fd; --link: #1d4ed8; --card: #ffffff;
+  --shadow: 0 8px 28px rgba(31, 58, 95, .12);
+  --top-grad: linear-gradient(135deg, #1f3a5f, #3b7dd8 60%, #7c3aed);
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="legacy"] {
+    --bg: #12161d; --fg: #e5e9f0; --muted: #9aa5b5; --navy: #9cc2f5; --blue: #6aa5ee; --accent: #6aa5ee;
     --line: #2b3646; --soft: #181e28; --link: #8ab4f8; --card: #181e28;
     --shadow: 0 8px 28px rgba(0, 0, 0, .45);
   }
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font); }
 a { color: var(--link); }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 48px; }
 .wrap.narrow { max-width: 680px; padding-top: 56px; }
 
 /* hero */
-.top { background: linear-gradient(135deg, #1f3a5f, #3b7dd8 60%, #7c3aed); color: #fff; }
+.top { position: relative; background: var(--top-grad); color: #fff; }
 .top .wrap { padding: 64px 20px 56px; }
 .top .eyebrow { margin: 0; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; font-weight: 600; }
 .top h1 { margin: .3rem 0 .6rem; font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.1; }
@@ -76,3 +95,11 @@ a { color: var(--link); }
 .g-aieng .mono, .g-ai .mono, .g-sd .mono { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .body p.lv { flex: none; font-size: .82rem; }
 .back.light { color: #fff; opacity: .9; margin-bottom: 8px; }
+
+/* Apply Theme dropdown */
+.apply-theme.in-top { position: absolute; top: 14px; right: 20px; z-index: 5; display: flex; flex-direction: column; gap: 3px; width: 170px; font: 600 11px var(--font); color: #fff; }
+.apply-theme label { letter-spacing: .08em; text-transform: uppercase; font-weight: 700; opacity: .9; }
+.apply-theme select { width: 100%; padding: 7px 10px; border: 1px solid rgba(255,255,255,.45); border-radius: 8px; background: rgba(255,255,255,.14); color: #fff; font: 600 14px var(--font); cursor: pointer; }
+.apply-theme select option { color: #1f2937; background: #fff; }
+.apply-theme select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 560px) { .apply-theme.in-top { position: static; margin: 14px 20px 0; } }
